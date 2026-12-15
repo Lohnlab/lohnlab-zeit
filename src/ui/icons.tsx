@@ -8,6 +8,7 @@ import {
   LogIn,
   MailPlus,
   Bot,
+  Plug,
   CalendarRange,
   ExternalLink,
   KeyRound,
@@ -189,6 +190,7 @@ export const IconDeleteAccount = make(UserX);
 // Asana, AI usage and API tokens (2026-12-01).
 export const IconAiUsage = make(Bot);
 export const IconApiToken = make(KeyRound);
+export const IconConnect = make(Plug);
 export const IconLink = make(Link2);
 export const IconUnlink = make(Unlink);
 export const IconOpenExternal = make(ExternalLink, 14);

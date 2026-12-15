@@ -26,7 +26,7 @@ import { DEADLINE_MILESTONES, END_MILESTONES, type NoticeSettings } from "@/doma
 import { Switch } from "@/ui/Switch";
 import { Button } from "@/ui/Button";
 import { IconButton } from "@/ui/IconButton";
-import { IconAiUsage, IconApiToken, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
+import { IconAiUsage, IconApiToken, IconConnect, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
 import { AsanaMark } from "@/ui/AsanaMark";
 import { Logo } from "@/ui/Logo";
 import { Dialog } from "@/ui/Dialog";
@@ -169,7 +169,7 @@ export function SettingsScreen({
           </Section>
         ) : null}
         {canEdit ? (
-          <Section title="Integrations and AI usage" note="Asana tasks on entries and in the forecast, the prices of AI models, and tokens for posting AI usage.">
+          <Section title="Integrations and AI usage" note="Asana tasks on entries and in the forecast, the prices of AI models, API tokens, and connections for AI assistants.">
             <div className={styles.stack}>
               <Link href={`/w/${slug}/settings/integrations`} className={styles.actionLink}>
                 <AsanaMark size={16} />
@@ -183,15 +183,23 @@ export function SettingsScreen({
                 <IconApiToken size={16} />
                 API tokens
               </Link>
+              <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
+                <IconConnect size={16} />
+                Connect an AI assistant
+              </Link>
             </div>
           </Section>
         ) : null}
         {!canEdit ? (
-          <Section title="API tokens" note="Tokens for scripts and Harvest API clients. A token acts as you, with your access.">
-            <div>
+          <Section title="API tokens and AI assistants" note="Tokens for scripts and Harvest API clients, and connections for AI assistants. Each acts as you, with your access.">
+            <div className={styles.stack}>
               <Link href={`/w/${slug}/settings/api-tokens`} className={styles.actionLink}>
                 <IconApiToken size={16} />
                 API tokens
+              </Link>
+              <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
+                <IconConnect size={16} />
+                Connect an AI assistant
               </Link>
             </div>
           </Section>

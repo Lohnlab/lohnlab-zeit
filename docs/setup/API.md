@@ -234,4 +234,4 @@ An entry with `reports:read` and `rates:read`:
 }
 ```
 
-An MCP server for these reads is not included: the endpoints are plain GET requests that an agent can call with any HTTP tool.
+An MCP server for AI assistants is at `/api/mcp`, with a tool for each endpoint of the Harvest-compatible API: see [MCP.md](MCP.md).

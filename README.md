@@ -22,6 +22,7 @@ It runs on Next.js and Supabase. Each agency is a workspace; people sign in with
 - Cost rates that only owners can read.
 - An optional assistant with three agents: Log (writes your entries and timer after you confirm), Ask (answers questions, writes nothing) and Manage (creates and changes clients, projects and people after you confirm).
 - Import from Harvest: a guided screen an owner runs alone (connect, preview, import with a comparison, map tasks onto the standard list with undo), or the command line.
+- An MCP server for AI assistants (Claude Code, the Claude desktop app, Cursor, VS Code): a tool for each endpoint of the Harvest-compatible API, reads and writes, and a Connect an AI assistant screen in Settings that writes the setup command. See [docs/setup/MCP.md](docs/setup/MCP.md).
 - Month locks, company holidays, a command menu, and saved column widths.
 
 ## About Momentic

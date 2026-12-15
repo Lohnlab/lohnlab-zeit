@@ -28,7 +28,7 @@ import { accessTokenFor, clientFor, forgetSession } from "./session";
 //      write and the app's own server functions run unchanged. The service role is used only for
 //      steps 4 and 6 and the audit row.
 
-const serviceDeps: Deps = {
+export const serviceDeps: Deps = {
   async identity(hash) {
     const { data, error } = await createServiceSupabase().rpc("api_token_identity", { p_hash: hash });
     if (error) throw new Error("api_token_identity failed");

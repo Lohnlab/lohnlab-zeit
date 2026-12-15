@@ -1,4 +1,5 @@
 import { addYourTeam } from "./add-your-team";
+import { connectAnAiAssistant } from "./connect-an-ai-assistant";
 import { sendAnEstimate } from "./send-an-estimate";
 import { sendAnInvoice } from "./send-an-invoice";
 import { trackExpenses } from "./track-expenses";
@@ -7,7 +8,7 @@ import { setUp } from "./set-up";
 import type { Guide } from "./types";
 
 /** The guides in reading order: the index lists them in this order, and each links to the next. */
-export const GUIDES: Guide[] = [moveFromHarvest, setUp, addYourTeam, sendAnInvoice, sendAnEstimate, trackExpenses];
+export const GUIDES: Guide[] = [moveFromHarvest, setUp, addYourTeam, sendAnInvoice, sendAnEstimate, trackExpenses, connectAnAiAssistant];
 
 export type GuideSlug = (typeof GUIDES)[number]["slug"];
 
