@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { accessFor, accessLabel, connectionName, isConnection, scopesFor, setupFor } from "./connect";
+import { accessFor, accessLabel, connectionName, isConnection, scopesFor, setupFor, signInSteps } from "./connect";
 
 const URL = "https://tracker.example.com/api/mcp";
 const TOKEN = "tt_" + "a".repeat(43);
@@ -43,5 +43,12 @@ describe("Connect an AI assistant", () => {
     expect(JSON.parse(setupFor("cursor", URL, TOKEN).text).mcpServers["time-tracker"].headers.Authorization).toBe(`Bearer ${TOKEN}`);
     expect(JSON.parse(setupFor("vscode", URL, TOKEN).text).servers["time-tracker"].type).toBe("http");
     expect(JSON.parse(setupFor("claude-desktop", URL, TOKEN).text).mcpServers["time-tracker"].env.AUTH_HEADER).toBe(`Bearer ${TOKEN}`);
+  });
+
+  it("gives sign-in steps for Claude's connector and none for an assistant set up with a token", () => {
+    const steps = signInSteps("claude");
+    expect(steps?.you.join(" ")).toContain("Automatic registration (DCR)");
+    expect(steps?.organization[0]).toContain("Organization settings");
+    for (const id of ["claude-code", "claude-desktop", "cursor", "vscode", "other"] as const) expect(signInSteps(id)).toBeNull();
   });
 });

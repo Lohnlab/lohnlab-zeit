@@ -6,6 +6,7 @@ import { scopeAllowed } from "@/server/usage/tokens";
 export type Role = "owner" | "admin" | "manager" | "member";
 
 export const ASSISTANTS = [
+  { id: "claude", name: "Claude (connector with sign-in)" },
   { id: "claude-code", name: "Claude Code" },
   { id: "claude-desktop", name: "Claude desktop app" },
   { id: "cursor", name: "Cursor" },
@@ -53,6 +54,30 @@ export function accessLabel(scopes: string[]): string {
   const writes = scopes.filter((s) => WRITES.includes(s));
   const base = writes.length === 0 ? "Read only" : writes.length === 1 && writes[0] === "time:write" ? "Read, and log time" : "Read and change";
   return scopes.includes("rates:read") ? `${base}, with rates` : base;
+}
+
+/**
+ * The steps for an assistant that signs the person in and takes no token, or null for one that
+ * is set up with a token. Claude's steps use the names on its screens (its help page "Getting
+ * started with custom connectors using remote MCP", read 2026-12-15).
+ */
+export function signInSteps(assistant: AssistantId): { you: string[]; organization: string[] } | null {
+  if (assistant !== "claude") return null;
+  return {
+    you: [
+      "In Claude, open Customize, then Connectors (claude.ai/customize/connectors).",
+      "Click + Add, then Add custom connector.",
+      "Paste the server address below and click Continue.",
+      "Under Sign-in method choose OAuth, then Automatic registration (DCR).",
+      "Click Add, then Connect. The time tracker opens: choose the access and click Allow.",
+    ],
+    organization: [
+      "An owner opens Organization settings, then Connectors, and clicks Add.",
+      "Hover over Custom, select Web, paste the server address below and click Continue.",
+      "Choose OAuth, then Automatic registration (DCR), and click Add.",
+      "Each person opens Connectors in Claude, clicks Connect on it, and allows it here. Each connection has that person's access.",
+    ],
+  };
 }
 
 export type Setup = { step: string; text: string; copyLabel: string };

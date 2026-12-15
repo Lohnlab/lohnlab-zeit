@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, type ReactNode } from "react";
+import { useState, useSyncExternalStore, type ReactNode } from "react";
 import { createApiToken, revokeApiToken, type ApiTokenRow } from "@/server/usage/actions";
 import { Button, buttonClass } from "@/ui/Button";
 import { Dialog } from "@/ui/Dialog";
@@ -14,7 +14,9 @@ import { useToast } from "@/ui/Toast";
 import { Check, FormError, useRun } from "../../_manage/shared";
 import manage from "../../_manage/manage.module.css";
 import styles from "../../_usage/usage.module.css";
-import { accessFor, accessLabel, ASSISTANTS, connectionName, isConnection, scopesFor, setupFor, type AccessId, type AssistantId, type Role } from "./connect";
+import { accessFor, accessLabel, ASSISTANTS, connectionName, isConnection, scopesFor, setupFor, signInSteps, type AccessId, type AssistantId, type Role } from "./connect";
+
+const noSubscription = () => () => {};
 
 function Section({ title, note, children }: { title: string; note?: ReactNode; children: ReactNode }) {
   return (
@@ -39,13 +41,14 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
   const { run, pending } = useRun();
   const role = roleName as Role;
   const levels = accessFor(role);
-  const [assistant, setAssistant] = useState<AssistantId>("claude-code");
+  const [assistant, setAssistant] = useState<AssistantId>("claude");
   const [access, setAccess] = useState<AccessId>("time");
   const [rates, setRates] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [created, setCreated] = useState<{ assistant: AssistantId; token: string } | null>(null);
   const [revoking, setRevoking] = useState<ApiTokenRow | null>(null);
-  const origin = typeof window === "undefined" ? "" : window.location.origin;
+  // Read after the first render: the server does not know the address the browser used.
+  const origin = useSyncExternalStore(noSubscription, () => window.location.origin, () => "");
   const url = `${origin}/api/mcp`;
   const connections = tokens.filter((t) => isConnection(t.name) && !t.revokedAt);
   const assistantName = (id: AssistantId) => ASSISTANTS.find((a) => a.id === id)?.name ?? "";
@@ -71,6 +74,7 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
   }
 
   const setup = created ? setupFor(created.assistant, url, created.token) : null;
+  const steps = signInSteps(assistant);
 
   return (
     <div className={manage.page}>
@@ -96,15 +100,37 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
             <Field label="Assistant">
               <Select aria-label="Assistant" value={assistant} options={ASSISTANTS.map((a) => ({ value: a.id, label: a.name }))} onChange={(e) => setAssistant(e.target.value as AssistantId)} />
             </Field>
-            <Field label="Access" hint="No connection reads cost, margin or cost rates.">
-              <Select aria-label="Access" value={access} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
-            </Field>
-            <Check label="Include billable rates and fees" hint="Adds billable rates and amounts where your role sees them in the app." checked={rates} onChange={setRates} />
-            <div>
-              <Button variant="primary" onClick={create} loading={pending}>
-                Create connection
-              </Button>
-            </div>
+            {steps ? (
+              <>
+                <ol className={styles.steps}>
+                  {steps.you.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ol>
+                <div className={styles.secret}>
+                  <div className={styles.secretValue}>{url}</div>
+                  <IconButton label="Copy the server address" icon={<IconCopy />} onClick={() => copy(url, "Address")} />
+                </div>
+                <h3 className={styles.stepsTitle}>For a whole Team or Enterprise organization</h3>
+                <ol className={styles.steps}>
+                  {steps.organization.map((t) => (
+                    <li key={t}>{t}</li>
+                  ))}
+                </ol>
+              </>
+            ) : (
+              <>
+                <Field label="Access" hint="No connection reads cost, margin or cost rates.">
+                  <Select aria-label="Access" value={access} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
+                </Field>
+                <Check label="Include billable rates and fees" hint="Adds billable rates and amounts where your role sees them in the app." checked={rates} onChange={setRates} />
+                <div>
+                  <Button variant="primary" onClick={create} loading={pending}>
+                    Create connection
+                  </Button>
+                </div>
+              </>
+            )}
           </div>
           <FormError error={error} />
         </Section>
@@ -145,7 +171,7 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
             </div>
           )}
         </Section>
-        <Section title="Server address" note="An assistant that signs you in, such as a custom connector in Claude, needs only this address: add it there, sign in here and choose the access. On a Claude Team or Enterprise plan an owner adds it once for the organization and each person connects their own.">
+        <Section title="Server address" note="The address of the MCP server. A connection made with a token sends it in an Authorization header.">
           <div className={styles.secret}>
             <div className={styles.secretValue}>{url}</div>
             <IconButton label="Copy the server address" icon={<IconCopy />} onClick={() => copy(url, "Address")} />

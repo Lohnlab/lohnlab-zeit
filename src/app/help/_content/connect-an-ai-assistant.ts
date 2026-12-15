@@ -3,7 +3,7 @@ import type { Guide } from "./types";
 export const connectAnAiAssistant: Guide = {
   slug: "connect-an-ai-assistant",
   title: "Connect an AI assistant",
-  description: "Connect Claude Code, the Claude desktop app, Cursor or VS Code so the assistant can read your hours and log time for you.",
+  description: "Connect Claude, Claude Code, Cursor or VS Code so the assistant can read your hours and log time for you, for one person or a whole Claude organization.",
   lead: "At the end of this guide your AI assistant answers questions about your time, such as the hours and notes for a client last month, and logs time when you ask. It takes about two minutes.",
   before: [
     "An assistant that supports remote MCP servers: Claude Code, the Claude desktop app, Cursor, VS Code or another.",
@@ -15,7 +15,7 @@ export const connectAnAiAssistant: Guide = {
       title: "Create the connection",
       steps: [
         { do: "Open **Settings** in the left menu, then **Connect an AI assistant**." },
-        { do: "Choose your assistant in **Assistant**." },
+        { do: "Choose your assistant in **Assistant**.", see: "For **Claude (connector with sign-in)** the screen lists the steps and no token is made: follow the next section. The steps here are for the others." },
         {
           do: "Choose what it may do in **Access**.",
           see: "**Read only** reads time, projects, clients and reports. **Read, and log time** also creates, changes and deletes time entries and runs timers.",
@@ -27,14 +27,26 @@ export const connectAnAiAssistant: Guide = {
     },
     {
       id: "sign-in",
-      title: "Connect an assistant that signs you in",
-      before: ["An assistant that signs you in, such as a custom connector in Claude, connects with the server address alone and no token. On a Claude Team or Enterprise plan an owner adds the address once for the organization, and each person then connects their own."],
+      title: "Connect Claude with sign-in",
+      before: ["Claude on the web, the Claude desktop app and Cowork connect with the server address alone. You sign in to the time tracker and no token is copied."],
       steps: [
-        { do: "Copy the address under **Server address** on the **Connect an AI assistant** screen and add it in your assistant as a connector." },
-        { do: "Press **Connect** in the assistant.", see: "The time tracker opens. Sign in if it asks." },
-        { do: "Choose the workspace and the access, then press **Allow**.", see: "You go back to the assistant, and the connection is listed under **Connections**." },
+        { do: "On the **Connect an AI assistant** screen choose **Claude (connector with sign-in)** in **Assistant** and copy the server address." },
+        { do: "In Claude, open **Customize**, then **Connectors**. Click **+ Add**, then **Add custom connector**." },
+        { do: "Paste the server address and click **Continue**." },
+        { do: "Under **Sign-in method** choose **OAuth**, then **Automatic registration (DCR)**. Click **Add**." },
+        { do: "Click **Connect**.", see: "The time tracker opens. Sign in if it asks, choose the workspace and the access, then press **Allow**. You go back to Claude, and the connection is listed under **Connections**." },
       ],
-      after: ["Note: The connection acts as you. An address added for a whole organization gives nobody access they do not have in the app."],
+    },
+    {
+      id: "organization",
+      title: "Add it for a whole Claude organization",
+      before: ["On a Claude Team or Enterprise plan an owner adds the connector once. Each person still connects their own, so each connection has that person's access and nobody gets access they do not have in the app."],
+      steps: [
+        { do: "The owner opens **Organization settings**, then **Connectors**, and clicks **Add**." },
+        { do: "Hover over **Custom**, select **Web**, paste the server address and click **Continue**." },
+        { do: "Choose **OAuth**, then **Automatic registration (DCR)**, and click **Add**." },
+        { do: "Each person opens **Connectors** in Claude and clicks **Connect** on it.", see: "The time tracker opens for them to sign in and press **Allow**." },
+      ],
     },
     {
       id: "ask",

@@ -22,9 +22,35 @@ To connect by hand, give the assistant the address `https://<your host>/api/mcp`
 
 An assistant that connects with OAuth, such as a custom connector in Claude, needs only the server address, `https://<your app>/api/mcp`. Nobody copies a token.
 
-1. Add the address in the assistant. In Claude for Team or Enterprise an owner adds it once as a custom connector for the organization, and each person then connects their own.
-2. The assistant opens the tracker's **Connect** page. The person signs in with their usual sign-in, chooses the workspace and the access, and presses **Allow**.
-3. The assistant is connected as that person. The connection is listed under **Connections** as "<assistant> connection", and **Disconnect** revokes it.
+In Claude (web, desktop app and Cowork), for one person:
+
+1. Open **Customize**, then **Connectors**. Click **+ Add**, then **Add custom connector**.
+2. Paste the server address and click **Continue**.
+3. Under **Sign-in method** choose **OAuth**, then **Automatic registration (DCR)**. Click **Add**.
+4. Click **Connect**. The tracker's **Connect** page opens: sign in with your usual sign-in, choose the workspace and the access, and press **Allow**.
+
+For a Claude Team or Enterprise organization, an owner adds it once:
+
+1. Open **Organization settings**, then **Connectors**, and click **Add**.
+2. Hover over **Custom**, select **Web**, paste the server address and click **Continue**.
+3. Choose **OAuth**, then **Automatic registration (DCR)**, and click **Add**.
+4. Each person opens **Connectors** in Claude and clicks **Connect** on it, then signs in and presses **Allow** in the tracker.
+
+Claude's other sign-in choices do not work with this server: it has no client metadata document support ("Claude's OAuth client (CIMD)"). Claude's **API key** choice does work with a token from the connect screen, sent as an `Authorization: Bearer` header. Claude reaches the server from Anthropic's network, so the app must be on the public internet on port 443.
+
+The connection is listed in the tracker under **Connections** as "<assistant> connection", and **Disconnect** revokes it.
+
+Every way to connect:
+
+| Assistant | How | Where the steps are |
+| --- | --- | --- |
+| Claude (web, desktop app, Cowork) | Sign-in, or a token as an API key | Above, and on the connect screen under **Claude (connector with sign-in)** |
+| Claude organization (Team, Enterprise) | Sign-in, added once by an owner | Above |
+| Claude Code | Token: `claude mcp add --transport http ... --header`. Or sign-in: add it with no header, then run `/mcp` and authenticate | Connect screen |
+| Claude desktop app, by config file | Token, through `mcp-remote` | Connect screen |
+| Cursor | Token in `~/.cursor/mcp.json` | Connect screen |
+| VS Code | Token in `.vscode/mcp.json` | Connect screen |
+| Another assistant | Token as an `Authorization: Bearer` header, or OAuth with dynamic registration and PKCE | Connect screen, and the table below |
 
 Access is per person. The connection is an API token of the person who pressed Allow, with the scopes of the access they chose, so their role decides what it reads and changes, as for a connection made on the screen. When the person is archived or removed, or their role is lowered, the connection loses that access with them. An organization-wide connector gives nobody access they do not have in the app.
 
@@ -39,7 +65,7 @@ How it works, for someone running their own installation:
 
 The access token does not expire and there is no refresh token: it is valid until it is revoked, like a token made on the API tokens screen. Set `APP_URL` to the app's public address so the metadata names it. The tables are in migrations `0064_mcp_oauth.sql` and `0065_oauth_codes_by_member.sql`.
 
-Tested with the flow above from a script and a browser. Not yet tested inside Claude's or another vendor's connector screen.
+The token setups for Claude Code were tested with Claude Code. Sign-in was tested with a script and a browser that follow the OAuth steps. It is not yet tested inside Claude's connector screen, Claude Code's `/mcp` sign-in, Cursor or VS Code; Claude's steps are from its help page as read on 2026-12-15.
 
 ## What a connection can do
 
