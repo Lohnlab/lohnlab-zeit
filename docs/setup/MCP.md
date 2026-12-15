@@ -34,7 +34,7 @@ How it works, for someone running their own installation:
 | --- | --- | --- |
 | Discovery | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | RFC 9728 and RFC 8414. |
 | Registration | `POST /api/oauth/register` | Dynamic client registration (RFC 7591). Public clients only: no client secret. Redirect addresses are https, `http://localhost` or an app's own scheme. 20 registrations per hour per address. |
-| Approval | `/oauth/authorize` | Authorization code with PKCE (S256 required). A request from an unregistered assistant, or with a redirect address it did not register, is shown as an error and never redirected. |
+| Approval | `/oauth/authorize` | Authorization code with PKCE (S256 required). A request with any error is shown on the page and never redirected. The page leads with the website the request returns to, which is checked, and shows the assistant's name as the name it gave itself, which is not. |
 | Token | `POST /api/oauth/token` | The code is valid for 5 minutes and once. The answer is a workspace API token as the access token. |
 
 The access token does not expire and there is no refresh token: it is valid until it is revoked, like a token made on the API tokens screen. Set `APP_URL` to the app's public address so the metadata names it. The tables are in migrations `0064_mcp_oauth.sql` and `0065_oauth_codes_by_member.sql`.

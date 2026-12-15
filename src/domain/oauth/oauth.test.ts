@@ -25,7 +25,7 @@ describe("redirect addresses", () => {
   it("says where the person goes next", () => {
     expect(redirectLabel("https://claude.ai/api/mcp/auth_callback")).toBe("claude.ai");
     expect(redirectLabel("http://localhost:1/cb")).toBe("an app on this computer");
-    expect(redirectLabel("cursor://x/cb")).toBe("the cursor app");
+    expect(redirectLabel("cursor://x/cb")).toBe("the cursor app on this computer");
   });
 });
 

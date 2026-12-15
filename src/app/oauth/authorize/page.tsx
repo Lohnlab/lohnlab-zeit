@@ -52,20 +52,28 @@ export default async function AuthorizePage({ searchParams }: Props) {
   if (!client || !redirectAllowed(client.redirectUris, redirectUri)) {
     return <Frame title="This connection cannot start"><p>The assistant that sent you here is not registered with {brand.name}, or its return address changed. Start again from your assistant.</p></Frame>;
   }
-  if (!parsed.ok) redirect(withParams(redirectUri, { error: parsed.error, error_description: parsed.description, state: parsed.state }));
+  // A request with an error is shown here and not sent on: anyone can register an assistant, so an
+  // automatic redirect would let a link to this app forward a person to any website.
+  if (!parsed.ok) return <Frame title="This connection cannot start"><p>The assistant sent a request that cannot be used: {parsed.description} Start again from your assistant.</p></Frame>;
 
   const session = await getSession();
   if (!session || session.demo) redirect(`/sign-in?next=${encodeURIComponent(`${AUTHORIZE_PATH}?${query}`)}`);
   if (session.memberships.length === 0) {
-    return <Frame title={`Connect ${client.name}`}><p>{session.email} is not in a workspace yet, so there is nothing to connect. Ask an owner for an invitation.</p></Frame>;
+    return <Frame title="Connect an AI assistant"><p>{session.email} is not in a workspace yet, so there is nothing to connect. Ask an owner for an invitation.</p></Frame>;
   }
 
   const workspaces = session.memberships.map((m) => ({ slug: m.slug, name: m.name, role: m.role, canRates: scopeAllowed(m.role as Role, "rates:read") }));
+  // The return address is the one thing about the assistant that is checked, so it leads. The
+  // name is what the assistant called itself when it registered, and is shown as that.
+  const from = redirectLabel(redirectUri);
   return (
-    <Frame title={`Connect ${client.name}`}>
+    <Frame title="Connect an AI assistant">
       <ul className={styles.facts}>
+        <li>
+          This request comes from <strong>{from}</strong>, and you go back there after you allow it.
+        </li>
+        <li>The assistant calls itself &ldquo;{client.name}&rdquo;. {brand.name} has not verified that name.</li>
         <li>It reads and changes time tracking data as {session.email}, within the access you choose.</li>
-        <li>After you allow it, you go to {redirectLabel(redirectUri)}.</li>
       </ul>
       <AuthorizeScreen query={query} workspaces={workspaces} denyUrl={withParams(redirectUri, { error: "access_denied", error_description: "The person canceled.", state: parsed.value.state })} />
     </Frame>

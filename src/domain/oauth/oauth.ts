@@ -72,7 +72,7 @@ export function redirectLabel(uri: string): string {
   const url = new URL(uri);
   if (url.protocol === "https:") return url.host;
   if (url.protocol === "http:") return "an app on this computer";
-  return `the ${url.protocol.slice(0, -1)} app`;
+  return `the ${url.protocol.slice(0, -1)} app on this computer`;
 }
 
 export type Registration = { name: string; redirectUris: string[] };
@@ -95,9 +95,10 @@ export function parseRegistration(body: unknown): { ok: true; value: Registratio
 export type AuthorizeParams = { clientId: string; redirectUri: string; state: string | null; codeChallenge: string };
 
 /**
- * The parameters of an authorization request. "page" errors are shown to the person, because
- * the client or the redirect address is not known to be the assistant's; "redirect" errors go
- * back to the assistant.
+ * The parameters of an authorization request. "page" errors name no usable client or return
+ * address. "redirect" errors are ones OAuth lets a server send back to the client; the approval
+ * page shows them to the person as well and redirects nobody, because any website can register
+ * as a client.
  */
 export function parseAuthorize(q: URLSearchParams):
   | { ok: true; value: AuthorizeParams }
