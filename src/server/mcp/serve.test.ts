@@ -42,6 +42,8 @@ describe("serveMcp", () => {
       const r = await serveMcp(post(rpc("tools/list"), headers), d);
       expect(r.status).toBe(401);
       expect(r.headers["WWW-Authenticate"]).toContain("Bearer");
+      expect(r.headers["WWW-Authenticate"]).toContain('resource_metadata="');
+      expect(r.headers["WWW-Authenticate"]).toContain("/.well-known/oauth-protected-resource");
     }
     expect(calls.length).toBe(0);
   });

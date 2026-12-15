@@ -25,6 +25,8 @@ export type McpDeps = {
   call(request: Request): Promise<Reply>;
   limiter?: RateLimiter;
   serverName?: string;
+  /** The app's public origin, for the OAuth metadata address in a 401. Default: the request's. */
+  origin?: string;
 };
 
 export type McpReply = { status: number; body: unknown; headers: Record<string, string> };
@@ -36,11 +38,13 @@ const limiter = createRateLimiter(100, 15_000);
 const rpcError = (id: unknown, code: number, message: string) => ({ jsonrpc: "2.0", id: id ?? null, error: { code, message } });
 const rpcResult = (id: unknown, result: unknown) => ({ jsonrpc: "2.0", id, result });
 
-function unauthorized(message: string): McpReply {
+// The 401 names the OAuth protected resource metadata (RFC 9728), so an assistant with no token
+// finds where to sign the person in (src/app/oauth/authorize).
+function unauthorized(message: string, origin: string): McpReply {
   return {
     status: 401,
     body: { error: "invalid_token", error_description: message },
-    headers: { "WWW-Authenticate": 'Bearer realm="mcp", error="invalid_token"' },
+    headers: { "WWW-Authenticate": `Bearer realm="mcp", error="invalid_token", resource_metadata="${origin}/.well-known/oauth-protected-resource"` },
   };
 }
 
@@ -132,10 +136,11 @@ export async function serveMcp(request: Request, deps: McpDeps): Promise<McpRepl
     // This server sends no messages of its own, so there is no stream to open with GET.
     return { status: 405, body: { error: "method_not_allowed", error_description: "Send JSON-RPC messages with POST." }, headers: { Allow: "POST" } };
   }
+  const origin = deps.origin ?? new URL(request.url).origin;
   const auth = (request.headers.get("authorization") ?? "").trim();
   const m = /^Bearer\s+(\S+)$/i.exec(auth);
-  if (!m) return unauthorized("Send a workspace API token: Authorization: Bearer <token>. Create one in Settings, Connect an AI assistant.");
-  if (!TOKEN.test(m[1])) return unauthorized("The token is not valid.");
+  if (!m) return unauthorized("Sign in through your assistant, or send a workspace API token: Authorization: Bearer <token>. Create one in Settings, Connect an AI assistant.", origin);
+  if (!TOKEN.test(m[1])) return unauthorized("The token is not valid.", origin);
   const hash = createHash("sha256").update(m[1], "utf8").digest("hex");
   const key = `mcp:${hash.slice(0, 24)}`;
   const limit = deps.limiter ?? limiter;
@@ -144,7 +149,7 @@ export async function serveMcp(request: Request, deps: McpDeps): Promise<McpRepl
     return { status: 429, body: { error: "too_many_requests", error_description: `Too many requests. Retry in ${wait} seconds.` }, headers: { "Retry-After": String(wait) } };
   }
   const id = await deps.identity(hash);
-  if (!id) return unauthorized("The token is not valid or was revoked.");
+  if (!id) return unauthorized("The token is not valid or was revoked.", origin);
 
   const read = await readBounded(request, BODY_MAX_BYTES);
   if (!read.ok) return { status: 413, body: rpcError(null, -32600, "The body is over 256 KB."), headers };

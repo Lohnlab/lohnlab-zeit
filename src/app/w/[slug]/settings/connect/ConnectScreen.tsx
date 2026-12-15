@@ -145,7 +145,7 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
             </div>
           )}
         </Section>
-        <Section title="Server address" note="A connection is an API token. Any assistant that takes a remote MCP server and a header can use one.">
+        <Section title="Server address" note="An assistant that signs you in, such as a custom connector in Claude, needs only this address: add it there, sign in here and choose the access. On a Claude Team or Enterprise plan an owner adds it once for the organization and each person connects their own.">
           <div className={styles.secret}>
             <div className={styles.secretValue}>{url}</div>
             <IconButton label="Copy the server address" icon={<IconCopy />} onClick={() => copy(url, "Address")} />

@@ -1,9 +1,11 @@
 import { brand } from "@/brand/config";
+import { appOrigin } from "@/brand/legal";
 import { serveHarvest, serviceDeps } from "@/server/harvest-api/dispatch";
 import { serveMcp, type McpDeps } from "@/server/mcp/serve";
 
 // The MCP server (docs/setup/MCP.md): the tools of the Harvest-compatible API for AI assistants,
-// authenticated by a workspace API token. The flow is in src/server/mcp/serve.ts.
+// authenticated by a workspace API token, which an assistant gets by OAuth sign-in
+// (src/server/oauth/flow.ts) or a person creates in Settings. The flow is in src/server/mcp/serve.ts.
 
 export const maxDuration = 60;
 
@@ -13,6 +15,7 @@ const deps: McpDeps = {
   identity: (hash) => serviceDeps.identity(hash),
   call: (request) => serveHarvest(request),
   serverName: brand.name,
+  origin: appOrigin() ?? undefined,
 };
 
 async function handle(request: Request): Promise<Response> {

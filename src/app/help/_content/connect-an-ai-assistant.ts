@@ -26,6 +26,17 @@ export const connectAnAiAssistant: Guide = {
       after: ["Note: Owners, Admins and Managers also see **Read and change everything I can**, which lets the assistant create and change projects, tasks and clients, and for Owners and Admins people, rates and teams."],
     },
     {
+      id: "sign-in",
+      title: "Connect an assistant that signs you in",
+      before: ["An assistant that signs you in, such as a custom connector in Claude, connects with the server address alone and no token. On a Claude Team or Enterprise plan an owner adds the address once for the organization, and each person then connects their own."],
+      steps: [
+        { do: "Copy the address under **Server address** on the **Connect an AI assistant** screen and add it in your assistant as a connector." },
+        { do: "Press **Connect** in the assistant.", see: "The time tracker opens. Sign in if it asks." },
+        { do: "Choose the workspace and the access, then press **Allow**.", see: "You go back to the assistant, and the connection is listed under **Connections**." },
+      ],
+      after: ["Note: The connection acts as you. An address added for a whole organization gives nobody access they do not have in the app."],
+    },
+    {
       id: "ask",
       title: "Ask the assistant",
       before: ["Restart the assistant, then ask in your own words. For example:"],

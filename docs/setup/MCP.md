@@ -18,6 +18,29 @@ Each person connects their own assistant. A connection is an API token named for
 
 To connect by hand, give the assistant the address `https://<your host>/api/mcp` and the header `Authorization: Bearer <token>`, with a token from **Settings**, **API tokens** or from the connect screen.
 
+## Sign in from the assistant (OAuth)
+
+An assistant that connects with OAuth, such as a custom connector in Claude, needs only the server address, `https://<your app>/api/mcp`. Nobody copies a token.
+
+1. Add the address in the assistant. In Claude for Team or Enterprise an owner adds it once as a custom connector for the organization, and each person then connects their own.
+2. The assistant opens the tracker's **Connect** page. The person signs in with their usual sign-in, chooses the workspace and the access, and presses **Allow**.
+3. The assistant is connected as that person. The connection is listed under **Connections** as "<assistant> connection", and **Disconnect** revokes it.
+
+Access is per person. The connection is an API token of the person who pressed Allow, with the scopes of the access they chose, so their role decides what it reads and changes, as for a connection made on the screen. When the person is archived or removed, or their role is lowered, the connection loses that access with them. An organization-wide connector gives nobody access they do not have in the app.
+
+How it works, for someone running their own installation:
+
+| Step | Address | Notes |
+| --- | --- | --- |
+| Discovery | `/.well-known/oauth-protected-resource`, `/.well-known/oauth-authorization-server` | RFC 9728 and RFC 8414. |
+| Registration | `POST /api/oauth/register` | Dynamic client registration (RFC 7591). Public clients only: no client secret. Redirect addresses are https, `http://localhost` or an app's own scheme. 20 registrations per hour per address. |
+| Approval | `/oauth/authorize` | Authorization code with PKCE (S256 required). A request from an unregistered assistant, or with a redirect address it did not register, is shown as an error and never redirected. |
+| Token | `POST /api/oauth/token` | The code is valid for 5 minutes and once. The answer is a workspace API token as the access token. |
+
+The access token does not expire and there is no refresh token: it is valid until it is revoked, like a token made on the API tokens screen. Set `APP_URL` to the app's public address so the metadata names it. The tables are in migrations `0064_mcp_oauth.sql` and `0065_oauth_codes_by_member.sql`.
+
+Tested with the flow above from a script and a browser. Not yet tested inside Claude's or another vendor's connector screen.
+
 ## What a connection can do
 
 A connection acts as the person who created it. Each tool call runs the matching endpoint of the Harvest-compatible API (`/api/v2`, [docs/api/README.md](../api/README.md)) through the same code as an HTTP request, so the token's scopes, the person's role, row-level security in the database, the rate limits and the audit log of writes all apply as they do there. The connection stops working when it is disconnected, or when the person is archived, removed or given a lower role.
@@ -35,7 +58,7 @@ Lists return 100 records per page from this server unless the call names `per_pa
 - Limits: 100 requests in 15 seconds per token, and the `/api/v2` limits on each tool call. Over a limit is 429 with `Retry-After`. A body is at most 256 KB.
 - A tool call the endpoint refuses (a closed month, a missing note, a role that may not do it) returns a tool result with `isError` true and the endpoint's message, so the assistant can read why.
 
-This server has no OAuth sign-in. An assistant that only connects with OAuth and takes no header, such as a custom connector added in the Claude or ChatGPT web apps, cannot connect to it yet.
+An assistant with no token gets the same 401, and its `WWW-Authenticate` header names the OAuth metadata, so an assistant that signs people in starts there. See "Sign in from the assistant" below.
 
 ## Check it from a terminal
 
@@ -46,6 +69,8 @@ curl -s https://<your host>/api/mcp \
 ```
 
 ## Code
+
+- `src/domain/oauth/oauth.ts`, `src/server/oauth/flow.ts`: OAuth sign-in for assistants. `src/app/oauth/authorize`: the approval page.
 
 - `src/domain/mcp/tools.ts`: the tools, generated from the route table in `src/domain/harvest-api/routes.ts`. A new supported endpoint becomes a tool with no other change.
 - `src/server/mcp/serve.ts`: the token check, the protocol messages and running a tool call.
