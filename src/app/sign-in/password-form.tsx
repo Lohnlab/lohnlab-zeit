@@ -19,9 +19,16 @@ export function PasswordForm({ next }: { next: string | null }) {
   const [view, setView] = useState<View>("login");
   const [signInState, signInAction, signInPending] = useActionState(signInWithPassword, signInInitial);
   const [sichtbar, setSichtbar] = useState(false);
+  const [loginEmail, setLoginEmail] = useState("");
   const [resetEmail, setResetEmail] = useState("");
   const [resetPending, setResetPending] = useState(false);
   const [resetError, setResetError] = useState<string | null>(null);
+
+  function openForgot() {
+    if (!resetEmail && loginEmail.trim()) setResetEmail(loginEmail.trim());
+    setResetError(null);
+    setView("forgot");
+  }
 
   async function sendReset(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -37,7 +44,12 @@ export function PasswordForm({ next }: { next: string | null }) {
     setResetPending(false);
     if (error) {
       console.error("[password-reset]", error.message);
-      setResetError("Der Link konnte nicht gesendet werden. Bitte erneut versuchen.");
+      const isRateLimit = error.status === 429 || /rate limit/i.test(error.message);
+      setResetError(
+        isRateLimit
+          ? "Es wurden gerade zu viele E-Mails angefordert. Bitte warte kurz und versuche es erneut."
+          : "Der Link konnte nicht gesendet werden. Bitte erneut versuchen.",
+      );
       return;
     }
     setView("sent");
@@ -90,7 +102,14 @@ export function PasswordForm({ next }: { next: string | null }) {
     <form action={signInAction} aria-label="Anmelden" className={styles.passwordForm}>
       <input type="hidden" name="next" value={next ?? ""} />
       <Field label={t("signin.email")}>
-        <Input name="email" type="email" autoComplete="username" required />
+        <Input
+          name="email"
+          type="email"
+          autoComplete="username"
+          required
+          value={loginEmail}
+          onChange={(event) => setLoginEmail(event.target.value)}
+        />
       </Field>
       <Field
         label={t("signin.passwordLabel")}
@@ -108,7 +127,7 @@ export function PasswordForm({ next }: { next: string | null }) {
       >
         <Input name="password" type={sichtbar ? "text" : "password"} autoComplete="current-password" required />
       </Field>
-      <button type="button" className={styles.textLink} onClick={() => setView("forgot")}>
+      <button type="button" className={styles.textLink} onClick={openForgot}>
         {t("signin.forgot")}
       </button>
       <Button type="submit" variant="secondary" loading={signInPending}>

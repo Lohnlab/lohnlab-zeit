@@ -1,8 +1,7 @@
 /**
- * Password sign-in exists only for local development and end-to-end tests, never in a
- * production build, and only when ALLOW_PASSWORD_SIGN_IN=1. Checked by the page that shows
- * the form and again by the server action behind it.
+ * Password sign-in (with password reset) is enabled alongside Microsoft sign-in.
+ * Set ALLOW_PASSWORD_SIGN_IN=0 to hide and disable it on a deployment.
  */
-export function passwordSignInAllowed(): boolean {
-  return process.env.NODE_ENV !== "production" && process.env.ALLOW_PASSWORD_SIGN_IN === "1";
+export function passwordSignInAllowed(env: Record<string, string | undefined> = process.env): boolean {
+  return env.ALLOW_PASSWORD_SIGN_IN !== "0";
 }

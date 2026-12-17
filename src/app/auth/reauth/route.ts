@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authOrigin } from "@/lib/auth/request-origin";
 import { safeNext } from "@/lib/safe-next";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
@@ -11,7 +12,7 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const next = safeNext(typeof form?.get("next") === "string" ? String(form?.get("next")) : null);
-  const url = new URL("/sign-in", request.url);
+  const url = new URL("/sign-in", authOrigin(request));
   url.searchParams.set("reauth", "1");
   if (next) url.searchParams.set("next", next);
   const response = NextResponse.redirect(url, { status: 303 });

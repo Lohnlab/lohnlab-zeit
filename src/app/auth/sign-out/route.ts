@@ -1,5 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { authOrigin } from "@/lib/auth/request-origin";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
 /**
@@ -8,7 +9,7 @@ import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
  * session is actually cleared when the browser follows the 303.
  */
 export async function POST(request: NextRequest) {
-  const url = new URL("/sign-in", request.url);
+  const url = new URL("/sign-in", authOrigin(request));
   const response = NextResponse.redirect(url, { status: 303 });
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
