@@ -1,12 +1,14 @@
 # Public home page, privacy policy and terms
 
+LohnLab Zeit does not publish its own privacy policy or legal notice. `/privacy` redirects to https://lohnlab.de/datenschutz and `/terms` redirects to https://lohnlab.de/impressum. The footer links to those pages and to this repository. The text below describes the generated pages that still exist in the code for other installations. Do not turn them back on for LohnLab.
+
 The app has three pages that anyone can open without signing in: the home page at `/`, the privacy policy at `/privacy` and the terms of use at `/terms`. Google requires a public home page and a privacy policy on the app's own domain before it publishes the app's Google sign-in, and again before it approves Google Calendar access. A signed-in person who opens `/` goes on to their workspace.
 
 The pages describe what this software does. The operator of each installation sets its own name, address and contact, and reviews the text with its own counsel before relying on it. Until the four required values below are set, both pages show a note that says so.
 
 ## Settings
 
-Server-side environment variables, read in `src/brand/legal.ts`. Set them on the host (Vercel: Settings > Environment Variables, Production) and in `.env.local` for development. A value that contains `#` must be quoted in `.env.local`, because dotenv treats an unquoted `#` as the start of a comment.
+Server-side environment variables, read in `src/brand/legal.ts`. Set them on the host (Vercel: Settings > Environment Variables, Production) and in `.env` for development. A value that contains `#` must be quoted in `.env`, because dotenv treats an unquoted `#` as the start of a comment.
 
 | Variable | Required | Example | Used for |
 |---|---|---|---|

@@ -9,7 +9,7 @@
 //   BRAND_POLICY_EFFECTIVE_DATE  date the privacy policy and terms took effect, YYYY-MM-DD
 //   BRAND_GOVERNING_LAW          place whose law governs the terms, such as "the State of Wisconsin, United States"
 //   BRAND_DATA_LOCATION          country or region where the database is hosted, such as "the United States"
-//   BRAND_SOURCE_URL             source repository URL; adds an "Open source" link to the home page
+//   BRAND_SOURCE_URL             kept for generated terms text; the app links the MIT source itself
 //
 // The product name and mark come from src/brand/config.ts.
 

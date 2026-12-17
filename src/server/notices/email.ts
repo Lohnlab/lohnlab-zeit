@@ -1,7 +1,7 @@
 // Email for notices, sent through Resend's HTTP API with fetch (src/server/email/send.ts, which
 // also holds the EMAIL_DRY_RUN switch). Configuration comes from the environment:
 //   RESEND_API_KEY    a sending-only key
-//   BRAND_EMAIL_FROM  the sender, such as "Agency time tracker <notices@example.com>" (older name: NOTICE_FROM)
+//   BRAND_EMAIL_FROM  the sender, such as "LohnLab Zeit <notices@example.com>" (older name: NOTICE_FROM)
 //   BRAND_REPLY_TO    optional reply-to address (older name: NOTICE_REPLY_TO)
 // Without both a key and a sender nothing is sent ({ sent: false, reason: "no_provider" }); there
 // are no default addresses (src/brand/config.ts).

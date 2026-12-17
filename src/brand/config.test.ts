@@ -4,7 +4,7 @@ import { brandFrom, DEFAULT_BRAND, emailSender } from "./config";
 describe("brandFrom", () => {
   it("uses the neutral defaults when nothing is set", () => {
     expect(brandFrom({})).toEqual(DEFAULT_BRAND);
-    expect(DEFAULT_BRAND.name).toBe("Agency time tracker");
+    expect(DEFAULT_BRAND.name).toBe("LohnLab Zeit");
   });
 
   it("treats blank values as unset", () => {
@@ -23,8 +23,8 @@ describe("brandFrom", () => {
     ).toMatchObject({ name: "Hours", markUrl: "/mark.png", iconUrl: "/icon.png", appleIconUrl: "/apple.png", supportEmail: "help@example.com" });
   });
 
-  it("shows the maker credit unless NEXT_PUBLIC_BRAND_CREDIT is off", () => {
-    expect(brandFrom({}).credit).toEqual(DEFAULT_BRAND.credit);
+  it("shows no maker credit", () => {
+    expect(brandFrom({}).credit).toBeNull();
     expect(brandFrom({ NEXT_PUBLIC_BRAND_CREDIT: "off" }).credit).toBeNull();
     expect(brandFrom({ NEXT_PUBLIC_BRAND_CREDIT: "OFF" }).credit).toBeNull();
   });

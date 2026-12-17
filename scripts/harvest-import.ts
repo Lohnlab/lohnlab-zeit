@@ -9,7 +9,7 @@
  *                                     task list with that plan (see scripts/standardize-tasks.ts)
  *
  * Reads HARVEST_TOKEN, HARVEST_ACCOUNT_ID and DATABASE_URL (a Postgres connection string for a
- * role that bypasses row-level security) from the environment, loading .env.local when present.
+ * role that bypasses row-level security) from the environment, loading .env when present.
  * The import runs on a session-mode connection: IMPORT_DATABASE_URL, or DATABASE_URL with port
  * 6543 changed to 5432. Prints progress per phase, a table of counts and, with --reconcile, the
  * reconciliation; the full list of skipped records goes to a file in the OS temp directory.

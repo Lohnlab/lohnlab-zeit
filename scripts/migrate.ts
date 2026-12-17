@@ -8,7 +8,7 @@
  *   pnpm migrate --via database      connect with DATABASE_URL (no Supabase access token needed)
  *   pnpm migrate --via api           go through the Supabase Management API
  *
- * Reads .env.local. Two ways to reach the database:
+ * Reads .env. Two ways to reach the database:
  *
  * - database: a direct Postgres connection with DATABASE_URL (or MIGRATE_DATABASE_URL). A URL on
  *   Supabase's transaction pooler (port 6543) is moved to the session pooler (port 5432) of the
@@ -76,7 +76,7 @@ function apiRunner(token: string): RunSql {
 
 async function main() {
   const { baseline, dryRun, via: asked } = parseArgs(process.argv.slice(2));
-  const envFile = join(ROOT, ".env.local");
+  const envFile = join(ROOT, ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
 
   const token = asked === "database" ? null : accessToken();
@@ -91,7 +91,7 @@ async function main() {
     query = apiRunner(token!);
   } else {
     const raw = process.env.MIGRATE_DATABASE_URL || process.env.DATABASE_URL;
-    if (!raw) throw new Error("DATABASE_URL is not set. Add it to .env.local, or use --via api with an access token.");
+    if (!raw) throw new Error("DATABASE_URL is not set. Add it to .env, or use --via api with an access token.");
     const sql = postgres(sessionUrl(raw, process.env.MIGRATE_DATABASE_URL), { prepare: false, max: 1, onnotice: () => {} });
     close = () => sql.end();
     // No parameters, so postgres.js uses the simple query protocol and a file may hold many statements.

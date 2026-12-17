@@ -1,12 +1,10 @@
-# Trademarks
+# Zeichen
 
-The code in this repository is licensed under the MIT License (see LICENSE).
+Der Code in diesem Repo steht unter der MIT-Lizenz (siehe LICENSE).
 
-The Momentic name and the Momentic mark are trademarks of Momentic. They are not licensed under the MIT License. The mark appears in these files, which the app uses as its default mark and icons:
+Die Produktzeichen dieser Fassung liegen unter `public/brand/`:
 
-- public/momentic-badge.svg
-- public/momentic-badge-dark.svg
-- public/momentic-icon.png
-- public/momentic-apple-icon.png
+- `public/brand/wordmark.png` und `public/brand/wordmark-on-dark.png`: LohnLab-Wortmarke mit ZEIT
+- `public/brand/mark.svg`: kleines Zeichen für den Browser-Tab
 
-If you redistribute a fork of this app, or offer it to others as a service, replace the name and the mark with your own. Set the brand variables (NEXT_PUBLIC_BRAND_NAME, NEXT_PUBLIC_BRAND_MARK_URL, NEXT_PUBLIC_BRAND_ICON_URL and NEXT_PUBLIC_BRAND_APPLE_ICON_URL, described in docs/setup/AGENT-SETUP.md) and remove the files above from your copy.
+Die Zeichen des Upstream-Projekts sind hier nicht enthalten. Die Herkunft des Codes ist [web-shredder/time-tracker](https://github.com/web-shredder/time-tracker).

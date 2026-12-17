@@ -10,7 +10,7 @@ import { createHmac, timingSafeEqual } from "node:crypto";
 //   only when this header is present and its signature matches; the proxy removes any copy the
 //   browser sends, and the signature stops a forged one on a path the proxy does not run on.
 //
-// Both are signed with HMAC-SHA256 under a key derived from SUPABASE_SECRET_KEY, which only the
+// Both are signed with HMAC-SHA256 under a key derived from SUPABASE_SERVICE_ROLE_KEY, which only the
 // server has. Without that key the demo is off.
 
 export const DEMO_COOKIE = "tt_demo";
@@ -20,7 +20,7 @@ export const DEMO_COOKIE_MAX_AGE = 7 * 24 * 60 * 60;
 
 const SLUG = /^[a-z0-9][a-z0-9-]{0,62}$/;
 
-function key(secret: string | undefined = process.env.SUPABASE_SECRET_KEY): Buffer | null {
+function key(secret: string | undefined = process.env.SUPABASE_SERVICE_ROLE_KEY): Buffer | null {
   if (!secret) return null;
   return createHmac("sha256", secret).update("public-demo-v1").digest();
 }

@@ -5,7 +5,7 @@ import { brand } from "@/brand/config";
 import { publicDemoOn } from "../_public/DemoLink";
 import { LegalLinks } from "../_public/PublicFrame";
 import { publicPageMetadata } from "../_public/share";
-import { Brand, Credit } from "../sign-in/brand";
+import { Brand } from "../sign-in/brand";
 import { DemoStart } from "./DemoStart";
 import styles from "../sign-in/entry.module.css";
 
@@ -48,7 +48,6 @@ export default async function DemoPage() {
       </main>
       <div className={styles.footer}>
         <LegalLinks className={styles.credit} docs />
-        <Credit />
       </div>
     </div>
   );

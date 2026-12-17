@@ -7,7 +7,7 @@
  *   pnpm tsx scripts/run-notices.ts --date 2027-03-01        as if today were that date
  *   pnpm tsx scripts/run-notices.ts --dry-run                print what would happen, change nothing
  *
- * Reads NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY from .env.local. Links in emails use
+ * Reads NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY from .env. Links in emails use
  * APP_URL, or http://localhost:3000.
  */
 import { existsSync } from "node:fs";
@@ -33,11 +33,11 @@ function parseArgs(argv: string[]) {
 
 async function main() {
   const args = parseArgs(process.argv.slice(2));
-  const envFile = join(import.meta.dirname, "..", ".env.local");
+  const envFile = join(import.meta.dirname, "..", ".env");
   if (existsSync(envFile)) process.loadEnvFile(envFile);
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.SUPABASE_SECRET_KEY;
-  if (!url || !key) throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SECRET_KEY must be set.");
+  const key = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  if (!url || !key) throw new Error("NEXT_PUBLIC_SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY must be set.");
   const db = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
 
   const runs = await runNoticesJob({ db, baseUrl: process.env.APP_URL ?? "http://localhost:3000", ...args });

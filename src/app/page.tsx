@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { brand } from "@/brand/config";
-import { modelProvider, operator } from "@/brand/legal";
+import { modelProvider } from "@/brand/legal";
+import { LOHNLAB_PRIVACY_URL } from "@/brand/links";
 import { buttonClass } from "@/ui/Button";
 import { DemoLink } from "./_public/DemoLink";
 import { PublicFrame } from "./_public/PublicFrame";
@@ -19,7 +20,6 @@ export function generateMetadata(): Metadata {
  * first workspace, or to /start without one (src/proxy.ts).
  */
 export default function Home() {
-  const op = operator();
   return (
     <PublicFrame>
       <main className={styles.home}>
@@ -66,14 +66,9 @@ export default function Home() {
             Sign in
           </Link>
           <DemoLink className={`${buttonClass("secondary")} ${styles.signIn}`} />
-          <Link href="/privacy" className={styles.textLink}>
-            How we handle your data
-          </Link>
-          {op.sourceUrl ? (
-            <a href={op.sourceUrl} className={styles.textLink}>
-              Open source
-            </a>
-          ) : null}
+          <a href={LOHNLAB_PRIVACY_URL} className={styles.textLink} target="_blank" rel="noopener noreferrer">
+            Datenschutz
+          </a>
         </div>
       </main>
     </PublicFrame>

@@ -45,7 +45,7 @@ Run it by hand:
     pnpm tsx scripts/run-notices.ts --workspace e2e
     pnpm tsx scripts/run-notices.ts --workspace e2e --date 2027-03-01
 
-`--dry-run` prints what would happen and changes nothing. `--date` runs as if today were that date. Without `--workspace` it runs every workspace. The script reads `.env.local` and uses the service key.
+`--dry-run` prints what would happen and changes nothing. `--date` runs as if today were that date. Without `--workspace` it runs every workspace. The script reads `.env` and uses the service key.
 
 Email: notices are emailed through Resend (`src/server/notices/email.ts`) when both `RESEND_API_KEY` and `BRAND_EMAIL_FROM` are set; otherwise each recipient is recorded as `no_provider` and notices appear in the app only. There are no default addresses. `BRAND_EMAIL_FROM` is the sender, on a domain verified in Resend, and `BRAND_REPLY_TO` the optional reply-to address (the older names `NOTICE_FROM` and `NOTICE_REPLY_TO` are still read). Email goes only to the members in `notice_reads`, at the email on their member row. When Resend answers 429 (a rate limit or the plan's daily or monthly quota), the run stops sending, the delivery is recorded as `pending`, and the next daily run tries again; after 3 days of pending it is recorded as `failed`. `notice_reads` holds the status, the provider message id, the error and the time of each attempt.
 

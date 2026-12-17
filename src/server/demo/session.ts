@@ -43,7 +43,7 @@ function clientFor(accessToken: string): SupabaseClient {
 /** The public demo's workspace and identity, or null when no workspace is the public demo. */
 export async function demoIdentity(now = Date.now()): Promise<DemoIdentity | null> {
   if (identityCache && now - identityCache.at < IDENTITY_TTL_MS) return identityCache.value;
-  if (!process.env.SUPABASE_SECRET_KEY) return null;
+  if (!process.env.SUPABASE_SERVICE_ROLE_KEY) return null;
   const { data, error } = await createServiceSupabase().rpc("public_demo_identity");
   if (error) {
     // Before migration 0057 is applied the function does not exist: no demo.

@@ -81,38 +81,22 @@ export async function loadMark(markUrl: string = brand.markUrl): Promise<string 
 
 let markCache: Promise<string | null> | null = null;
 function mark(): Promise<string | null> {
-  markCache ??= loadMark();
+  markCache ??= loadMark("/brand/wordmark.png");
   return markCache;
 }
 
 const display = { fontFamily: "Host Grotesk", fontWeight: 500 } as const;
 
-/** The brand mark and name, top left of every image. */
+/** The LohnLab Zeit wordmark, top left of every image. */
 function BrandRow({ markSrc }: { markSrc: string | null }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+    <div style={{ display: "flex", alignItems: "center" }}>
       {markSrc ? (
         // eslint-disable-next-line @next/next/no-img-element, jsx-a11y/alt-text
-        <img src={markSrc} width={48} height={48} style={{ width: 48, height: 48 }} />
+        <img src={markSrc} width={240} height={89} style={{ width: 240, height: 89, objectFit: "contain" }} />
       ) : (
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            width: 48,
-            height: 48,
-            borderRadius: 12,
-            background: C.text,
-            color: C.onDark,
-            fontSize: 28,
-            ...display,
-          }}
-        >
-          {brand.name.trim().charAt(0).toUpperCase()}
-        </div>
+        <div style={{ display: "flex", fontSize: 34, color: C.text, letterSpacing: "-0.01em", ...display }}>{brand.name}</div>
       )}
-      <div style={{ display: "flex", fontSize: 34, color: C.text, letterSpacing: "-0.01em", ...display }}>{brand.name}</div>
     </div>
   );
 }

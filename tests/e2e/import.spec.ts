@@ -1,7 +1,7 @@
 // The guided Harvest import, end to end, against the fake Harvest API (scripts/fake-harvest.ts).
 //
 //   pnpm fake-harvest                      in one terminal
-//   HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env.local, then pnpm dev
+//   HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env, then pnpm dev
 //   IMPORT_E2E_SLUG=<a throwaway workspace the E2E user owns> pnpm exec playwright test tests/e2e/import.spec.ts
 //
 // Never point it at a workspace with real data: it imports the fake account into IMPORT_E2E_SLUG.

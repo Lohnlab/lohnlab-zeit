@@ -1,6 +1,6 @@
 # Architecture
 
-Agency time tracker is one Next.js App Router application backed by one Supabase project. The browser talks to Postgres through Supabase with the signed-in person's session, so row-level security in the database decides what each person reads and writes. Server code uses the secret key only for jobs that act for no single person: the daily notices job, the assistant's usage records, logo storage, the Harvest import and the development scripts. The one exception is the Google Calendar token store, described below, which uses it for the signed-in person's own row only.
+LohnLab Zeit is one Next.js App Router application backed by one Supabase project. The browser talks to Postgres through Supabase with the signed-in person's session, so row-level security in the database decides what each person reads and writes. Server code uses the secret key only for jobs that act for no single person: the daily notices job, the assistant's usage records, logo storage, the Harvest import and the development scripts. The one exception is the Google Calendar token store, described below, which uses it for the signed-in person's own row only.
 
 ## Layout of the code
 
@@ -119,4 +119,4 @@ A workspace with `workspaces.public_demo` (migration 0057, set only through `pub
 
 ## Branding
 
-`src/brand/config.ts` reads the product name, mark, icons, support address and email sender from environment variables, with defaults: the name "Agency time tracker", the mark and icons in `public/` (trademarks, see TRADEMARKS.md), and no email sender (so no email). The fonts, Inter and Host Grotesk, are loaded through `next/font/google`; both are under the SIL Open Font License.
+`src/brand/config.ts` reads the product name, mark, icons, support address and email sender from environment variables, with defaults: the name "LohnLab Zeit", the mark and wordmark in `public/brand/` (see TRADEMARKS.md), and no email sender (so no email). The fonts, Inter and Host Grotesk, are loaded through `next/font/google`; both are under the SIL Open Font License.

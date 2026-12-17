@@ -1,5 +1,5 @@
 /**
- * Development only: gives the E2E user (E2E_EMAIL in .env.local) a Google Calendar connection
+ * Development only: gives the E2E user (E2E_EMAIL in .env) a Google Calendar connection
  * and invented events for the current week, so the Time screen shows calendar suggestions without
  * a Google account. Run pnpm seed-dev first; the events are placed around its entries.
  *
@@ -61,14 +61,14 @@ const EVENTS: EventSeed[] = [
 
 async function main() {
   if (SLUG !== "e2e") throw new Error(`Refusing to seed workspace "${SLUG}". Only the e2e workspace may be seeded.`);
-  process.loadEnvFile(join(import.meta.dirname, "..", ".env.local"));
+  process.loadEnvFile(join(import.meta.dirname, "..", ".env"));
   const email = process.env.E2E_EMAIL;
-  if (!email) throw new Error("E2E_EMAIL is missing from .env.local. Run pnpm dev-user first.");
+  if (!email) throw new Error("E2E_EMAIL is missing from .env. Run pnpm dev-user first.");
 
   const { createServiceSupabase } = await import("../src/lib/supabase/service");
   const { encryptToken, readTokenKey } = await import("../src/server/calendar/crypto");
   const key = readTokenKey();
-  if (!key) throw new Error("CALENDAR_TOKEN_KEY is missing or not 32 bytes of base64 in .env.local.");
+  if (!key) throw new Error("CALENDAR_TOKEN_KEY is missing or not 32 bytes of base64 in .env.");
   const db = createServiceSupabase();
 
   const { data: ws } = await db.from("workspaces").select("id, slug, timezone, week_starts_on").eq("slug", SLUG).single();

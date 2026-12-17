@@ -1,29 +1,32 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { brand } from "@/brand/config";
+import { LOHNLAB_IMPRINT_URL, LOHNLAB_PRIVACY_URL } from "@/brand/links";
+import { SourceCodeLink } from "@/brand/source";
+import { Wordmark } from "@/brand/wordmark";
 import { DemoLink } from "./DemoLink";
 import styles from "./public.module.css";
 
-/** The product name with its mark, linking to the public home page. */
+/** The LohnLab Zeit wordmark, linking to the public home page. */
 export function BrandLink() {
   return (
     <Link href="/" className={styles.brand}>
-      <span className={styles.mark} aria-hidden="true">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src={brand.markUrl} alt="" width={20} height={20} />
-      </span>
-      {brand.name}
+      <Wordmark height={40} />
     </Link>
   );
 }
 
-/** Privacy and Terms links, for the foot of public pages and the sign-in page; with docs, Docs first. */
+/** Datenschutz, Impressum and the MIT source, for public pages and sign-in. With docs, Docs first. */
 export function LegalLinks({ className, docs = false }: { className?: string; docs?: boolean }) {
   return (
     <nav aria-label={docs ? "Docs and legal" : "Legal"} className={[styles.legalLinks, className ?? ""].filter(Boolean).join(" ")}>
       {docs ? <Link href="/docs">Docs</Link> : null}
-      <Link href="/privacy">Privacy</Link>
-      <Link href="/terms">Terms</Link>
+      <a href={LOHNLAB_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+        Datenschutz
+      </a>
+      <a href={LOHNLAB_IMPRINT_URL} target="_blank" rel="noopener noreferrer">
+        Impressum
+      </a>
+      <SourceCodeLink />
     </nav>
   );
 }
@@ -47,11 +50,6 @@ export function PublicFrame({ children, wide = false }: { children: ReactNode; w
       {children}
       <footer className={styles.footer}>
         <LegalLinks />
-        {brand.credit ? (
-          <a className={styles.credit} href={brand.credit.url}>
-            {brand.credit.label}
-          </a>
-        ) : null}
       </footer>
     </div>
   );

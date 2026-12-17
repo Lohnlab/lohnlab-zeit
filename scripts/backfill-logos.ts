@@ -4,7 +4,7 @@
  *   pnpm backfill-logos <slug>            fetch, store and save each icon
  *   pnpm backfill-logos <slug> --dry-run  list the clients and domains it would fetch
  *
- * Uses the service client, so run it only for a workspace you administer. Reads .env.local.
+ * Uses the service client, so run it only for a workspace you administer. Reads .env.
  */
 import { join } from "node:path";
 
@@ -22,7 +22,7 @@ function parseArgs(argv: string[]) {
 
 async function main() {
   const { slug, dryRun } = parseArgs(process.argv.slice(2));
-  process.loadEnvFile(join(import.meta.dirname, "..", ".env.local"));
+  process.loadEnvFile(join(import.meta.dirname, "..", ".env"));
 
   // Imported after the env file is loaded. Run with --conditions=react-server so the
   // server-only guard resolves to its empty build.

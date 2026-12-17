@@ -3,6 +3,9 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import { LOHNLAB_IMPRINT_URL, LOHNLAB_PRIVACY_URL } from "@/brand/links";
+import { SourceCodeLink } from "@/brand/source";
+import { Wordmark } from "@/brand/wordmark";
 import {
   IconAdd,
   IconCheck,
@@ -212,9 +215,7 @@ export function Shell({
       <header className={styles.topBar}>
         <div className={styles.topStart}>
           <Link href={`${base}/time`} className={styles.brand} aria-label={`${brand.name}, Time`}>
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src={brand.markUrl} alt="" width={20} height={20} />
-            <span className={styles.brandName}>{brand.name}</span>
+            <Wordmark height={32} label={false} />
           </Link>
           <span className={styles.divider} aria-hidden="true" />
           <Menu
@@ -288,6 +289,16 @@ export function Shell({
                 </button>
               </form>
             )}
+            <div className={styles.menuDivider} role="separator" />
+            <nav className={styles.menuLegal} aria-label="Legal">
+              <a href={LOHNLAB_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
+                Datenschutz
+              </a>
+              <a href={LOHNLAB_IMPRINT_URL} target="_blank" rel="noopener noreferrer">
+                Impressum
+              </a>
+              <SourceCodeLink />
+            </nav>
           </Menu>
         </div>
       </header>

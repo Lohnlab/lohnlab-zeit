@@ -4,16 +4,16 @@
  * pixel sizes in src/app/help/_content/images.ts. Run it when a screen the guides show changes.
  *
  *   pnpm dev                    # in another terminal: the app on http://localhost:3000
- *   pnpm dev-user               # once: the password user E2E_EMAIL and E2E_PASSWORD in .env.local
+ *   pnpm dev-user               # once: the password user E2E_EMAIL and E2E_PASSWORD in .env
  *   pnpm help-screenshots       # every guide
  *   pnpm help-screenshots set-up add-your-team   # only these guides
  *
- * Needs, in .env.local: ALLOW_PASSWORD_SIGN_IN=1 (on the dev server too), E2E_EMAIL, E2E_PASSWORD
+ * Needs, in .env: ALLOW_PASSWORD_SIGN_IN=1 (on the dev server too), E2E_EMAIL, E2E_PASSWORD
  * and DATABASE_URL. HELP_BASE_URL changes the app address.
  *
  * "Move from Harvest" imports the fake Harvest account (scripts/fake-harvest.ts, token
  * fake-admin-small, invented names only). It needs `pnpm fake-harvest` running and the dev server
- * started with HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env.local; without them that
+ * started with HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env; without them that
  * guide is skipped. Never point the dev server at the real Harvest API for this.
  *
  * What it does to the database: adds E2E_EMAIL to app.workspace_creators for the run (when the
@@ -21,7 +21,7 @@
  * Agency" (web addresses help-example and help-harvest), and at the end deletes them and removes the
  * creator row again if this run added it. People are invited at example.com addresses and never
  * sign in, so no account is created for them. Inviting sends an invitation email when the dev
- * server can send email, so the script refuses to run when .env.local has RESEND_API_KEY without
+ * server can send email, so the script refuses to run when .env has RESEND_API_KEY without
  * EMAIL_DRY_RUN=1 (src/server/email/send.ts): no email leaves during a run. The sign-in state file is kept in the system's
  * temporary folder, outside the repository.
  *
@@ -36,7 +36,7 @@ import { chromium, type BrowserContext, type Locator, type Page } from "@playwri
 import postgres from "postgres";
 
 const ROOT = join(import.meta.dirname, "..");
-process.loadEnvFile(join(ROOT, ".env.local"));
+process.loadEnvFile(join(ROOT, ".env"));
 
 const BASE = process.env.HELP_BASE_URL ?? "http://localhost:3000";
 const SLUG = "help-example";
@@ -52,7 +52,7 @@ const wanted = (guide: string) => only.length === 0 || only.includes(guide);
 
 function need(name: string): string {
   const v = process.env[name];
-  if (!v) throw new Error(`${name} is missing from .env.local.`);
+  if (!v) throw new Error(`${name} is missing from .env.`);
   return v;
 }
 
@@ -800,7 +800,7 @@ async function trackExpenses(page: Page) {
 
 async function main() {
   if (process.env.RESEND_API_KEY?.trim() && process.env.EMAIL_DRY_RUN?.trim() !== "1") {
-    throw new Error("Set EMAIL_DRY_RUN=1 in .env.local (the dev server reads it too), or remove RESEND_API_KEY: inviting would email example.com addresses.");
+    throw new Error("Set EMAIL_DRY_RUN=1 in .env (the dev server reads it too), or remove RESEND_API_KEY: inviting would email example.com addresses.");
   }
   const sql = postgres(need("DATABASE_URL"), { max: 1 });
   const email = need("E2E_EMAIL");

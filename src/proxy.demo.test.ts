@@ -11,7 +11,7 @@ let demoSlug: string | null = null;
 vi.mock("@supabase/ssr", () => ({ createServerClient: () => ({ auth: { getClaims: async () => ({ data: null }) } }) }));
 vi.mock("@/lib/supabase/env", () => ({ supabaseUrl: () => "https://example.supabase.test", supabasePublishableKey: () => "test" }));
 vi.stubGlobal("fetch", async () => new Response(JSON.stringify(demoSlug), { status: 200 }));
-process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "test-secret-key";
 
 const { proxy, resetDemoCache } = await import("./proxy");
 

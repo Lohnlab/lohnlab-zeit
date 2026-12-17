@@ -17,7 +17,7 @@
  *   FAKE_HARVEST_429_EVERY=10              answer every 10th request with 429 (default 40; 0 for never)
  *   FAKE_HARVEST_DELAY_MS=200              wait before each list page (default 0)
  *
- * Point the app at it with HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env.local (a
+ * Point the app at it with HARVEST_API_BASE_URL=http://localhost:4799/v2/ in .env (a
  * development server only; a production build refuses it without HARVEST_API_ALLOW_CUSTOM=1).
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";

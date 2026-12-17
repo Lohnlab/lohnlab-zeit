@@ -28,7 +28,7 @@ Settings, Asana, Disconnect, after typing the Asana workspace name. It deletes t
 
 ## Development
 
-`pnpm fake-asana` runs a fake Asana API on http://localhost:4798 with pagination, 429 responses, sections, assignees and two number fields. Set `ASANA_API_BASE_URL=http://localhost:4798/api/1.0/` in `.env.local` and connect with the token `fake-asana-token`. `FAKE_ASANA_PROJECTS` (names separated by `|`) sets its Asana project names and `FAKE_ASANA_EMAILS` (comma separated) its assignee emails. A production build refuses a custom base URL unless `ASANA_API_ALLOW_CUSTOM=1`. Do not paste a real Asana token into a tracker that points at the fake.
+`pnpm fake-asana` runs a fake Asana API on http://localhost:4798 with pagination, 429 responses, sections, assignees and two number fields. Set `ASANA_API_BASE_URL=http://localhost:4798/api/1.0/` in `.env` and connect with the token `fake-asana-token`. `FAKE_ASANA_PROJECTS` (names separated by `|`) sets its Asana project names and `FAKE_ASANA_EMAILS` (comma separated) its assignee emails. A production build refuses a custom base URL unless `ASANA_API_ALLOW_CUSTOM=1`. Do not paste a real Asana token into a tracker that points at the fake.
 
 ## Follow-ups not built
 

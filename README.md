@@ -1,8 +1,8 @@
-# Agency time tracker
+# LohnLab Zeit
 
-A time tracker for agencies, by [Momentic](https://momenticmarketing.com).
+Zeiterfassung von LohnLab. Die Oberfläche, die Datenbank und dieses Repo heißen LohnLab Zeit.
 
-Agency time tracker is a web app for agencies to log time, track retainers and read reports on hours, money and people. People log time on a week calendar or with a timer, against client projects, internal projects and time off. Owners and managers see each retainer's hours against its allotment, project budgets, contract renewal dates, team capacity and trends over months.
+LohnLab Zeit ist eine Web-App, um Zeiten auf Kunden, Projekte und Aufgaben zu erfassen, Retainer zu verfolgen und Berichte zu lesen. People log time on a week calendar or with a timer, against client projects, internal projects and time off. Owners and managers see each retainer's hours against its allotment, project budgets, contract renewal dates, team capacity and trends over months.
 
 It runs on Next.js and Supabase. Each agency is a workspace; people sign in with Google and see only what their role allows, enforced by row-level security in Postgres. An optional assistant logs time and answers questions in plain language, with a monthly spend limit per workspace.
 
@@ -25,19 +25,9 @@ It runs on Next.js and Supabase. Each agency is a workspace; people sign in with
 - An MCP server for AI assistants (Claude, Claude Code, Cursor, VS Code): a tool for each endpoint of the Harvest-compatible API, reads and writes. People connect by signing in (OAuth), including a connector an owner adds once for a Claude organization, or with a token; a Connect an AI assistant screen in Settings gives the steps for each. See [docs/setup/MCP.md](docs/setup/MCP.md).
 - Month locks, company holidays, a command menu, and saved column widths.
 
-## About Momentic
+## Herkunft
 
-Agency time tracker is built and maintained by Momentic, a search and AI innovation agency based in Milwaukee, Wisconsin. Momentic manages owned media for brands (websites, SEO, content and the other organic channels) so a brand is found and recommended when customers search Google or ask ChatGPT, Claude, Gemini or Perplexity.
-
-Momentic built this time tracker to run its own client work: retainers with monthly hours, capacity across a small team, and reports that show which accounts need attention. It is published under the MIT license so other agencies can run it themselves.
-
-Momentic also builds Atlas, a brand management platform that shows what Google and AI assistants say about a brand and what to change.
-
-- Website: https://momenticmarketing.com
-- Atlas: https://momenticmarketing.com/atlas
-- Legal name: Momentic, LLC
-- Location: 316 N Milwaukee St #350, Milwaukee, WI 53202, United States
-- LinkedIn: https://www.linkedin.com/company/momentic-seo
+LohnLab entwickelt diese Fassung selbst weiter. Der Code stammt aus dem MIT-Projekt [web-shredder/time-tracker](https://github.com/web-shredder/time-tracker). Änderungen von LohnLab liegen in diesem Repo: [Lohnlab/lohnlab-zeit](https://github.com/Lohnlab/lohnlab-zeit).
 
 ## Stack
 
@@ -48,10 +38,10 @@ Next.js 16 (App Router), React 19, TypeScript, Supabase (Postgres, Auth with Goo
 You need Node.js 22, pnpm (through `corepack enable`), and a Supabase project.
 
 ```sh
-git clone https://github.com/web-shredder/time-tracker.git time-tracker
-cd time-tracker
+git clone https://github.com/Lohnlab/lohnlab-zeit.git lohnlab-zeit
+cd lohnlab-zeit
 pnpm install
-cp .env.example .env.local    # fill in the four required Supabase values
+cp .env.example .env    # fill in the four required Supabase values
 pnpm migrate --via database   # creates the tables, policies and functions
 pnpm dev-user                 # a local password user for development
 pnpm dev                      # http://localhost:3000
@@ -61,7 +51,7 @@ Sign in with the password user, create a workspace, and start logging time. Prod
 
 The full setup, including Google sign-in, deployment, the daily notices job, email and the assistant, is in [docs/setup/HUMAN-SETUP.md](docs/setup/HUMAN-SETUP.md). To have an AI coding agent do it, give it this prompt:
 
-> Clone https://github.com/web-shredder/time-tracker and set up this time tracker by following docs/setup/AGENT-SETUP.md from start to finish. Ask me only for the steps marked "Ask the human", and run the verification checklist at the end.
+> Clone https://github.com/Lohnlab/lohnlab-zeit and follow AGENTS.md. Use docs/setup/AGENT-SETUP.md only for the technical install steps. Ask me only for the steps marked "Ask the human".
 
 ## Documentation
 
@@ -83,8 +73,4 @@ See [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
-
-## Trademark
-
-The code is MIT licensed. The Momentic name and the Momentic mark (the badge and icon files in `public/`, used as the app's default mark and icons) are trademarks of Momentic and are not licensed under MIT. If you redistribute a fork or offer it as a service, replace them with your own name and artwork using the brand variables (Branding in [docs/setup/AGENT-SETUP.md](docs/setup/AGENT-SETUP.md)). See [TRADEMARKS.md](TRADEMARKS.md).
+MIT. See [LICENSE](LICENSE). Die Herkunft des Codes steht oben. Die Zeichen dieser Fassung liegen unter `public/brand/`. Siehe [TRADEMARKS.md](TRADEMARKS.md).

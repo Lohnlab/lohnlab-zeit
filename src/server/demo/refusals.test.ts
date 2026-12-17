@@ -5,7 +5,7 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 // header is what the proxy adds (src/lib/demo/token.ts); the session and database are fakes that
 // record any use.
 
-process.env.SUPABASE_SECRET_KEY = "test-secret-key";
+process.env.SUPABASE_SERVICE_ROLE_KEY = "test-secret-key";
 const { DEMO_HEADER, demoHeaderValue } = await import("@/lib/demo/token");
 
 let demo = true;

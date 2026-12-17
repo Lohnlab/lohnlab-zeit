@@ -16,7 +16,7 @@ import { IconButton } from "@/ui/IconButton";
 import { IconAdd, IconCheck, IconClose, IconDelete, IconEdit, IconPlay, IconReset, IconStop } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
 import { Tooltip } from "@/ui/Tooltip";
-import { brand } from "@/brand/config";
+import { Wordmark } from "@/brand/wordmark";
 import { useCreate, type CreatedProject } from "../../_create/CreateProvider";
 import { ASSISTANT_ENTRIES_EVENT, type AssistantEntriesDetail } from "../../assistant/AssistantProvider";
 import { useNewProject } from "../newProject";
@@ -118,10 +118,7 @@ function Name({ text, className }: { text: string; className: string }) {
 }
 
 function Brand() {
-  return (
-    // eslint-disable-next-line @next/next/no-img-element
-    <img className={styles.brand} src={brand.markUrl} alt={brand.name} width={16} height={16} />
-  );
+  return <Wordmark className={styles.brand} height={22} />;
 }
 
 /** asana: the Asana task chosen in the form; undefined keeps the timer's own. */

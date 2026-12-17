@@ -19,7 +19,7 @@ pnpm build
 - A change to who can read or write something comes with a test in `tests/db/` that signs in as each role (see `tests/db/fixtures.ts`) and checks both what is allowed and what is refused.
 - Write a formula (reports, trends, durations, dates) as a pure function in `src/domain/`, with unit tests.
 - Interface text uses the words in [docs/copy-glossary.md](docs/copy-glossary.md).
-- `pnpm check:private-data --generic-only` reports no findings. Use addresses at `example.com` or another reserved domain in tests and docs, and do not commit `.env.local` or real keys.
+- `pnpm check:private-data --generic-only` reports no findings. Use addresses at `example.com` or another reserved domain in tests and docs, and do not commit `.env` or real keys.
 
 ## Pull requests
 

@@ -1,7 +1,7 @@
 /**
  * Seeds the e2e workspace with invented data for the Time screen and the reports:
  *
- * - one week of entries for the E2E user (E2E_EMAIL in .env.local) on the calendar;
+ * - one week of entries for the E2E user (E2E_EMAIL in .env) on the calendar;
  * - two more invented people, so three people have different weekly capacities, billable rates
  *   and cost rates;
  * - five retainers with terms (one with a terms change, one with rollover, one without a fee),
@@ -295,7 +295,7 @@ function chunks(total: number, rand: () => number): number[] {
 
 /** pnpm seed-dev --demo: the public demo workspace, never e2e or any other. */
 async function seedDemoWorkspace() {
-  process.loadEnvFile(join(import.meta.dirname, "..", ".env.local"));
+  process.loadEnvFile(join(import.meta.dirname, "..", ".env"));
   const { createServiceSupabase } = await import("../src/lib/supabase/service");
   const { seedDemo } = await import("../src/server/demo/seed");
   const r = await seedDemo(createServiceSupabase(), { log: (line) => console.log(line) });
@@ -313,9 +313,9 @@ async function seedDemoWorkspace() {
 async function main() {
   if (process.argv.includes("--demo")) return seedDemoWorkspace();
   if (SLUG !== "e2e") throw new Error(`Refusing to seed workspace "${SLUG}". Only the e2e workspace may be seeded.`);
-  process.loadEnvFile(join(import.meta.dirname, "..", ".env.local"));
+  process.loadEnvFile(join(import.meta.dirname, "..", ".env"));
   const email = process.env.E2E_EMAIL;
-  if (!email) throw new Error("E2E_EMAIL is missing from .env.local. Run pnpm dev-user first.");
+  if (!email) throw new Error("E2E_EMAIL is missing from .env. Run pnpm dev-user first.");
 
   // Imported after the env file is loaded. Run with --conditions=react-server so the
   // server-only guard resolves to its empty build.

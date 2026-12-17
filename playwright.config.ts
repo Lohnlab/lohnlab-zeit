@@ -1,13 +1,13 @@
 // End-to-end tests against a running development server (pnpm dev) and the fake Harvest API
 // (pnpm fake-harvest). Sign-in uses the password form (ALLOW_PASSWORD_SIGN_IN=1, E2E_EMAIL and
-// E2E_PASSWORD in .env.local); the sign-in state file goes to E2E_STATE_DIR, outside the
+// E2E_PASSWORD in .env); the sign-in state file goes to E2E_STATE_DIR, outside the
 // repository, because it holds session tokens.
 import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { defineConfig } from "@playwright/test";
 
-if (existsSync(".env.local")) process.loadEnvFile(".env.local");
+if (existsSync(".env")) process.loadEnvFile(".env");
 
 export const STATE_FILE = join(process.env.E2E_STATE_DIR ?? tmpdir(), "time-tracker-e2e-state.json");
 

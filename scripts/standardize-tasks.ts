@@ -9,7 +9,7 @@
  * project kind, with keyword rules for mixed tasks. It names real tasks and projects, so keep it
  * outside the repository.
  *
- * Reads DATABASE_URL from .env.local and runs on a session-mode connection, like the Harvest
+ * Reads DATABASE_URL from .env and runs on a session-mode connection, like the Harvest
  * import. Prints counts and the before and after aggregates (entries, minutes, billable minutes,
  * money and cost row counts). Rates are compared by digest and never printed. Exits non-zero on
  * error, after rolling back.

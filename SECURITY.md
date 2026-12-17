@@ -2,7 +2,7 @@
 
 ## Reporting a vulnerability
 
-Email product@momenticmarketing.com with a description of the problem, the steps to reproduce it, and the version or commit you tested. Do not open a public issue or pull request for a vulnerability. <!-- private-data-check: allow (the published security contact) -->
+Report it through the Security tab of this repository (Security advisories). Include the steps to reproduce and the version or commit you tested. Do not open a public issue or pull request for a vulnerability.
 
 You will get a reply within five working days. Please give the maintainers a reasonable time to release a fix before you disclose the issue publicly.
 
@@ -19,4 +19,4 @@ Problems in Supabase, Vercel, Google or other services should be reported to tho
 
 ## Running your own install
 
-You are responsible for your deployment's secrets. Keep `SUPABASE_SECRET_KEY`, `DATABASE_URL`, `CRON_SECRET`, `RESEND_API_KEY` and `AI_GATEWAY_API_KEY` out of the repository and out of browser code (only `NEXT_PUBLIC_` variables reach the browser), and do not set `ALLOW_PASSWORD_SIGN_IN` in production.
+You are responsible for your deployment's secrets. Keep `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, `CRON_SECRET`, `RESEND_API_KEY` and `AI_GATEWAY_API_KEY` out of the repository and out of browser code (only `NEXT_PUBLIC_` variables reach the browser), and do not set `ALLOW_PASSWORD_SIGN_IN` in production.

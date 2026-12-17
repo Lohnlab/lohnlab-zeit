@@ -1,6 +1,6 @@
 /**
  * Creates, or finds and resets, a confirmed password user for local development and
- * end-to-end tests. Its email and password are E2E_EMAIL and E2E_PASSWORD in .env.local.
+ * end-to-end tests. Its email and password are E2E_EMAIL and E2E_PASSWORD in .env.
  * When they are missing, this script adds them (email e2e@timetracker.test, a random
  * password) and adds ALLOW_PASSWORD_SIGN_IN=1. It never prints the password.
  *
@@ -11,7 +11,7 @@ import { appendFileSync, existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 
 const ROOT = join(import.meta.dirname, "..");
-const ENV_FILE = join(ROOT, ".env.local");
+const ENV_FILE = join(ROOT, ".env");
 
 function ensureEnv() {
   const current = existsSync(ENV_FILE) ? readFileSync(ENV_FILE, "utf8") : "";
@@ -23,7 +23,7 @@ function ensureEnv() {
   if (lines.length > 0) {
     const prefix = current.length === 0 || current.endsWith("\n") ? "" : "\n";
     appendFileSync(ENV_FILE, `${prefix}${lines.join("\n")}\n`);
-    console.log(`Added ${lines.map((l) => l.split("=")[0]).join(", ")} to .env.local.`);
+    console.log(`Added ${lines.map((l) => l.split("=")[0]).join(", ")} to .env.`);
   }
   process.loadEnvFile(ENV_FILE);
 }
@@ -50,7 +50,7 @@ async function main() {
   if (existingId) {
     const { error } = await admin.updateUserById(existingId, { password, email_confirm: true });
     if (error) throw new Error(`Could not update ${email}: ${error.message}`);
-    console.log(`Updated ${email} (${existingId}): confirmed, password reset from .env.local.`);
+    console.log(`Updated ${email} (${existingId}): confirmed, password reset from .env.`);
   } else {
     const { data, error } = await admin.createUser({
       email,

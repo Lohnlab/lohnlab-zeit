@@ -7,7 +7,7 @@ import { getSession } from "@/lib/session";
 import { DemoLink } from "../_public/DemoLink";
 import { LegalLinks } from "../_public/PublicFrame";
 import { publicPageMetadata } from "../_public/share";
-import { Brand, Credit } from "./brand";
+import { Brand } from "./brand";
 import { GoogleButton } from "./google-button";
 import { PasswordForm } from "./password-form";
 import styles from "./entry.module.css";
@@ -80,7 +80,6 @@ export default async function SignInPage({ searchParams }: Props) {
       </main>
       <div className={styles.footer}>
         <LegalLinks className={styles.credit} docs />
-        <Credit />
       </div>
     </div>
   );

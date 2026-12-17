@@ -30,7 +30,7 @@ The import screen's request may run for 300 seconds (`maxDuration` on the page).
 
 ## Command line
 
-With `HARVEST_ACCOUNT_ID`, `HARVEST_TOKEN` and `DATABASE_URL` in `.env.local`:
+With `HARVEST_ACCOUNT_ID`, `HARVEST_TOKEN` and `DATABASE_URL` in `.env`:
 
 ```sh
 pnpm harvest:import --workspace <slug> --dry-run --reconcile

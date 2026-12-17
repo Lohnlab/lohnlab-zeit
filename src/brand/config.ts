@@ -1,7 +1,6 @@
 // The product's name, mark, icons and email sender, read from environment variables. With none set
-// the app shows "Agency time tracker" with the default mark and icons below, and sends no email.
-// The Momentic name and mark are trademarks of Momentic, not licensed under MIT (TRADEMARKS.md).
-// A fork that is redistributed or offered as a service sets these variables to its own artwork.
+// the app shows "LohnLab Zeit" with the mark in public/brand, and sends no email.
+// The default artwork is the LohnLab Zeit wordmark in public/brand (TRADEMARKS.md).
 //
 //   NEXT_PUBLIC_BRAND_NAME             product name in the top bar, sign-in page and browser tab
 //   NEXT_PUBLIC_BRAND_MARK_URL         square mark next to the name (SVG or PNG path or URL)
@@ -9,7 +8,7 @@
 //   NEXT_PUBLIC_BRAND_APPLE_ICON_URL   home screen icon for iOS (a 180 x 180 PNG)
 //   NEXT_PUBLIC_BRAND_SUPPORT_EMAIL    support address; also the reply-to address when BRAND_REPLY_TO is not set
 //   NEXT_PUBLIC_BRAND_CREDIT           "off" removes the small maker credit on the sign-in page
-//   BRAND_EMAIL_FROM                   sender of notice emails, such as "Agency time tracker <notices@example.com>"
+//   BRAND_EMAIL_FROM                   sender of notice emails, such as "LohnLab Zeit <notices@example.com>"
 //                                      (a bare address gets the product name as its display name)
 //   BRAND_REPLY_TO                     reply-to address of notice emails
 //
@@ -35,12 +34,12 @@ export type BrandEnv = {
 };
 
 export const DEFAULT_BRAND: Brand = {
-  name: "Agency time tracker",
-  markUrl: "/momentic-badge.svg",
-  iconUrl: "/momentic-icon.png",
-  appleIconUrl: "/momentic-apple-icon.png",
+  name: "LohnLab Zeit",
+  markUrl: "/brand/mark.svg",
+  iconUrl: "/brand/mark.svg",
+  appleIconUrl: "/brand/mark.svg",
   supportEmail: null,
-  credit: { label: "by Momentic", url: "https://momenticmarketing.com" },
+  credit: null,
 };
 
 function value(v: string | undefined): string | null {
@@ -79,7 +78,7 @@ export function emailSender(env: Record<string, string | undefined> = process.en
   const raw = value(env.BRAND_EMAIL_FROM) ?? value(env.NOTICE_FROM);
   const name = value(env.NEXT_PUBLIC_BRAND_NAME) ?? DEFAULT_BRAND.name;
   return {
-    // A bare address such as notices@example.com is sent as "Agency time tracker <notices@example.com>".
+    // A bare address such as notices@example.com is sent as "LohnLab Zeit <notices@example.com>".
     from: raw && !raw.includes("<") ? `${name} <${raw}>` : raw,
     replyTo: value(env.BRAND_REPLY_TO) ?? value(env.NOTICE_REPLY_TO) ?? value(env.NEXT_PUBLIC_BRAND_SUPPORT_EMAIL),
   };

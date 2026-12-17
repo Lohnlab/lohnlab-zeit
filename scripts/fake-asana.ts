@@ -10,7 +10,7 @@
  *   FAKE_ASANA_429_EVERY=25                  answer every 25th request with 429 (default 0, never)
  *
  * Token "fake-asana-token" is accepted; any other token gets 401. Point the app at it with
- * ASANA_API_BASE_URL=http://localhost:4798/api/1.0/ in .env.local (a development server only; a
+ * ASANA_API_BASE_URL=http://localhost:4798/api/1.0/ in .env (a development server only; a
  * production build refuses it without ASANA_API_ALLOW_CUSTOM=1).
  */
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";

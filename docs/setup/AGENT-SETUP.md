@@ -1,24 +1,26 @@
 # Setup guide for an AI coding agent
 
-This guide installs Agency time tracker from a fresh clone to a working production deployment. Follow the steps in order. Each step lists the commands to run, the result to expect, and what to do when the result differs. Steps marked **Ask the human** need a person: creating accounts, accepting terms, paying, approving OAuth consent, or changing DNS. Do those by asking the person for the specific value or action named in the step, then continue.
+This repository is LohnLab Zeit, maintained by LohnLab. The next steps for this installation are in [AGENTS.md](../../AGENTS.md). Do not clone the upstream repository and do not push to it. The upstream project is https://github.com/web-shredder/time-tracker (MIT). The steps below are the technical install notes.
+
+This guide installs LohnLab Zeit from a fresh clone to a working deployment. Follow the steps in order. Each step lists the commands to run, the result to expect, and what to do when the result differs. Steps marked **Ask the human** need a person: creating accounts, accepting terms, paying, approving OAuth consent, or changing DNS. Do those by asking the person for the specific value or action named in the step, then continue.
 
 Rules for the agent:
 
-- Never print secret values (keys, passwords, connection strings, tokens) in your output or in files other than `.env.local` and the hosting provider's environment settings. When you need to confirm that a variable is set, print its name only, for example `grep -c '^SUPABASE_SECRET_KEY=.' .env.local`.
-- Never commit `.env.local` or any other `.env*` file except `.env.example`. The `.gitignore` already excludes them.
+- Never print secret values (keys, passwords, connection strings, tokens) in your output or in files other than `.env` and the hosting provider's environment settings. When you need to confirm that a variable is set, print its name only, for example `grep -c '^SUPABASE_SERVICE_ROLE_KEY=.' .env`.
+- Never commit `.env` or any other `.env*` file except `.env.example`. The `.gitignore` already excludes them.
 - Run commands from the repository root unless a step says otherwise.
 - When a step's result differs from the expected result, check the Troubleshooting section at the end before changing code.
 
 To start, a person can paste this prompt into their agent:
 
-> Clone https://github.com/web-shredder/time-tracker and set up this time tracker by following docs/setup/AGENT-SETUP.md from start to finish. Ask me only for the steps marked "Ask the human", and run the verification checklist at the end.
+> Clone https://github.com/Lohnlab/lohnlab-zeit and follow AGENTS.md. Use docs/setup/AGENT-SETUP.md only for the technical install steps. Ask me only for the steps marked "Ask the human".
 
 ## Contents
 
 1. Prerequisites
 2. Install dependencies and run the checks
 3. Create a Supabase project and collect its values
-4. Write .env.local
+4. Write .env
 5. Run the migrations
 6. First local run with a password user
 7. Enable Google sign-in
@@ -84,25 +86,25 @@ Collect these four values. **Ask the human** for any you cannot read yourself:
 | Variable | Where it is |
 |---|---|
 | `NEXT_PUBLIC_SUPABASE_URL` | Project Settings > Data API > Project URL, `https://<project-ref>.supabase.co` |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Project Settings > API Keys > Publishable key (`sb_publishable_...`) |
-| `SUPABASE_SECRET_KEY` | Project Settings > API Keys > Secret keys (`sb_secret_...`) |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Project Settings > API Keys > anon key |
+| `SUPABASE_SERVICE_ROLE_KEY` | Project Settings > API Keys > service_role key |
 | `DATABASE_URL` | The Connect button at the top of the dashboard > Connection string > Transaction pooler (port 6543), with the database password in place of `[YOUR-PASSWORD]` |
 
 The scripts that need a long connection (migrations, the Harvest import) move port 6543 to 5432 on the same host, which is Supabase's session pooler. You do not need a second connection string.
 
 Expected: four non-empty values.
 
-## 4. Write .env.local
+## 4. Write .env
 
 ```sh
-cp .env.example .env.local
+cp .env.example .env
 ```
 
-Fill in the four values from step 3 in `.env.local`. Leave the optional sections empty for now. Then confirm without printing values:
+Fill in the four values from step 3 in `.env`. Leave the optional sections empty for now. Then confirm without printing values:
 
 ```sh
-for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY SUPABASE_SECRET_KEY DATABASE_URL; do
-  printf '%s ' "$v"; grep -c "^$v=." .env.local
+for v in NEXT_PUBLIC_SUPABASE_URL NEXT_PUBLIC_SUPABASE_ANON_KEY SUPABASE_SERVICE_ROLE_KEY DATABASE_URL; do
+  printf '%s ' "$v"; grep -c "^$v=." .env
 done
 ```
 
@@ -135,7 +137,7 @@ pnpm dev-user
 pnpm dev
 ```
 
-Expected: `pnpm dev-user` prints `Added E2E_EMAIL, E2E_PASSWORD, ALLOW_PASSWORD_SIGN_IN to .env.local.` (first run only) and `Created e2e@timetracker.test (...), confirmed.` `pnpm dev` serves the app at http://localhost:3000.
+Expected: `pnpm dev-user` prints `Added E2E_EMAIL, E2E_PASSWORD, ALLOW_PASSWORD_SIGN_IN to .env.` (first run only) and `Created e2e@timetracker.test (...), confirmed.` `pnpm dev` serves the app at http://localhost:3000.
 
 Check the server answers:
 
@@ -145,7 +147,7 @@ curl -s -o /dev/null -w '%{http_code}\n' http://localhost:3000/sign-in
 
 Expected: `200`.
 
-To see the app with sample data, sign in at http://localhost:3000/sign-in with the email and password from `.env.local` (the agent can do this with a browser tool; do not print the password), create a workspace on the Create a workspace screen with Workspace name `E2E` and Web address `e2e`, then run:
+To see the app with sample data, sign in at http://localhost:3000/sign-in with the email and password from `.env` (the agent can do this with a browser tool; do not print the password), create a workspace on the Create a workspace screen with Workspace name `E2E` and Web address `e2e`, then run:
 
 ```sh
 pnpm seed-dev
@@ -186,14 +188,14 @@ Expected: on http://localhost:3000/sign-in, Continue with Google opens Google's 
 npx vercel link
 ```
 
-Add each variable to production without printing it. Run this for each name in the list below; it reads the value from `.env.local`:
+Add each variable to production without printing it. Run this for each name in the list below; it reads the value from `.env`:
 
 ```sh
 v=NEXT_PUBLIC_SUPABASE_URL
-grep "^$v=" .env.local | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' | tr -d '\n' | npx vercel env add "$v" production
+grep "^$v=" .env | cut -d= -f2- | sed -e 's/^"//' -e 's/"$//' | tr -d '\n' | npx vercel env add "$v" production
 ```
 
-Names to add: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `DATABASE_URL`, and `CRON_SECRET` (step 9). Add the optional ones from steps 10, 11 and 13 when you set them up. Never add `ALLOW_PASSWORD_SIGN_IN`, `E2E_EMAIL` or `E2E_PASSWORD` to production.
+Names to add: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL`, and `CRON_SECRET` (step 9). Add the optional ones from steps 10, 11 and 13 when you set them up. Never add `ALLOW_PASSWORD_SIGN_IN`, `E2E_EMAIL` or `E2E_PASSWORD` to production.
 
 Deploy:
 
@@ -229,11 +231,11 @@ Set the same environment variables in the host's settings, plus `APP_URL` (the p
 
 The job creates contract notices and rolls automatic renewals forward. It runs at `GET /api/cron/notices`, which answers `401` unless the request includes the header `Authorization: Bearer <CRON_SECRET>`, and answers `401` to every request when `CRON_SECRET` is not set.
 
-Create the secret and add it to `.env.local` and production:
+Create the secret and add it to `.env` and production:
 
 ```sh
-printf 'CRON_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env.local
-grep '^CRON_SECRET=' .env.local | cut -d= -f2- | tr -d '\n' | npx vercel env add CRON_SECRET production
+printf 'CRON_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+grep '^CRON_SECRET=' .env | cut -d= -f2- | tr -d '\n' | npx vercel env add CRON_SECRET production
 npx vercel deploy --prod
 ```
 
@@ -251,15 +253,15 @@ Without this step, notices appear in the app only.
 
 **Ask the human** to create a Resend account, add and verify a sending domain (Resend shows DNS records to create), and create an API key with sending access.
 
-Set in `.env.local` and production:
+Set in `.env` and production:
 
 - `RESEND_API_KEY`: the key.
-- `BRAND_EMAIL_FROM`: a sender on the verified domain, such as `Agency time tracker <notices@time.example.com>`. A bare address such as `notices@time.example.com` is sent with the product name as the display name.
+- `BRAND_EMAIL_FROM`: a sender on the verified domain, such as `LohnLab Zeit <notices@time.example.com>`. A bare address such as `notices@time.example.com` is sent with the product name as the display name.
 - `BRAND_REPLY_TO` (optional): where replies go.
 
 Email is sent only when both `RESEND_API_KEY` and `BRAND_EMAIL_FROM` are set; there are no default addresses. Expected: Settings > Notices in the app shows "Email delivery: on." after the next deploy.
 
-The same settings send invitation emails: inviting a person from Team, creating a workspace for someone on the Installation page, and the assistant's invite each email the invited address once, with a sign-in link built from `APP_URL` (or Vercel's production domain; in production without either, no email with a link is sent). Invitation emails go out only when workspace creation is by invitation, when a workspace owner is on the allowed creators list, or from the Installation page; other workspaces get the link to send by hand. Limits, held in the database: one per invited person per 10 minutes, 20 per workspace, 30 per inviting person and `INVITATION_EMAILS_PER_DAY` (default 300) per installation in 24 hours. The Installation page lists the emails sent per workspace per day. Without email, the screen shows the link to send by hand. For browser checks on a development server with a real key, set `EMAIL_DRY_RUN=1` in `.env.local`: every email is written to the server log and nothing is sent.
+The same settings send invitation emails: inviting a person from Team, creating a workspace for someone on the Installation page, and the assistant's invite each email the invited address once, with a sign-in link built from `APP_URL` (or Vercel's production domain; in production without either, no email with a link is sent). Invitation emails go out only when workspace creation is by invitation, when a workspace owner is on the allowed creators list, or from the Installation page; other workspaces get the link to send by hand. Limits, held in the database: one per invited person per 10 minutes, 20 per workspace, 30 per inviting person and `INVITATION_EMAILS_PER_DAY` (default 300) per installation in 24 hours. The Installation page lists the emails sent per workspace per day. Without email, the screen shows the link to send by hand. For browser checks on a development server with a real key, set `EMAIL_DRY_RUN=1` in `.env`: every email is written to the server log and nothing is sent.
 
 ## 11. Optional: the assistant
 
@@ -276,7 +278,7 @@ Expected: in the app, open the assistant panel and ask "How many hours did I log
 
 An owner can import a Harvest account into a workspace: Settings > Import from Harvest, a guided page in five steps (connect, preview, import, map tasks, next steps). The token is used for each request only and is not stored. Details, the size limit and the fake Harvest API for testing: docs/setup/IMPORT.md.
 
-From the command line, with `HARVEST_ACCOUNT_ID`, `HARVEST_TOKEN` and `DATABASE_URL` in `.env.local`:
+From the command line, with `HARVEST_ACCOUNT_ID`, `HARVEST_TOKEN` and `DATABASE_URL` in `.env`:
 
 ```sh
 pnpm harvest:import --workspace <slug> --dry-run
@@ -288,7 +290,7 @@ Expected: the dry run prints counts per phase and rolls back. Running the import
 
 ## 13. Optional: branding
 
-With no brand variables the app shows "Agency time tracker" with the default mark and icons in `public/`. Those are trademarks and are not licensed under MIT (see TRADEMARKS.md): if you redistribute a fork or offer it as a service, replace them. To show your own name and artwork, put the files in `public/` (or host them) and set:
+The default brand is already LohnLab Zeit, with the wordmark and mark in `public/brand/` (see TRADEMARKS.md). Set these only to override that default:
 
 | Variable | Use |
 |---|---|
@@ -313,12 +315,12 @@ Each person can connect their own Google Calendar from the Time screen. Their ev
 
 Know before you turn it on: the calendar scopes are Google "sensitive" scopes. With the consent screen's audience set to External and people outside the app's own Google Workspace organization connecting, Google shows its unverified-app warning before the consent screen and allows at most 100 people until the operator completes Google's app verification (APIs & Services > OAuth consent screen > Publish and verify). With the audience set to Internal, only people in that Google Workspace organization can connect, and there is no warning and no limit.
 
-Then set the variables in `.env.local` and production without printing them (`GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` are the OAuth client's ID and secret):
+Then set the variables in `.env` and production without printing them (`GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` are the OAuth client's ID and secret):
 
 ```sh
-printf 'CALENDAR_TOKEN_KEY=%s\n' "$(openssl rand -base64 32)" >> .env.local
+printf 'CALENDAR_TOKEN_KEY=%s\n' "$(openssl rand -base64 32)" >> .env
 for v in GOOGLE_OAUTH_CLIENT_ID GOOGLE_OAUTH_CLIENT_SECRET CALENDAR_TOKEN_KEY; do
-  grep "^$v=" .env.local | cut -d= -f2- | tr -d '\n' | npx vercel env add "$v" production --force
+  grep "^$v=" .env | cut -d= -f2- | tr -d '\n' | npx vercel env add "$v" production --force
 done
 pnpm migrate --via database
 npx vercel deploy --prod
@@ -390,6 +392,6 @@ Report the results to the human as a table with each check and its result.
 
 **Notices do not arrive by email.** Settings > Notices shows whether email delivery is on. Both `RESEND_API_KEY` and `BRAND_EMAIL_FROM` must be set in production, and the sender's domain must be verified in Resend. Each recipient's delivery status is stored in `notice_reads.email_status`.
 
-**The password form does not show on /sign-in.** It shows only in development (`pnpm dev`) with `ALLOW_PASSWORD_SIGN_IN=1` in `.env.local`. This is intended; production uses Google.
+**The password form does not show on /sign-in.** It shows only in development (`pnpm dev`) with `ALLOW_PASSWORD_SIGN_IN=1` in `.env`. This is intended; production uses Google.
 
 **Logos do not upload.** The `logos` Storage bucket is created by migration `0009_logos.sql`. Check Storage in the Supabase dashboard; if the bucket is missing, the migrations did not run against this project.

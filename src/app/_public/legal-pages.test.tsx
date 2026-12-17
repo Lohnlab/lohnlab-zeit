@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it } from "vitest";
 import { operatorFrom } from "@/brand/legal";
 import { PrivacyPolicy } from "./PrivacyPolicy";
 import { TermsOfUse } from "./TermsOfUse";
@@ -94,26 +94,23 @@ describe("terms of use", () => {
 });
 
 describe("home page", () => {
-  afterEach(() => vi.unstubAllEnvs());
-
-  async function home() {
+  it("describes the app and links to sign-in, LohnLab Datenschutz, Impressum and the MIT source", async () => {
     const { default: Home } = await import("../page");
-    return text(renderToStaticMarkup(<Home />));
-  }
-
-  it("describes the app, links to sign-in, privacy and terms, and shows no open source link by default", async () => {
-    vi.stubEnv("BRAND_SOURCE_URL", "");
-    const t = await home();
+    const html = renderToStaticMarkup(<Home />);
+    const t = text(html);
     expect(t).toContain("Time tracking for an agency team");
     expect(t).toContain("Can read your calendar events to suggest time entries, only if you connect it.");
     expect(t).toContain("Sign in");
-    expect(t).toContain("Privacy");
-    expect(t).toContain("Terms");
+    expect(t).toContain("Datenschutz");
+    expect(html).toContain("https://lohnlab.de/datenschutz");
+    expect(t).toContain("Impressum");
+    expect(html).toContain("https://lohnlab.de/impressum");
+    expect(t).toContain("Source code (MIT)");
+    expect(html).toContain("https://github.com/Lohnlab/lohnlab-zeit");
+    expect(html).toContain("/brand/wordmark.png");
+    expect(html).toContain("/brand/wordmark-on-dark.png");
     expect(t).not.toContain("Open source");
-  });
-
-  it("shows the open source link when BRAND_SOURCE_URL is set", async () => {
-    vi.stubEnv("BRAND_SOURCE_URL", "https://example.com/source");
-    expect(await home()).toContain("Open source");
+    expect(html).not.toContain(">Privacy<");
+    expect(html).not.toContain(">Terms<");
   });
 });

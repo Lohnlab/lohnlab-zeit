@@ -6,7 +6,7 @@ import { join } from "node:path";
 import type { SkippedRecord } from "../src/server/harvest/reconcile";
 
 export function loadEnv() {
-  const file = join(import.meta.dirname, "..", ".env.local");
+  const file = join(import.meta.dirname, "..", ".env");
   if (existsSync(file)) process.loadEnvFile(file);
 }
 

@@ -1,19 +1,19 @@
 {
-  "name": "agency-time-tracker",
+  "name": "lohnlab-zeit",
   "version": "0.1.0",
-  "description": "Agency time tracker: time tracking, retainers and reports for agencies. Next.js and Supabase.",
+  "description": "LohnLab Zeit: Zeiterfassung. Next.js und Supabase.",
   "license": "MIT",
   "author": {
-    "name": "Momentic",
-    "url": "https://momenticmarketing.com"
+    "name": "LohnLab",
+    "url": "https://lohnlab.de"
   },
-  "homepage": "https://github.com/web-shredder/time-tracker",
+  "homepage": "https://github.com/Lohnlab/lohnlab-zeit",
   "repository": {
     "type": "git",
-    "url": "https://github.com/web-shredder/time-tracker.git"
+    "url": "https://github.com/Lohnlab/lohnlab-zeit.git"
   },
   "bugs": {
-    "url": "https://github.com/web-shredder/time-tracker/issues"
+    "url": "https://github.com/Lohnlab/lohnlab-zeit/issues"
   },
   "private": true,
   "scripts": {

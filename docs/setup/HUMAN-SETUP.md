@@ -1,6 +1,6 @@
 # Setup guide
 
-This guide lists the setup steps for a person. [AGENT-SETUP.md](AGENT-SETUP.md) has the same steps with the expected result of each step, the exact commands for Vercel, and a troubleshooting section.
+This guide lists the setup steps for a person. For the LohnLab installation, follow [AGENTS.md](../../AGENTS.md) first. [AGENT-SETUP.md](AGENT-SETUP.md) has the same technical steps with the expected result of each step.
 
 ## What you need
 
@@ -13,18 +13,18 @@ This guide lists the setup steps for a person. [AGENT-SETUP.md](AGENT-SETUP.md) 
 ## 1. Get the code and check it
 
 ```sh
-git clone https://github.com/web-shredder/time-tracker.git time-tracker
-cd time-tracker
+git clone https://github.com/Lohnlab/lohnlab-zeit.git lohnlab-zeit
+cd lohnlab-zeit
 pnpm install
 pnpm check
 ```
 
 ## 2. Create the database
 
-Create a Supabase project. From its dashboard, copy into a new `.env.local` (start from `cp .env.example .env.local`):
+Create a Supabase project. From its dashboard, copy into a new `.env` (start from `cp .env.example .env`):
 
 - `NEXT_PUBLIC_SUPABASE_URL`: Project Settings > Data API > Project URL.
-- `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` and `SUPABASE_SECRET_KEY`: Project Settings > API Keys.
+- `NEXT_PUBLIC_SUPABASE_ANON_KEY` and `SUPABASE_SERVICE_ROLE_KEY`: Project Settings > API Keys (anon and service_role).
 - `DATABASE_URL`: Connect > Connection string > Transaction pooler, with your database password.
 
 Then create the tables:
@@ -36,11 +36,11 @@ pnpm migrate --via database
 ## 3. Try it locally
 
 ```sh
-pnpm dev-user    # creates a local password user and writes it to .env.local
+pnpm dev-user    # creates a local password user and writes it to .env
 pnpm dev
 ```
 
-Open http://localhost:3000, sign in with the email and password from `.env.local`, and create a workspace. To fill a workspace named `e2e` with sample data, run `pnpm seed-dev`. The password form exists only in development.
+Open http://localhost:3000, sign in with the email and password from `.env`, and create a workspace. To fill a workspace named `e2e` with sample data, run `pnpm seed-dev`. The password form exists only in development.
 
 ## 4. Turn on Google sign-in
 
