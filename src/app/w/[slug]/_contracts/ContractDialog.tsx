@@ -27,9 +27,9 @@ export type Contract = {
 export type ContractPerson = { id: string; name: string; avatarUrl: string | null; archived: boolean };
 
 export const RENEWAL_OPTIONS = [
-  { value: "auto", label: "Renews automatically" },
-  { value: "manual", label: "Renewed by agreement" },
-  { value: "none", label: "Does not renew" },
+  { value: "auto", label: "Verlängert sich automatisch" },
+  { value: "manual", label: "Verlängerung nach Vereinbarung" },
+  { value: "none", label: "Verlängert sich nicht" },
 ];
 
 /** Whole months from start to the day after end, when the contract is a whole number of months. */
@@ -105,8 +105,8 @@ export function ContractDialog({
   const [error, setError] = useState<string | null>(null);
   const set = <K extends keyof ContractInput>(key: K, value: ContractInput[K]) => setForm((f) => ({ ...f, [key]: value }));
   const owner = people.find((p) => p.id === form.ownerMemberId) ?? null;
-  const title = mode === "edit" ? "Edit contract" : mode === "renew" ? "Renew contract" : "Add contract";
-  const action = mode === "edit" ? "Save contract" : mode === "renew" ? "Renew" : "Add contract";
+  const title = mode === "edit" ? "Vertrag bearbeiten" : mode === "renew" ? "Vertrag verlängern" : "Vertrag hinzufügen";
+  const action = mode === "edit" ? "Vertrag speichern" : mode === "renew" ? "Verlängern" : "Vertrag hinzufügen";
 
   function save() {
     setError(null);
@@ -116,7 +116,7 @@ export function ContractDialog({
           ? renewContract(slug, base.id, form)
           : saveContract(slug, projectId, form, mode === "edit" && base ? base.id : undefined),
       {
-        success: mode === "edit" ? "Contract saved." : mode === "renew" ? "Contract renewed." : "Contract added.",
+        success: mode === "edit" ? "Vertrag gespeichert." : mode === "renew" ? "Vertrag verlängert." : "Vertrag hinzugefügt.",
         onOk: onClose,
         onError: setError,
       },
@@ -149,13 +149,13 @@ export function ContractDialog({
       title={title}
       description={
         mode === "renew" && base?.endsOn
-          ? `The next contract starts the day after the current one ends, on ${longDate(renewalStart(base.endsOn))}.`
+          ? `Der nächste Vertrag beginnt am Tag nach dem Ende des aktuellen Vertrags, am ${longDate(renewalStart(base.endsOn))}.`
           : undefined
       }
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="contract-form" loading={pending}>
             {action}
@@ -172,48 +172,48 @@ export function ContractDialog({
         }}
       >
         <div className={manage.formRow}>
-          <Field label="Start date">
+          <Field label="Startdatum">
             <Input type="date" value={form.startsOn} onChange={(e) => setTermOrStart({ startsOn: e.target.value })} data-autofocus />
           </Field>
-          <Field label="End date" hint={form.renewal === "auto" ? undefined : "Empty for no end date."}>
+          <Field label="Enddatum" hint={form.renewal === "auto" ? undefined : "Leer lassen, wenn es kein Enddatum gibt."}>
             <Input type="date" value={form.endsOn} onChange={(e) => set("endsOn", e.target.value)} />
           </Field>
         </div>
         <div className={manage.formRow}>
-          <Field label="Renewal">
+          <Field label="Verlängerung">
             <Select value={form.renewal} onChange={(e) => set("renewal", e.target.value as Renewal)} options={RENEWAL_OPTIONS} />
           </Field>
           {form.renewal === "auto" ? (
-            <Field label="Renewal term" hint="Months.">
+            <Field label="Verlängerungsdauer" hint="In Monaten.">
               <Input value={form.renewalTermMonths} onChange={(e) => setTermOrStart({ renewalTermMonths: e.target.value })} inputMode="numeric" />
             </Field>
           ) : null}
         </div>
         <Field
-          label="Notice period"
+          label="Kündigungsfrist"
           hint={
             deadline
-              ? `Days before the end date. Notice due by ${longDate(deadline)}${daysUntil(today, deadline) >= 0 ? `, in ${daysUntil(today, deadline)} days` : ""}.`
-              : "Days before the end date."
+              ? `Tage vor dem Enddatum. Kündigung fällig bis ${longDate(deadline)}${daysUntil(today, deadline) >= 0 ? `, in ${daysUntil(today, deadline)} Tagen` : ""}.`
+              : "Tage vor dem Enddatum."
           }
         >
           <Input value={form.noticeDays} onChange={(e) => set("noticeDays", e.target.value)} inputMode="numeric" style={{ maxWidth: 120 }} />
         </Field>
-        <Field label="Responsible person" hint="Receives this contract's notices with the owners and admins.">
+        <Field label="Verantwortliche Person" hint="Erhält die Hinweise zu diesem Vertrag zusammen mit Inhabern und Administratoren.">
           <Select
             value={form.ownerMemberId ?? ""}
             onChange={(e) => set("ownerMemberId", e.target.value || null)}
             leading={owner ? <Avatar name={owner.name} src={owner.avatarUrl} size={20} /> : undefined}
             options={[
-              { value: "", label: "No one" },
+              { value: "", label: "Niemand" },
               ...people.filter((p) => !p.archived || p.id === form.ownerMemberId).map((p) => ({ value: p.id, label: p.name })),
             ]}
           />
         </Field>
-        <Field label="Signed agreement" hint="Optional. An https:// link.">
+        <Field label="Unterzeichnete Vereinbarung" hint="Optional. Ein https:// Link.">
           <Input type="url" value={form.documentUrl} onChange={(e) => set("documentUrl", e.target.value)} placeholder="https://" />
         </Field>
-        <Field label="Notes">
+        <Field label="Notizen">
           <Textarea value={form.notes} onChange={(e) => set("notes", e.target.value)} rows={3} />
         </Field>
         <FormError error={error} />
@@ -242,15 +242,15 @@ export function EndContractDialog({
       open
       width="sm"
       onClose={onClose}
-      title="End contract"
-      description="The contract ends on this date and does not renew."
+      title="Vertrag beenden"
+      description="Der Vertrag endet an diesem Datum und verlängert sich nicht."
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="danger" type="submit" form="end-contract-form" loading={pending}>
-            End contract
+            Vertrag beenden
           </Button>
         </>
       }
@@ -261,10 +261,10 @@ export function EndContractDialog({
         onSubmit={(e) => {
           e.preventDefault();
           setError(null);
-          run(() => endContract(slug, contract.id, endsOn), { success: "Contract ended.", onOk: onClose, onError: setError });
+          run(() => endContract(slug, contract.id, endsOn), { success: "Vertrag beendet.", onOk: onClose, onError: setError });
         }}
       >
-        <Field label="Last day">
+        <Field label="Letzter Tag">
           <Input type="date" value={endsOn} onChange={(e) => setEndsOn(e.target.value)} data-autofocus />
         </Field>
         <FormError error={error} />

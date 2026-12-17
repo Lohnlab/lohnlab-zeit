@@ -9,7 +9,7 @@ import { param } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { InvoicesReport } from "./InvoicesReport";
 
-export const metadata: Metadata = { title: "Invoices report" };
+export const metadata: Metadata = { title: "Rechnungsbericht" };
 
 export const instant = false;
 
@@ -35,7 +35,7 @@ export default async function InvoicesReportPage({ params, searchParams }: PageP
       .limit(10000),
     ctx.db.from("invoice_payments").select("invoice_id, amount_cents, paid_date").eq("workspace_id", ctx.workspaceId).gte("paid_date", fromMonth).lte("paid_date", end).limit(20000),
   ]);
-  if (inv.error || pays.error) return <ReportError title="Invoices" message="The invoices report could not be loaded. Try again." />;
+  if (inv.error || pays.error) return <ReportError title="Rechnungen" message="Der Rechnungsbericht konnte nicht geladen werden. Bitte versuch es erneut." />;
   type Row = { id: string; client_id: string; issue_date: string; state: ReportInvoice["state"]; total_cents: number; due_cents: number; paid_date: string | null; currency: string; client: { name: string } };
   const rows = (inv.data ?? []) as unknown as Row[];
   const invoices: ReportInvoice[] = rows.map((r) => ({ id: r.id, clientId: r.client_id, clientName: r.client.name, issueDate: r.issue_date, state: r.state, totalCents: Number(r.total_cents), dueCents: Number(r.due_cents), paidDate: r.paid_date }));

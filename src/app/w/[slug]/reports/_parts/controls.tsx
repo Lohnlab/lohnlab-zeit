@@ -65,14 +65,14 @@ export function MonthStepper({ month, today, name = "month" }: { month: string; 
   const to = (m: string) => go({ [name]: m === current ? null : m.slice(0, 7) });
   return (
     <div className={styles.stepper}>
-      <IconButton size="sm" variant="secondary" label="Previous month" icon={<IconPrevious size={16} />} onClick={() => to(addMonths(month, -1))} />
+      <IconButton size="sm" variant="secondary" label="Vorheriger Monat" icon={<IconPrevious size={16} />} onClick={() => to(addMonths(month, -1))} />
       <span className={styles.stepperLabel} aria-live="polite">
         {monthName(month)}
       </span>
-      <IconButton size="sm" variant="secondary" label="Next month" icon={<IconNext size={16} />} onClick={() => to(addMonths(month, 1))} />
+      <IconButton size="sm" variant="secondary" label="Nächster Monat" icon={<IconNext size={16} />} onClick={() => to(addMonths(month, 1))} />
       {month !== current ? (
         <button type="button" className={styles.textButton} onClick={() => to(current)}>
-          This month
+          Dieser Monat
         </button>
       ) : null}
     </div>
@@ -99,7 +99,7 @@ export function RangeControl({
     <div className={styles.range}>
       <Select
         size="sm"
-        aria-label="Date range"
+        aria-label="Zeitraum"
         className={styles.rangeSelect}
         value={preset}
         options={RANGE_PRESETS.filter((p) => presets.includes(p.value))}
@@ -113,16 +113,16 @@ export function RangeControl({
         <span className={styles.dates}>
           <Input
             type="date"
-            aria-label="First day"
+            aria-label="Erster Tag"
             className={styles.dateInput}
             value={from}
             max={to}
             onChange={(e) => e.target.value && go({ from: e.target.value })}
           />
-          <span className={styles.faint}>to</span>
+          <span className={styles.faint}>bis</span>
           <Input
             type="date"
-            aria-label="Last day"
+            aria-label="Letzter Tag"
             className={styles.dateInput}
             value={to}
             min={from}
@@ -139,10 +139,10 @@ export function MonthRangeControl({ fromMonth, toMonth, today }: { fromMonth: st
   const { go } = useQueryNav();
   const current = monthOf(today);
   const presets = [
-    { value: "3", label: "Last 3 months" },
-    { value: "6", label: "Last 6 months" },
-    { value: "12", label: "Last 12 months" },
-    { value: "year", label: "This year" },
+    { value: "3", label: "Letzte 3 Monate" },
+    { value: "6", label: "Letzte 6 Monate" },
+    { value: "12", label: "Letzte 12 Monate" },
+    { value: "year", label: "Dieses Jahr" },
   ];
   const presetFor = (value: string) =>
     value === "year" ? { from: `${today.slice(0, 4)}-01-01`, to: current } : { from: addMonths(current, -(Number(value) - 1)), to: current };
@@ -154,10 +154,10 @@ export function MonthRangeControl({ fromMonth, toMonth, today }: { fromMonth: st
     <div className={styles.range}>
       <Select
         size="sm"
-        aria-label="Months"
+        aria-label="Monate"
         className={styles.rangeSelect}
         value={selected ?? "custom"}
-        options={[...presets, { value: "custom", label: "Custom" }]}
+        options={[...presets, { value: "custom", label: "Benutzerdefiniert" }]}
         onChange={(e) => {
           if (e.target.value === "custom") {
             go({ from: fromMonth.slice(0, 7), to: toMonth.slice(0, 7), months: "custom" });
@@ -171,16 +171,16 @@ export function MonthRangeControl({ fromMonth, toMonth, today }: { fromMonth: st
         <span className={styles.dates}>
           <Input
             type="month"
-            aria-label="First month"
+            aria-label="Erster Monat"
             className={styles.dateInput}
             value={fromMonth.slice(0, 7)}
             max={toMonth.slice(0, 7)}
             onChange={(e) => e.target.value && go({ from: e.target.value })}
           />
-          <span className={styles.faint}>to</span>
+          <span className={styles.faint}>bis</span>
           <Input
             type="month"
-            aria-label="Last month"
+            aria-label="Letzter Monat"
             className={styles.dateInput}
             value={toMonth.slice(0, 7)}
             min={fromMonth.slice(0, 7)}
@@ -221,16 +221,16 @@ export function GroupFilters({
         aria-label={label}
         className={key === "pgroup" ? styles.filter : styles.filterNarrow}
         value={current}
-        options={[{ value: "", label: all }, ...shown.map((g) => ({ value: g.id, label: g.archived ? `${g.name} (archived)` : g.name }))]}
+        options={[{ value: "", label: all }, ...shown.map((g) => ({ value: g.id, label: g.archived ? `${g.name} (archiviert)` : g.name }))]}
         onChange={(e) => go({ [key]: e.target.value || null })}
       />
     );
   };
   return (
     <>
-      {select("team", "Team", "All teams", teams)}
-      {select("pgroup", "Project group", "All project groups", projectGroups)}
-      {select("taskgroup", "Task group", "All task groups", taskGroups)}
+      {select("team", "Team", "Alle Teams", teams)}
+      {select("pgroup", "Projektgruppe", "Alle Projektgruppen", projectGroups)}
+      {select("taskgroup", "Aufgabengruppe", "Alle Aufgabengruppen", taskGroups)}
     </>
   );
 }

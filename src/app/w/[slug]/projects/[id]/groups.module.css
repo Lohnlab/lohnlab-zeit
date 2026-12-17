@@ -144,7 +144,7 @@
   width: 16px;
   height: 16px;
   margin: 0;
-  accent-color: var(--warm-black);
+  accent-color: var(--accent);
 }
 
 /* Hours by task group */

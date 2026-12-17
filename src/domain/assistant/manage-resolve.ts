@@ -517,12 +517,12 @@ export function resolveClientParent(input: ProposeClientParentInput, l: ManageLo
 
 /** "$4,000" from cents. */
 export function dollarsText(cents: number): string {
-  return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  return `$${(cents / 100).toLocaleString("de-DE", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
 }
 
 /** "January 2027" from "2027-01". */
 export function monthText(month: string): string {
-  return new Date(`${month.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  return new Date(`${month.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 /** The proposal in one line, for the tool result the model reads after Confirm. */

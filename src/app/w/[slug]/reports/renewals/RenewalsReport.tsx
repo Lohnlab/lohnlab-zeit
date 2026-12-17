@@ -23,6 +23,14 @@ import own from "./renewals.module.css";
 
 type Props = { slug: string; report: Report; adding: boolean };
 
+const GROUP_TITLES_DE: Record<keyof typeof GROUP_TITLES, string> = {
+  overdue: "Überfällig",
+  next_30: "Nächste 30 Tage",
+  next_90: "Nächste 90 Tage",
+  later: "Später",
+  no_end: "Kein Enddatum",
+};
+
 export function RenewalsReport(props: Props) {
   return (
     <ReportQuery>
@@ -45,13 +53,13 @@ function Renewals({ slug, report, adding }: Props) {
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Renewals</h1>
-          <p className={styles.meta}>Contracts by the next date someone decides on renewal</p>
+          <h1 className={styles.title}>Verlängerungen</h1>
+          <p className={styles.meta}>Verträge nach dem nächsten Datum, an dem über eine Verlängerung entschieden wird</p>
         </div>
         {missing.length ? (
           <div className={styles.controls}>
             <Button variant="highlight" icon={<IconAddContract size={16} />} onClick={() => go({ mode: "add" })}>
-              Add contracts
+              Verträge hinzufügen
             </Button>
           </div>
         ) : null}
@@ -59,27 +67,27 @@ function Renewals({ slug, report, adding }: Props) {
 
       {missing.length ? (
         <p className={styles.summary}>
-          {plural(missing.length, "retainer has", "retainers have")} no contract recorded.{" "}
+          {missing.length === 1 ? "1 Retainer hat" : `${missing.length} Retainer haben`} keinen erfassten Vertrag.{" "}
           <button type="button" className={styles.summaryLink} onClick={() => go({ mode: "add" })}>
-            List {missing.length === 1 ? "it" : "them"}
+            {missing.length === 1 ? "Anzeigen" : "Alle anzeigen"}
           </button>
         </p>
       ) : null}
 
       {report.rows.length === 0 ? (
         <EmptyState
-          title="No contracts recorded"
-          description="Add a contract on a project's Contract tab, or add several at once for the retainers that have none."
+          title="Keine Verträge erfasst"
+          description="Füge auf dem Reiter Vertrag eines Projekts einen Vertrag hinzu, oder lege mehrere auf einmal für Retainer ohne Vertrag an."
         />
       ) : (
         <div className={own.groups}>
           {report.groups.map((g) => (
             <section key={g.key} className={`${styles.section} ${g.key === "overdue" ? own.overdue : ""}`} aria-labelledby={`group-${g.key}`}>
               <h2 id={`group-${g.key}`} className={own.groupTitle}>
-                {GROUP_TITLES[g.key]}
+                {GROUP_TITLES_DE[g.key]}
                 <span className={own.groupCount}>{g.rows.length}</span>
               </h2>
-              <RenewalTable slug={slug} rows={g.rows} today={report.today} caption={GROUP_TITLES[g.key]} />
+              <RenewalTable slug={slug} rows={g.rows} today={report.today} caption={GROUP_TITLES_DE[g.key]} />
             </section>
           ))}
         </div>
@@ -91,7 +99,7 @@ function Renewals({ slug, report, adding }: Props) {
 function Relative({ date, today }: { date: string | null; today: string }) {
   if (!date) return null;
   const d = daysUntil(today, date);
-  const text = d === 0 ? "today" : d === 1 ? "tomorrow" : d > 1 ? `in ${d} days` : d === -1 ? "yesterday" : `${-d} days ago`;
+  const text = d === 0 ? "heute" : d === 1 ? "morgen" : d > 1 ? `in ${d} Tagen` : d === -1 ? "gestern" : `vor ${-d} Tagen`;
   return <span className={own.relative}>{text}</span>;
 }
 
@@ -114,29 +122,29 @@ function RenewalTable({ slug, rows, today, caption }: { slug: string; rows: Rene
     <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption={caption}>
       <thead>
         <tr>
-          <HeadCell sizing={sizing} col="client" label="Client">
-            Client
+          <HeadCell sizing={sizing} col="client" label="Kunde">
+            Kunde
           </HeadCell>
-          <HeadCell sizing={sizing} col="project" label="Project">
-            Project
+          <HeadCell sizing={sizing} col="project" label="Projekt">
+            Projekt
           </HeadCell>
-          <HeadCell sizing={sizing} col="fee" label="Monthly fee" className={styles.num}>
-            Monthly fee
+          <HeadCell sizing={sizing} col="fee" label="Monatliche Gebühr" className={styles.num}>
+            Monatliche Gebühr
           </HeadCell>
-          <HeadCell sizing={sizing} col="ends" label="Ends">
-            Ends
+          <HeadCell sizing={sizing} col="ends" label="Endet">
+            Endet
           </HeadCell>
-          <HeadCell sizing={sizing} col="deadline" label="Notice deadline">
-            Notice deadline
+          <HeadCell sizing={sizing} col="deadline" label="Kündigungsfrist">
+            Kündigungsfrist
           </HeadCell>
-          <HeadCell sizing={sizing} col="renewal" label="Renewal">
-            Renewal
+          <HeadCell sizing={sizing} col="renewal" label="Verlängerung">
+            Verlängerung
           </HeadCell>
-          <HeadCell sizing={sizing} col="person" label="Responsible">
-            Responsible
+          <HeadCell sizing={sizing} col="person" label="Verantwortlich">
+            Verantwortlich
           </HeadCell>
-          <HeadCell sizing={sizing} col="open" label="Open">
-            <span className="visually-hidden">Open</span>
+          <HeadCell sizing={sizing} col="open" label="Öffnen">
+            <span className="visually-hidden">Öffnen</span>
           </HeadCell>
         </tr>
       </thead>
@@ -159,7 +167,7 @@ function RenewalTable({ slug, rows, today, caption }: { slug: string; rows: Rene
               </td>
               <td {...td("fee", styles.num)}>{r.monthlyFeeCents !== null ? money(r.monthlyFeeCents) : null}</td>
               <td {...td("ends", own.date)}>
-                {r.endsOn ? formatDate(r.endsOn) : <span className={styles.faint}>No end date</span>}
+                {r.endsOn ? formatDate(r.endsOn) : <span className={styles.faint}>Kein Enddatum</span>}
               </td>
               <td {...td("deadline", own.date)}>
                 <span className={own.deadline}>
@@ -168,13 +176,13 @@ function RenewalTable({ slug, rows, today, caption }: { slug: string; rows: Rene
                     <>
                       {formatDate(r.noticeDeadline)}
                       {r.status === "auto_renews" && r.endsOn ? (
-                        <span className={own.relative}>renews {formatDate(addDaysTo(r.endsOn, 1)).replace(/, \d{4}$/, "")}</span>
+                        <span className={own.relative}>verlängert sich {formatDate(addDaysTo(r.endsOn, 1)).replace(/, \d{4}$/, "")}</span>
                       ) : (
                         <Relative date={r.noticeDeadline} today={today} />
                       )}
                     </>
                   ) : (
-                    <span className={styles.faint}>None</span>
+                    <span className={styles.faint}>Keine</span>
                   )}
                 </span>
               </td>
@@ -188,7 +196,7 @@ function RenewalTable({ slug, rows, today, caption }: { slug: string; rows: Rene
                 ) : null}
               </td>
               <td {...td("open", styles.actionCell)}>
-                <Link href={href} className={styles.expand} aria-label={`Open the contract for ${r.clientName}, ${r.projectName}`} title="Open contract">
+                <Link href={href} className={styles.expand} aria-label={`Vertrag für ${r.clientName}, ${r.projectName} öffnen`} title="Vertrag öffnen">
                   <IconNext size={16} />
                 </Link>
               </td>
@@ -216,19 +224,19 @@ function AddContracts({ slug, report, onDone }: { slug: string; report: Report; 
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Add contracts</h1>
+          <h1 className={styles.title}>Verträge hinzufügen</h1>
           <p className={styles.meta}>
-            {left === 0 ? "Every listed retainer has a contract" : `${plural(left, "retainer", "retainers")} without a contract`}. Save each row on its own.
+            {left === 0 ? "Jeder aufgeführte Retainer hat einen Vertrag" : `${plural(left, "Retainer", "Retainer")} ohne Vertrag`}. Speichere jede Zeile einzeln.
           </p>
         </div>
         <div className={styles.controls}>
           <Button icon={<IconBack size={16} />} onClick={onDone}>
-            Renewals
+            Verlängerungen
           </Button>
         </div>
       </header>
       {rows.length === 0 ? (
-        <EmptyState title="Every retainer has a contract" description="New retainers appear here until a contract is recorded." />
+        <EmptyState title="Jeder Retainer hat einen Vertrag" description="Neue Retainer erscheinen hier, bis ein Vertrag erfasst ist." />
       ) : (
         <BulkTable slug={slug} rows={rows} saved={saved} onSaved={(id) => setSaved((s) => new Set(s).add(id))} />
       )}
@@ -264,17 +272,17 @@ function BulkTable({
     </HeadCell>
   );
   return (
-    <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${own.bulkTable}`} caption="Retainers without a contract">
+    <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${own.bulkTable}`} caption="Retainer ohne Vertrag">
       <thead>
         <tr>
           {head("retainer", "Retainer")}
-          {head("start", "Start date")}
-          {head("end", "End date")}
-          {head("renewal", "Renewal")}
-          {head("months", "Months", true)}
-          {head("notice", "Notice days", true)}
-          <HeadCell sizing={sizing} col="save" label="Save">
-            <span className="visually-hidden">Save</span>
+          {head("start", "Startdatum")}
+          {head("end", "Enddatum")}
+          {head("renewal", "Verlängerung")}
+          {head("months", "Monate", true)}
+          {head("notice", "Kündigungsfrist in Tagen", true)}
+          <HeadCell sizing={sizing} col="save" label="Speichern">
+            <span className="visually-hidden">Speichern</span>
           </HeadCell>
         </tr>
       </thead>
@@ -329,7 +337,7 @@ function BulkRow({
           notes: "",
           documentUrl: "",
         }),
-      { success: `Contract added for ${name}.`, onOk: onSaved, onError: setError },
+      { success: `Vertrag für ${name} hinzugefügt.`, onOk: onSaved, onError: setError },
     );
   }
 
@@ -355,7 +363,7 @@ function BulkRow({
         <input
           type="date"
           className={own.bulkInput}
-          aria-label={`Start date for ${name}`}
+          aria-label={`Startdatum für ${name}`}
           value={d.startsOn}
           disabled={saved}
           aria-invalid={error && !d.startsOn ? true : undefined}
@@ -363,25 +371,25 @@ function BulkRow({
         />
       </td>
       <td {...td("end")}>
-        <input type="date" className={own.bulkInput} aria-label={`End date for ${name}`} value={d.endsOn} disabled={saved} onChange={(e) => set({ endsOn: e.target.value })} />
+        <input type="date" className={own.bulkInput} aria-label={`Enddatum für ${name}`} value={d.endsOn} disabled={saved} onChange={(e) => set({ endsOn: e.target.value })} />
       </td>
       <td {...td("renewal")}>
         <select
           className={`${own.bulkInput} ${own.bulkSelect}`}
-          aria-label={`Renewal for ${name}`}
+          aria-label={`Verlängerung für ${name}`}
           value={d.renewal}
           disabled={saved}
           onChange={(e) => set({ renewal: e.target.value as Renewal })}
         >
-          <option value="auto">Automatic</option>
-          <option value="manual">By agreement</option>
-          <option value="none">None</option>
+          <option value="auto">Automatisch</option>
+          <option value="manual">Nach Vereinbarung</option>
+          <option value="none">Keine</option>
         </select>
       </td>
       <td {...td("months")}>
         <input
           className={`${own.bulkInput} ${own.bulkNumber}`}
-          aria-label={`Renewal term in months for ${name}`}
+          aria-label={`Verlängerungslaufzeit in Monaten für ${name}`}
           inputMode="numeric"
           value={d.term}
           disabled={saved}
@@ -391,7 +399,7 @@ function BulkRow({
       <td {...td("notice")}>
         <input
           className={`${own.bulkInput} ${own.bulkNumber}`}
-          aria-label={`Notice period in days for ${name}`}
+          aria-label={`Kündigungsfrist in Tagen für ${name}`}
           inputMode="numeric"
           value={d.noticeDays}
           disabled={saved}
@@ -400,15 +408,15 @@ function BulkRow({
       </td>
       <td {...td("save", styles.actionCell)}>
         {saved ? (
-          <span className={own.saved} title="Saved">
+          <span className={own.saved} title="Gespeichert">
             <IconCheck size={16} />
-            <span className="visually-hidden">Saved</span>
+            <span className="visually-hidden">Gespeichert</span>
           </span>
         ) : (
           <IconButton
             size="sm"
             variant="secondary"
-            label={`Save the contract for ${name}`}
+            label={`Vertrag für ${name} speichern`}
             icon={<IconCheck size={16} />}
             loading={pending}
             disabled={!d.startsOn}

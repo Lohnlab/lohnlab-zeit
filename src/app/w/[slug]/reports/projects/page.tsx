@@ -9,7 +9,7 @@ import { ReportError } from "../_parts/states";
 import { param } from "../_parts/format";
 import { ProjectsReport } from "./ProjectsReport";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = { title: "Projekte" };
 
 export const instant = false;
 
@@ -22,6 +22,6 @@ export default async function ProjectsReportPage({ params, searchParams }: PageP
   const status = (PROJECT_STATUS_ORDER as string[]).includes(param(query.status)) ? (param(query.status) as ProjectStatus) : null;
   const pgroup = param(query.pgroup);
   const [result, options] = await Promise.all([loadProjectsReport(slug, pgroup ? [pgroup] : []), loadReportOptions(slug)]);
-  if (!result.ok) return <ReportError title="Projects" message={result.error} />;
+  if (!result.ok) return <ReportError title="Projekte" message={result.error} />;
   return <ProjectsReport slug={slug} report={result.report} options={options} status={status} projectGroup={pgroup} />;
 }

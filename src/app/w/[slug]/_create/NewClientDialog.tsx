@@ -37,14 +37,14 @@ export function NewClientDialog({
         const w = await setClientWebsite(slug, r.id, website.trim());
         // The client exists either way; a website that cannot be read is reported, not undone.
         if (!w.ok) {
-          setError(`${name.trim()} was created. The website was not saved: ${w.error}`);
+          setError(`${name.trim()} wurde angelegt. Die Website wurde nicht gespeichert: ${w.error}`);
           onCreated({ id: r.id, name: name.trim() }, false);
           return;
         }
       }
       onCreated({ id: r.id, name: name.trim().replace(/\s+/g, " ") }, addProject);
     } catch {
-      setError("Could not reach the server. Try again.");
+      setError("Der Server war nicht erreichbar. Bitte erneut versuchen.");
     } finally {
       setPending(null);
     }
@@ -54,7 +54,7 @@ export function NewClientDialog({
     <Dialog
       open
       onClose={onClose}
-      title="New client"
+      title="Neuer Kunde"
       width="sm"
       footer={
         <div className={styles.footer}>
@@ -65,10 +65,10 @@ export function NewClientDialog({
           ) : null}
           <div className={styles.footerButtons}>
             <Button variant="secondary" loading={pending === "project"} disabled={pending !== null} onClick={() => void save(true)}>
-              Create and add a project
+              Anlegen und Projekt hinzufügen
             </Button>
             <Button variant="primary" type="submit" form="new-client-form" loading={pending === "client"} disabled={pending !== null}>
-              Create client
+              Kunde anlegen
             </Button>
           </div>
         </div>
@@ -83,11 +83,11 @@ export function NewClientDialog({
           void save(false);
         }}
       >
-        <Field label="Client name">
+        <Field label="Kundenname">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
-        <Field label="Website" hint="Optional. Its icon becomes the logo.">
-          <Input value={website} placeholder="example.com" inputMode="url" autoComplete="off" spellCheck={false} onChange={(e) => setWebsite(e.target.value)} />
+        <Field label="Website" hint="Optional. Das Icon wird zum Logo.">
+          <Input value={website} placeholder="beispiel.de" inputMode="url" autoComplete="off" spellCheck={false} onChange={(e) => setWebsite(e.target.value)} />
         </Field>
       </form>
     </Dialog>

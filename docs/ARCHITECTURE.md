@@ -52,7 +52,7 @@ Cost data is owner only. Cost rates come from salaries, so migration `0012_cost_
 
 A workspace always keeps at least one active owner (`0007_last_owner.sql`), and `workspace_id` cannot change on any row (`0008_workspace_id_immutable.sql`).
 
-Sign-in is Google through Supabase Auth. After the code exchange, `public.claim_memberships()` links member rows with the person's confirmed email and adds memberships for matching workspace domains; a person with no workspace goes to `/start`, where `public.create_workspace(name, slug)` makes them the owner of a new one. A password form exists only in development builds with `ALLOW_PASSWORD_SIGN_IN=1`.
+Sign-in is Microsoft (Azure/Entra) through Supabase Auth. After the code exchange, `public.claim_memberships()` links member rows with the person's confirmed email and adds memberships for matching workspace domains; a person with no workspace goes to `/start`, where `public.create_workspace(name, slug)` makes them the owner of a new one. A password form exists only in development builds with `ALLOW_PASSWORD_SIGN_IN=1`.
 
 ## Google Calendar suggestions
 

@@ -54,7 +54,7 @@ function Bars({
         const h = max > 0 ? (Math.max(0, v) / max) * H : 0;
         const x = ((i + 0.5 - share / 2) / n) * 100;
         const rect = h > 0 ? <rect className={tone === "over" ? own.compareOver : own.compareBar} x={pct(x)} y={TOP + H - h} width={pct((share / n) * 100)} height={Math.max(1, h)} rx={1.5} /> : null;
-        const name = `${monthName(m.month)}${m.partial ? ", to date" : ""}: ${format(v)}`;
+        const name = `${monthName(m.month)}${m.partial ? ", bis heute" : ""}: ${format(v)}`;
         return (
           <g key={m.month} className={m.partial ? own.partial : undefined}>
             {link ? (
@@ -88,7 +88,7 @@ function ValueLine({
   value,
   max = 1,
   format = percent,
-  word = "billable",
+  word = "abrechenbar",
 }: {
   months: CompareMonth[];
   label: string;
@@ -125,7 +125,7 @@ function ValueLine({
       {points.map((m, i) =>
         m.v === null ? null : (
           <circle key={m.month} className={`${own.compareDot} ${m.partial ? own.partial : ""}`} cx={x(i)} cy={y(m.v)} r={2.5}>
-            <title>{`${monthName(m.month)}${m.partial ? ", to date" : ""}: ${format(m.v)} ${word}`}</title>
+            <title>{`${monthName(m.month)}${m.partial ? ", bis heute" : ""}: ${format(m.v)} ${word}`}</title>
           </circle>
         ),
       )}
@@ -141,9 +141,9 @@ function ValueLine({
 /** "Up 18% on the 3 months before", or nothing without hours before. */
 function growthText(growth: number | null, months: number): string {
   if (growth === null) return "";
-  const span = months === 1 ? "the month before" : `the ${months} months before`;
-  if (Math.round(growth * 100) === 0) return `Level with ${span}`;
-  return `${growth > 0 ? "Up" : "Down"} ${percent(Math.abs(growth))} on ${span}`;
+  const span = months === 1 ? "dem Vormonat" : `den ${months} Monaten davor`;
+  if (Math.round(growth * 100) === 0) return `Gleichauf mit ${span}`;
+  return `${growth > 0 ? "Plus" : "Minus"} ${percent(Math.abs(growth))} gegenüber ${span}`;
 }
 
 export function CompareGroups({ slug, series, showFees }: { slug: string; series: GroupSeries[]; showFees: boolean }) {
@@ -159,12 +159,12 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
     <section className={`${own.panel} ${own.panelWide}`} aria-labelledby="compare-title">
       <div className={own.panelHead}>
         <h2 id="compare-title" className={own.panelTitle}>
-          Project groups by month
+          Projektgruppen nach Monat
         </h2>
         {first && lastMonth ? (
           <p className={own.panelFigure}>
-            {monthName(first.month)} to {monthName(lastMonth.month)}, {monthShort(lastMonth.month)} to date. Figures cover complete months. A
-            project in two groups counts in both.
+            {monthName(first.month)} to {monthName(lastMonth.month)}, {monthShort(lastMonth.month)} bis heute. Kennzahlen beziehen sich auf abgeschlossene Monate. Ein
+            Projekt in zwei Gruppen zählt in beiden.
           </p>
         ) : null}
       </div>
@@ -172,25 +172,25 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
         <p className={own.compareSummary}>
           {growing ? (
             <>
-              Growing most: <strong>{growing.name}</strong>, hours {growthText(growing.growth, growing.months).toLowerCase()}.{" "}
+              Am stärksten wachsend: <strong>{growing.name}</strong>, Stunden {growthText(growing.growth, growing.months).toLowerCase()}.{" "}
             </>
           ) : null}
           {overServiced ? (
             <>
-              Most hours over retainer allotments: <strong>{overServiced.name}</strong>, {hoursWhole(overServiced.overMinutes)} hours over
-              {showFees && overServiced.feePerHourCents !== null ? `, with a fee per hour worked of ${money(overServiced.feePerHourCents)}` : ""}.
+              Meiste Stunden über Retainer-Kontingenten: <strong>{overServiced.name}</strong>, {hoursWhole(overServiced.overMinutes)} Stunden über
+              {showFees && overServiced.feePerHourCents !== null ? `, mit einer Gebühr pro geleisteter Stunde von ${money(overServiced.feePerHourCents)}` : ""}.
             </>
           ) : null}
         </p>
       ) : null}
-      <div className={own.compare} data-fees={showFees ? "" : undefined} role="table" aria-label="Project groups by month">
+      <div className={own.compare} data-fees={showFees ? "" : undefined} role="table" aria-label="Projektgruppen nach Monat">
         <div className={own.compareHead} role="row">
-          <span role="columnheader">Project group</span>
-          <span role="columnheader">Hours logged</span>
-          <span role="columnheader">Billable share</span>
-          {showFees ? <span role="columnheader">Fee per hour worked</span> : null}
-          <span role="columnheader">Hours over retainer allotment</span>
-          {showFees ? <span role="columnheader">Fees</span> : null}
+          <span role="columnheader">Projektgruppe</span>
+          <span role="columnheader">Erfasste Stunden</span>
+          <span role="columnheader">Abrechenbarer Anteil</span>
+          {showFees ? <span role="columnheader">Gebühr pro geleisteter Stunde</span> : null}
+          <span role="columnheader">Stunden über Retainer-Kontingent</span>
+          {showFees ? <span role="columnheader">Gebühren</span> : null}
         </div>
         {series.map((s) => (
           <div key={s.groupId} className={own.compareRow} role="row" style={projectColorStyle(s.color)}>
@@ -199,10 +199,10 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
               <span>{s.name}</span>
             </span>
             <span className={own.compareCell} role="cell">
-              <span className={own.compareLabel}>Hours logged</span>
+              <span className={own.compareLabel}>Erfasste Stunden</span>
               <span className={own.compareFigure}>
                 {hoursWhole(s.totals.loggedMinutes)}
-                <span className={own.compareUnit}> hours</span>
+                <span className={own.compareUnit}> Stunden</span>
               </span>
               <span className={own.compareChange} data-down={s.totals.growth !== null && s.totals.growth < 0 ? "" : undefined}>
                 {growthText(s.totals.growth, s.totals.growthMonths)}
@@ -213,19 +213,19 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
                 value={(m) => m.loggedMinutes}
                 max={maxHours}
                 format={(v) => hoursWhole(v)}
-                label={`${s.name}: hours logged by month`}
+                label={`${s.name}: erfasste Stunden nach Monat`}
                 link
               />
             </span>
             <span className={own.compareCell} role="cell">
-              <span className={own.compareLabel}>Billable share</span>
+              <span className={own.compareLabel}>Abrechenbarer Anteil</span>
               <span className={own.compareFigure}>{s.totals.billableShare === null ? "" : percent(s.totals.billableShare)}</span>
               <span className={own.compareChange} />
-              <ValueLine months={s.months} value={(m) => m.billableShare} label={`${s.name}: billable share by month`} />
+              <ValueLine months={s.months} value={(m) => m.billableShare} label={`${s.name}: abrechenbarer Anteil nach Monat`} />
             </span>
             {showFees ? (
               <span className={own.compareCell} role="cell">
-                <span className={own.compareLabel}>Fee per hour worked</span>
+                <span className={own.compareLabel}>Gebühr pro geleisteter Stunde</span>
                 <span className={own.compareFigure}>{s.totals.feePerHourCents === null ? "" : money(s.totals.feePerHourCents)}</span>
                 <span className={own.compareChange} />
                 <ValueLine
@@ -233,18 +233,18 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
                   value={(m) => m.feePerHourCents}
                   max={maxRate}
                   format={(v) => money(v)}
-                  word="an hour"
-                  label={`${s.name}: fee per hour worked by month`}
+                  word="pro Stunde"
+                  label={`${s.name}: Gebühr pro geleisteter Stunde nach Monat`}
                 />
               </span>
             ) : null}
             <span className={own.compareCell} role="cell">
-              <span className={own.compareLabel}>Hours over retainer allotment</span>
+              <span className={own.compareLabel}>Stunden über Retainer-Kontingent</span>
               <span className={own.compareFigure}>
                 {s.totals.overMinutes > 0 ? (
                   <>
                     {hoursWhole(s.totals.overMinutes)}
-                    <span className={own.compareUnit}> hours</span>
+                    <span className={own.compareUnit}> Stunden</span>
                   </>
                 ) : null}
               </span>
@@ -255,14 +255,14 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
                 value={(m) => m.overMinutes}
                 max={maxOver}
                 format={(v) => hoursWhole(v)}
-                label={`${s.name}: retainer hours over allotment by month`}
+                label={`${s.name}: Retainer-Stunden über Kontingent nach Monat`}
                 link={false}
                 tone="over"
               />
             </span>
             {showFees ? (
               <span className={own.compareCell} role="cell">
-                <span className={own.compareLabel}>Fees</span>
+                <span className={own.compareLabel}>Gebühren</span>
                 <span className={own.compareFigure}>{s.totals.feeCents > 0 ? moneyShort(s.totals.feeCents) : ""}</span>
                 <span className={own.compareChange} />
                 <Bars
@@ -271,7 +271,7 @@ export function CompareGroups({ slug, series, showFees }: { slug: string; series
                   value={(m) => m.feeCents}
                   max={maxFees}
                   format={(v) => moneyShort(v)}
-                  label={`${s.name}: fees by month`}
+                  label={`${s.name}: Gebühren nach Monat`}
                   link={false}
                 />
               </span>

@@ -64,15 +64,19 @@ export function impliedRateCents(feeCents: number | null, minutes: number | null
   return Math.round((feeCents * 60) / minutes);
 }
 
-/** The rate's source in the words the estimate line uses: "project rate". */
+/** The rate's source in the words the estimate line uses: "Projektsatz". */
 export function estimateRateLabel(rate: EstimateRate): string {
   switch (rate.source) {
     case "project":
-      return "project rate";
+      return "Projektsatz";
     case "people":
-      return rate.people === 1 ? "the assigned person's rate" : rate.weightedByTime ? "the assigned people's rates, by hours logged" : "the assigned people's rates";
+      return rate.people === 1
+        ? "Satz der zugewiesenen Person"
+        : rate.weightedByTime
+          ? "Sätze der zugewiesenen Personen, nach erfassten Stunden"
+          : "Sätze der zugewiesenen Personen";
     case "workspace":
-      return "standard rate";
+      return "Standardsatz";
   }
 }
 

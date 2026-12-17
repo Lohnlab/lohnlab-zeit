@@ -117,10 +117,10 @@ describe("decision date and group", () => {
 
 describe("deadlineText", () => {
   it("writes the deadline in words with the days left", () => {
-    expect(deadlineText(c(), "2026-11-29")).toBe("Notice due by March 1, 2027, in 92 days");
-    expect(deadlineText(c(), "2027-02-28")).toBe("Notice due by March 1, 2027, tomorrow");
-    expect(deadlineText(c(), "2027-03-01")).toBe("Notice due today, March 1, 2027");
-    expect(deadlineText(c(), "2027-03-04")).toBe("Notice was due March 1, 2027, 3 days ago");
-    expect(deadlineText(c({ endsOn: null }), "2027-03-04")).toBe("No end date");
+    expect(deadlineText(c(), "2026-11-29")).toBe("Kündigung fällig bis 1. März 2027, in 92 Tagen");
+    expect(deadlineText(c(), "2027-02-28")).toBe("Kündigung fällig bis 1. März 2027, morgen");
+    expect(deadlineText(c(), "2027-03-01")).toBe("Kündigung fällig heute, 1. März 2027");
+    expect(deadlineText(c(), "2027-03-04")).toBe("Kündigung war fällig am 1. März 2027, vor 3 Tagen");
+    expect(deadlineText(c({ endsOn: null }), "2027-03-04")).toBe("Kein Enddatum");
   });
 });

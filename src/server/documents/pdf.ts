@@ -81,7 +81,7 @@ export function wrap(font: PDFFont, size: number, text: string, width: number): 
 
 /** "Nov 1, 2026". */
 function shortDate(date: string): string {
-  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
 
 function text(page: PDFPage, f: PDFFont, s: string, x: number, y: number, size: number, color = INK) {

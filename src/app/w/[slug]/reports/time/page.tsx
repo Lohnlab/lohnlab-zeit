@@ -11,7 +11,7 @@ import { param, presetRange, toSearchParams } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { TimeReport } from "./TimeReport";
 
-export const metadata: Metadata = { title: "Time report" };
+export const metadata: Metadata = { title: "Zeitbericht" };
 
 export const instant = false;
 
@@ -40,7 +40,7 @@ export default async function TimeReportPage({ params, searchParams }: PageProps
     loadTimeReport(slug, { filter, groupBy, thenBy, sort, desc, limit: PAGE_SIZE, offset: (page - 1) * PAGE_SIZE, usage: withUsage && view === "groups" }),
     loadReportOptions(slug),
   ]);
-  if (!result.ok) return <ReportError title="Time" message={result.error} />;
+  if (!result.ok) return <ReportError title="Zeit" message={result.error} />;
   return (
     <TimeReport
       slug={slug}

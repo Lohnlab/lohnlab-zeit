@@ -40,7 +40,7 @@ export function messagesError(messages: { role: string; parts: unknown[] }[]): s
   if (messages.length > MAX_SENT_MESSAGES) return "This conversation is too long. Start a new conversation.";
   for (const m of messages) {
     if (m.role === "user" && textOf(m as { parts: { type: string; text?: string }[] }).length > MAX_USER_TEXT_CHARS) {
-      return `Keep each message under ${MAX_USER_TEXT_CHARS.toLocaleString("en-US")} characters.`;
+      return `Keep each message under ${MAX_USER_TEXT_CHARS.toLocaleString("de-DE")} characters.`;
     }
     if (JSON.stringify(m).length > MAX_ANSWER_CHARS) return "This conversation is too long. Start a new conversation.";
   }

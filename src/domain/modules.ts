@@ -12,19 +12,19 @@ export const NO_MODULES: Modules = { invoices: false, estimates: false, expenses
 export const MODULES: { key: ModuleKey; label: string; text: string; offText?: string }[] = [
   {
     key: "invoices",
-    label: "Invoices",
-    text: "Make invoices from tracked time, retainers and fixed fees, send them, and record payments. A sent invoice's amount becomes the project's revenue for its month.",
-    offText: "Turning Invoices off hides invoices and keeps them. Revenue goes back to typed billed amounts and standing fees until you turn it on again.",
+    label: "Rechnungen",
+    text: "Rechnungen aus gebuchter Zeit, Retainern und Festpreisen erstellen, versenden und Zahlungen erfassen. Der Betrag einer versendeten Rechnung wird zum Umsatz des Projekts im Monat.",
+    offText: "Wenn du Rechnungen ausschaltest, verschwinden Rechnungen aus der Oberfläche, bleiben aber gespeichert. Umsätze kommen wieder aus manuell erfassten Beträgen und laufenden Honoraren, bis du das Modul wieder einschaltest.",
   },
   {
     key: "estimates",
-    label: "Estimates",
-    text: "Send estimates that a client accepts or declines online, then turn them into invoices or projects.",
+    label: "Angebote",
+    text: "Angebote versenden, die ein Kunde online annimmt oder ablehnt, und daraus Rechnungen oder Projekte erzeugen.",
   },
   {
     key: "expenses",
-    label: "Expenses",
-    text: "Let people log expenses with receipts on their projects, and bill them on invoices.",
+    label: "Ausgaben",
+    text: "Personen erfassen Ausgaben mit Belegen auf ihren Projekten und rechnen sie auf Rechnungen ab.",
   },
 ];
 

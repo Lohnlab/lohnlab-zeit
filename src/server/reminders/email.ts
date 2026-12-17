@@ -17,11 +17,12 @@ export type ReminderInput = {
   link: string;
 };
 
-const day = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+const day = (d: string, opts: Intl.DateTimeFormatOptions) =>
+  new Date(`${d}T12:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", ...opts });
 
 function list(items: string[]): string {
   if (items.length <= 1) return items.join("");
-  return `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`;
+  return `${items.slice(0, -1).join(", ")} und ${items.at(-1)}`;
 }
 
 /** Absolute link to a week on the Time screen. */
@@ -32,14 +33,18 @@ export function weekLink(origin: string, slug: string, weekStart: string): strin
 export function reminderEmail(r: ReminderInput): { subject: string; text: string; html: string } {
   const logged = formatHours(r.loggedMinutes);
   const capacity = formatHours(r.capacityMinutes);
-  const subject = `Your timesheet for this week: ${logged} of ${capacity} hours`;
+  const subject = `Deine Zeiten diese Woche: ${logged} von ${capacity} Stunden`;
   const end = new Date(Date.parse(`${r.weekStart}T00:00:00Z`) + 6 * 86_400_000).toISOString().slice(0, 10);
   const lines = [
-    `You logged ${logged} of ${capacity} hours in the week of ${day(r.weekStart, { month: "long", day: "numeric" })} to ${day(end, { month: "long", day: "numeric" })}. Capacity leaves out holidays and time off.`,
-    `Workspace: ${cleanEmailName(r.workspaceName) || "(no name)"}`,
+    `Du hast ${logged} von ${capacity} Stunden in der Woche vom ${day(r.weekStart, { day: "numeric", month: "long" })} bis ${day(end, { day: "numeric", month: "long" })} erfasst. Die Kapazität lässt Feiertage und Abwesenheit außen vor.`,
+    `Workspace: ${cleanEmailName(r.workspaceName) || "(ohne Namen)"}`,
   ];
-  if (r.missingDays.length) lines.push(`Days with no time: ${list(r.missingDays.map((d) => day(d, { weekday: "long", month: "long", day: "numeric" })))}.`);
-  const tail = "To stop these reminders, turn off Timesheet reminder in the account menu.";
-  const text = [...lines, "", `Open the week: ${r.link}`, "", tail, ""].join("\n");
-  return { subject, text, html: plainHtml(lines, { href: r.link, label: "Open the week" }, [tail]) };
+  if (r.missingDays.length) {
+    lines.push(
+      `Tage ohne Zeit: ${list(r.missingDays.map((d) => day(d, { weekday: "long", day: "numeric", month: "long" })))}.`,
+    );
+  }
+  const tail = "Um diese Erinnerungen zu beenden, schalte den Zeitenerinnerer im Kontomenü aus.";
+  const text = [...lines, "", `Woche öffnen: ${r.link}`, "", tail, ""].join("\n");
+  return { subject, text, html: plainHtml(lines, { href: r.link, label: "Woche öffnen" }, [tail]) };
 }

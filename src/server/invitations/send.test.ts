@@ -72,18 +72,18 @@ describe("invitation email text", () => {
     const link = invitationLink("https://time.example.com", "example-agency");
     expect(link).toBe("https://time.example.com/sign-in?next=%2Fw%2Fexample-agency%2Ftime");
     const m = invitationEmail({ inviterName: "Alex Example", inviterEmail: "alex@example.com", workspaceName: "Example Agency", productName: "Agency time tracker", email: "jordan@example.com", link });
-    expect(m.subject).toBe("You are invited to a workspace on Agency time tracker");
+    expect(m.subject).toBe("Einladung zu einem Workspace auf Agency time tracker");
     expect(m.text).toBe(
       [
-        "You are invited to a workspace on Agency time tracker.",
+        "Du bist zu einem Workspace auf Agency time tracker eingeladen.",
         "Workspace: Example Agency",
-        "Invited by: Alex Example (alex@example.com)",
-        "These names were entered by the person who invited you.",
-        "To join, sign in with Google using this email address, jordan@example.com.",
+        "Eingeladen von: Alex Example (alex@example.com)",
+        "Diese Namen hat die einladende Person eingetragen.",
+        "Zum Beitreten melde dich mit Google und dieser E-Mail-Adresse an: jordan@example.com.",
         "",
-        `Sign in: ${link}`,
+        `Anmelden: ${link}`,
         "",
-        "If you do not know the person who invited you, you can ignore this email.",
+        "Wenn du die einladende Person nicht kennst, kannst du diese E-Mail ignorieren.",
         "",
       ].join("\n"),
     );
@@ -96,9 +96,9 @@ describe("invitation email text", () => {
     expect(cleanEmailName("Visit evil-bank.com/reset now")).toBe("Visit now");
     expect(cleanEmailName("x".repeat(200))).toHaveLength(80);
     const m = invitationEmail({ inviterName: "<b>Alex</b>", inviterEmail: null, workspaceName: "A & B", productName: "Tracker", email: "j@example.com", link: "https://x.example/sign-in" });
-    expect(m.html).toContain("Invited by: &lt;b&gt;Alex&lt;/b&gt;");
+    expect(m.html).toContain("Eingeladen von: &lt;b&gt;Alex&lt;/b&gt;");
     expect(m.html).toContain("Workspace: A &amp; B");
-    expect(m.subject).toBe("You are invited to a workspace on Tracker");
+    expect(m.subject).toBe("Einladung zu einem Workspace auf Tracker");
   });
 });
 
@@ -120,7 +120,7 @@ describe("sendInvitation", () => {
       limits: { personMinutes: 10, workspace: 20, inviter: 30, installation: 300 },
     });
     expect((f.calls[0].init.headers as Record<string, string>)["Idempotency-Key"]).toBe(`invite-${PERSON}-${window}`);
-    expect(JSON.parse(String(f.calls[0].init.body)).subject).toBe("You are invited to a workspace on Agency time tracker");
+    expect(JSON.parse(String(f.calls[0].init.body)).subject).toBe("Einladung zu einem Workspace auf Agency time tracker");
     expect(rows[0]).toMatchObject({ status: "sent", messageId: "msg_1" });
   });
 

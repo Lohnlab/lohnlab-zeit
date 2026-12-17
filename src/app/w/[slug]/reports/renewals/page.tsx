@@ -7,7 +7,7 @@ import { ReportError } from "../_parts/states";
 import { param } from "../_parts/format";
 import { RenewalsReport } from "./RenewalsReport";
 
-export const metadata: Metadata = { title: "Renewals" };
+export const metadata: Metadata = { title: "Verlängerungen" };
 
 export const instant = false;
 
@@ -17,6 +17,6 @@ export default async function RenewalsPage({ params, searchParams }: PageProps<"
   const m = await requireMember(slug);
   if (!atLeast(m.role, "manager")) notFound();
   const result = await loadRenewalsReport(slug);
-  if (!result.ok) return <ReportError title="Renewals" message={result.error} />;
+  if (!result.ok) return <ReportError title="Verlängerungen" message={result.error} />;
   return <RenewalsReport slug={slug} report={result.report} adding={param(query.mode) === "add"} />;
 }

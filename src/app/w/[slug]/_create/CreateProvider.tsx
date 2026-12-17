@@ -62,7 +62,7 @@ export function CreateProvider({ slug, role, children }: { slug: string; role: R
             setLoadError(null);
           } else setLoadError(r.error);
         })
-        .catch(() => setLoadError("Could not reach the server. Try again."))
+        .catch(() => setLoadError("Der Server war nicht erreichbar. Bitte erneut versuchen."))
         .finally(() => {
           // Each open after a save reads the lists again, so a new client is listed.
           setTimeout(() => (loading.current = null), 0);
@@ -108,8 +108,8 @@ export function CreateProvider({ slug, role, children }: { slug: string; role: R
             setData(null);
             project.onCreated?.(created);
             toast.show({
-              message: `Created ${created.clientName} / ${created.name}.`,
-              action: { label: "Open", onClick: () => router.push(`/w/${slug}/projects/${created.id}`) },
+              message: `${created.clientName} / ${created.name} angelegt.`,
+              action: { label: "Öffnen", onClick: () => router.push(`/w/${slug}/projects/${created.id}`) },
               duration: 8000,
             });
             router.refresh();
@@ -132,8 +132,8 @@ export function CreateProvider({ slug, role, children }: { slug: string; role: R
               return;
             }
             toast.show({
-              message: `Created ${created.name}.`,
-              action: { label: "Open", onClick: () => router.push(`/w/${slug}/projects?client=${created.id}`) },
+              message: `${created.name} angelegt.`,
+              action: { label: "Öffnen", onClick: () => router.push(`/w/${slug}/projects?client=${created.id}`) },
               duration: 8000,
             });
           }}

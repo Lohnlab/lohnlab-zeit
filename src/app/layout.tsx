@@ -1,7 +1,12 @@
 import type { Metadata, Viewport } from "next";
 import { Host_Grotesk, Inter } from "next/font/google";
+import Script from "next/script";
 import { brand } from "@/brand/config";
 import { appOrigin } from "@/brand/legal";
+import { I18nProvider } from "@/i18n/client/i18n-provider";
+import { LOCALE_INIT_SCRIPT } from "@/i18n/locale-init-script";
+import { COLOR_MODE_BOOTSTRAP_SCRIPT } from "@/ui/color-mode";
+import { ColorModeProvider } from "@/ui/ColorModeProvider";
 import { PRODUCT_DESCRIPTION, shareDefaults } from "./_public/share";
 import "@/ui/tokens.css";
 import "./globals.css";
@@ -37,11 +42,11 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 };
 
-// The paper ground, and the dark ground in dark mode (src/ui/tokens.css), for the browser's own chrome.
+// Cool canvas light, pure black dark (src/ui/tokens.css), for the browser's own chrome.
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#f4f5ee" },
-    { media: "(prefers-color-scheme: dark)", color: "#161712" },
+    { media: "(prefers-color-scheme: light)", color: "#f8fafc" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
 };
 
@@ -49,8 +54,18 @@ export default function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${inter.variable} ${hostGrotesk.variable}`}>
-      <body>{children}</body>
+    <html lang="de" className={`${inter.variable} ${hostGrotesk.variable}`} suppressHydrationWarning>
+      <body>
+        <Script
+          id="color-mode"
+          strategy="beforeInteractive"
+          dangerouslySetInnerHTML={{ __html: COLOR_MODE_BOOTSTRAP_SCRIPT }}
+        />
+        <Script id="locale-init" strategy="beforeInteractive" dangerouslySetInnerHTML={{ __html: LOCALE_INIT_SCRIPT }} />
+        <ColorModeProvider>
+          <I18nProvider>{children}</I18nProvider>
+        </ColorModeProvider>
+      </body>
     </html>
   );
 }

@@ -40,7 +40,7 @@ function harness(props: { projects?: PickerProject[]; open?: (done: (p: CreatedP
 describe("useNewProject", () => {
   it("offers New project to people who can create projects and opens the dialog", () => {
     const { out } = harness({});
-    expect(out.current?.action?.label()).toBe("New project");
+    expect(out.current?.action?.label()).toBe("Neues Projekt");
     out.current?.action?.onSelect();
     expect(openProject).toHaveBeenCalledTimes(1);
   });

@@ -155,7 +155,7 @@
   flex: none;
   width: 16px;
   height: 16px;
-  accent-color: var(--warm-black);
+  accent-color: var(--accent);
 }
 
 .line {

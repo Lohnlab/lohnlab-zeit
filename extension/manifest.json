@@ -1,0 +1,42 @@
+{
+  "manifest_version": 3,
+  "name": "LohnLab Zeit",
+  "description": "Timer für LohnLab Zeit: Projektzeiten je Website starten und stoppen.",
+  "version": "0.1.0",
+  "default_locale": "de",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "LohnLab Zeit",
+    "default_popup": "src/popup.html",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png"
+    }
+  },
+  "background": {
+    "service_worker": "src/background.js",
+    "type": "module"
+  },
+  "permissions": ["storage", "tabs", "idle", "alarms"],
+  "host_permissions": ["https://*/*", "http://localhost:*/*", "http://127.0.0.1:*/*"],
+  "optional_host_permissions": ["http://*/*"],
+  "content_scripts": [
+    {
+      "matches": [
+        "http://localhost/*",
+        "http://127.0.0.1/*",
+        "https://*.onrender.com/*",
+        "https://zeit.lohnlab.de/*",
+        "https://*.lohnlab.de/*"
+      ],
+      "js": ["src/content.js"],
+      "run_at": "document_start"
+    }
+  ]
+}

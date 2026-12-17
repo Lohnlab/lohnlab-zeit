@@ -51,11 +51,11 @@ const STATES = [
   { value: "declined", label: "Declined" },
 ] as const;
 
-const byText = (a: string, b: string) => a.localeCompare(b, "en", { numeric: true, sensitivity: "base" });
+const byText = (a: string, b: string) => a.localeCompare(b, "de", { numeric: true, sensitivity: "base" });
 
 /** "Dec 3, 2026". */
 function shortDate(date: string): string {
-  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
 
 function sortRows(rows: EstimateListRow[], sort: string, dir: SortDir): EstimateListRow[] {

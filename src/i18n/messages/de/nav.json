@@ -1,0 +1,21 @@
+{
+  "time": "Zeit",
+  "reports": "Berichte",
+  "projects": "Projekte",
+  "clients": "Kunden",
+  "tasks": "Aufgaben",
+  "team": "Team",
+  "expenses": "Auslagen",
+  "invoices": "Rechnungen",
+  "estimates": "Angebote",
+  "settings": "Einstellungen",
+  "otherFeatures": "Weitere Funktionen",
+  "guides": "Anleitungen",
+  "apiReference": "API-Referenz",
+  "docs": "Dokumentation",
+  "switchWorkspace": "Workspace wechseln",
+  "newWorkspace": "Neuer Workspace",
+  "manageWorkspaces": "Workspaces verwalten",
+  "signOut": "Abmelden",
+  "mainNavigation": "Hauptnavigation"
+}

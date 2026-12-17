@@ -5,7 +5,7 @@ import { atLeast } from "@/server/act";
 import { pageAccess, readFailed } from "../_manage/access";
 import { TasksScreen, type OffListProject, type TaskGroupRow, type TaskRow } from "./TasksScreen";
 
-export const metadata: Metadata = { title: "Tasks" };
+export const metadata: Metadata = { title: "Aufgaben" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

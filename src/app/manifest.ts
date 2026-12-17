@@ -20,8 +20,8 @@ export default function manifest(): MetadataRoute.Manifest {
     description: PRODUCT_DESCRIPTION,
     start_url: "/",
     display: "standalone",
-    background_color: "#f4f5ee",
-    theme_color: "#f4f5ee",
+    background_color: "#f8fafc",
+    theme_color: "#f8fafc",
     icons: [
       // The default tab icon is 512 x 512; a configured one has no known size.
       { src: brand.iconUrl, ...(brand.iconUrl === DEFAULT_BRAND.iconUrl ? { sizes: "512x512" } : {}), type: iconType(brand.iconUrl), purpose: "any" },

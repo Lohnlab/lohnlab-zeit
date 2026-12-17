@@ -50,12 +50,12 @@ export type ProjectListRow = ProjectListItem & {
 type ClientOption = { id: string; name: string; archived: boolean };
 
 const STATUS = [
-  { value: "active", label: "Active" },
-  { value: "archived", label: "Archived" },
-  { value: "all", label: "All" },
+  { value: "active", label: "Aktiv" },
+  { value: "archived", label: "Archiviert" },
+  { value: "all", label: "Alle" },
 ];
 
-const byText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+const byText = (a: string, b: string) => a.localeCompare(b, "de", { sensitivity: "base" });
 
 function compare(sort: string): (a: ProjectListRow, b: ProjectListRow) => number | null {
   switch (sort) {
@@ -123,8 +123,8 @@ function MonthCell({ row, seesFees }: { row: ProjectListRow; seesFees: boolean }
       <HoursOf
         used={used}
         of={allotted}
-        tip={`This month, of ${formatHours(allotted)} a month`}
-        label={`${Math.round((used / allotted) * 100)}% of the allotment this month`}
+        tip={`Dieser Monat, von ${formatHours(allotted)} pro Monat`}
+        label={`${Math.round((used / allotted) * 100)} % des Monatskontingents`}
       />
     );
   }
@@ -134,14 +134,14 @@ function MonthCell({ row, seesFees }: { row: ProjectListRow; seesFees: boolean }
       <HoursOf
         used={b.usedMinutes}
         of={b.budgetMinutes}
-        tip={`To date, of ${formatHours(b.budgetMinutes)}${b.estimated ? ", estimated from the fee" : ""}. ${b.statusWord}.`}
-        label={`${Math.round((b.usedMinutes / b.budgetMinutes) * 100)}% of the hours budget to date`}
+        tip={`Bisher, von ${formatHours(b.budgetMinutes)}${b.estimated ? ", geschätzt aus der Gebühr" : ""}. ${b.statusWord}.`}
+        label={`${Math.round((b.usedMinutes / b.budgetMinutes) * 100)} % des Stundenbudgets bisher`}
       />
     );
   }
   if (used <= 0) return null;
   return (
-    <Tooltip label="This month">
+    <Tooltip label="Dieser Monat">
       <span className={styles.monthFigure} tabIndex={0}>
         {formatHours(used)}
       </span>
@@ -256,24 +256,24 @@ export function ProjectsScreen({
         return;
       }
       toast.show({
-        message: `${row.clientName} / ${row.name} ${archived ? "archived" : "restored"}.`,
-        action: { label: "Undo", onClick: () => setArchived({ ...row, archived }, !archived) },
+        message: `${row.clientName} / ${row.name} ${archived ? "archiviert" : "wiederhergestellt"}.`,
+        action: { label: "Rückgängig", onClick: () => setArchived({ ...row, archived }, !archived) },
       });
       router.refresh();
     });
   }
 
   function menuFor(r: ProjectListRow): MenuItem[] {
-    const items: MenuItem[] = [{ kind: "link", label: "Open", href: `/w/${slug}/projects/${r.id}`, icon: <IconProjects size={16} /> }];
-    if (canCreate) items.push({ kind: "button", label: "Edit", icon: <IconEdit size={16} />, onSelect: () => setEditing({ row: r, key: Date.now() }) });
+    const items: MenuItem[] = [{ kind: "link", label: "Öffnen", href: `/w/${slug}/projects/${r.id}`, icon: <IconProjects size={16} /> }];
+    if (canCreate) items.push({ kind: "button", label: "Bearbeiten", icon: <IconEdit size={16} />, onSelect: () => setEditing({ row: r, key: Date.now() }) });
     if (!r.archived && (r.assigned || r.openToAll)) {
-      items.push({ kind: "link", label: "Add time", href: `/w/${slug}/time?new=1&project=${r.id}`, icon: <IconTime size={16} /> });
+      items.push({ kind: "link", label: "Zeit erfassen", href: `/w/${slug}/time?new=1&project=${r.id}`, icon: <IconTime size={16} /> });
     }
     if (canCreate) {
       items.push(
         r.archived
-          ? { kind: "button", label: "Restore", icon: <IconRestore size={16} />, onSelect: () => setArchived(r, false) }
-          : { kind: "button", label: "Archive", icon: <IconArchive size={16} />, onSelect: () => setArchived(r, true) },
+          ? { kind: "button", label: "Wiederherstellen", icon: <IconRestore size={16} />, onSelect: () => setArchived(r, false) }
+          : { kind: "button", label: "Archivieren", icon: <IconArchive size={16} />, onSelect: () => setArchived(r, true) },
       );
     }
     return items;
@@ -281,10 +281,10 @@ export function ProjectsScreen({
 
   const monthTitle =
     role === "member"
-      ? "Your hours on the project this month."
+      ? "Deine Stunden auf dem Projekt in diesem Monat."
       : role === "manager"
-        ? "Hours logged this month; on a retainer, against its monthly hours; on a fixed-fee or hourly project you manage with an hours budget, to date against the budget. On projects you do not manage, only your own hours this month."
-        : "Hours logged this month; on a retainer, against its monthly hours; on a fixed-fee or hourly project with an hours budget, to date against the budget.";
+        ? "Gebuchte Stunden in diesem Monat; bei einem Retainer gegen das Monatskontingent; bei einem Festpreis- oder Stundenprojekt mit Budget, das du verwaltest, bisher gegen das Budget. Bei Projekten ohne deine Verwaltung nur deine eigenen Stunden in diesem Monat."
+        : "Gebuchte Stunden in diesem Monat; bei einem Retainer gegen das Monatskontingent; bei einem Festpreis- oder Stundenprojekt mit Stundenbudget bisher gegen das Budget.";
 
   const renderRow = (r: ProjectListRow, first: boolean, inGroup = false) => (
       <tr
@@ -312,8 +312,8 @@ export function ProjectsScreen({
               </span>
             </Tooltip>
             {r.openToAll ? (
-              <Tooltip label="Open to the whole workspace">
-                <span className={styles.flag} role="img" aria-label="Open to the whole workspace">
+              <Tooltip label="Für den gesamten Workspace offen">
+                <span className={styles.flag} role="img" aria-label="Für den gesamten Workspace offen">
                   <IconOpenToAll />
                 </span>
               </Tooltip>
@@ -343,7 +343,7 @@ export function ProjectsScreen({
           <PeopleStack people={r.people} count={r.peopleCount} />
         </td>
         <td {...sizing.cell("menu")}>
-          <RowMenu label={`Actions for ${r.clientName} / ${r.name}`} items={menuFor(r)} />
+          <RowMenu label={`Aktionen für ${r.clientName} / ${r.name}`} items={menuFor(r)} />
         </td>
       </tr>
   );
@@ -355,19 +355,19 @@ export function ProjectsScreen({
     <div className={styles.page} ref={pageRef}>
       <div className={styles.stickyHead} ref={headRef}>
         <div className={styles.headRow}>
-          <h1 className={styles.title}>Projects</h1>
+          <h1 className={styles.title}>Projekte</h1>
           {canCreate ? (
             <div className={styles.headActions}>
               <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openProject({ clientId: view.client || undefined })} onPointerEnter={() => create?.preload()}>
-                New project
+                Neues Projekt
               </Button>
             </div>
           ) : null}
         </div>
-        <div className={styles.toolbar} role="search" aria-label="Find projects">
-          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Search projects by client or project name" placeholder="Search clients and projects" />
+        <div className={styles.toolbar} role="search" aria-label="Projekte finden">
+          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Projekte nach Kunde oder Projektname suchen" placeholder="Kunden und Projekte suchen" />
           <Tabs
-            aria-label="Project status"
+            aria-label="Projektstatus"
             size="sm"
             value={view.status}
             onChange={(status) => setView({ status })}
@@ -376,22 +376,22 @@ export function ProjectsScreen({
           <div className={styles.toolbarGroup}>
             <Select
               size="sm"
-              aria-label="Type"
+              aria-label="Typ"
               className={styles.filter}
               value={view.type}
               onChange={(e) => setView({ type: e.target.value })}
-              options={[{ value: "", label: "All types" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
+              options={[{ value: "", label: "Alle Typen" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
             />
             <Select
               size="sm"
-              aria-label="Client"
+              aria-label="Kunde"
               className={styles.filterWide}
               value={view.client}
               onChange={(e) => setView({ client: e.target.value })}
               options={[
-                { value: "", label: "All clients" },
+                { value: "", label: "Alle Kunden" },
                 ...activeClients.map((c) => ({ value: c.id, label: c.name })),
-                ...clients.filter((c) => c.archived && c.id === view.client).map((c) => ({ value: c.id, label: `${c.name} (inactive)` })),
+                ...clients.filter((c) => c.archived && c.id === view.client).map((c) => ({ value: c.id, label: `${c.name} (inaktiv)` })),
               ]}
             />
             {projectGroups.length ? (
@@ -402,40 +402,40 @@ export function ProjectsScreen({
                 value={view.pgroup}
                 onChange={(e) => setView({ pgroup: e.target.value })}
                 options={[
-                  { value: "", label: "All groups" },
+                  { value: "", label: "Alle Gruppen" },
                   ...projectGroups.filter((g) => !g.archived || g.id === view.pgroup).map((g) => ({ value: g.id, label: g.name })),
                 ]}
               />
             ) : null}
-            <Switch checked={view.mine === "1"} text="My projects" label="Only projects I am on" onChange={(v) => setView({ mine: v ? "1" : "0" })} />
+            <Switch checked={view.mine === "1"} text="Meine Projekte" label="Nur Projekte, an denen ich beteiligt bin" onChange={(v) => setView({ mine: v ? "1" : "0" })} />
             <span className={styles.hideOnPhone}>
-              <Switch checked={grouped} text="Group by client" label="Group by client" onChange={(v) => setView({ byclient: v ? "1" : "0" })} />
+              <Switch checked={grouped} text="Nach Kunde gruppieren" label="Nach Kunde gruppieren" onChange={(v) => setView({ byclient: v ? "1" : "0" })} />
             </span>
           </div>
           <div className={styles.toolbarEnd}>
             <span className={styles.count} aria-live="polite">
-              {countText(shown.length, "project", "projects")}
+              {countText(shown.length, "Projekt", "Projekte")}
             </span>
             {canManageGroups ? (
-              <IconButton size="sm" variant="secondary" label="Project groups" icon={<IconGroups size={16} />} onClick={() => setManagingGroups(Date.now())} />
+              <IconButton size="sm" variant="secondary" label="Projektgruppen" icon={<IconGroups size={16} />} onClick={() => setManagingGroups(Date.now())} />
             ) : null}
           </div>
         </div>
       </div>
 
       {shown.length > 0 ? (
-        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="Projects">
+        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="Projekte">
           <thead>
             <tr>
-              <SortHead sizing={sizing} col="client" label="Client and project" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <SortHead sizing={sizing} col="type" label="Type" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <SortHead sizing={sizing} col="month" label="Hours" title={monthTitle} numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              {seesFees ? <SortHead sizing={sizing} col="fee" label="Monthly fee" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
-              <SortHead sizing={sizing} col="last" label="Last entry" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              {projectGroups.length ? <SortHead sizing={sizing} col="groups" label="Groups" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
-              <SortHead sizing={sizing} col="people" label="People" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <HeadCell sizing={sizing} col="menu" label="Actions">
-                <span className="visually-hidden">Actions</span>
+              <SortHead sizing={sizing} col="client" label="Kunde und Projekt" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="type" label="Typ" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="month" label="Stunden" title={monthTitle} numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              {seesFees ? <SortHead sizing={sizing} col="fee" label="Monatsgebühr" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
+              <SortHead sizing={sizing} col="last" label="Letzter Eintrag" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              {projectGroups.length ? <SortHead sizing={sizing} col="groups" label="Gruppen" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
+              <SortHead sizing={sizing} col="people" label="Personen" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <HeadCell sizing={sizing} col="menu" label="Aktionen">
+                <span className="visually-hidden">Aktionen</span>
               </HeadCell>
             </tr>
           </thead>
@@ -478,12 +478,12 @@ export function ProjectsScreen({
         </SizedTable>
       ) : rows.length === 0 ? (
         <EmptyState
-          title="No projects"
-          description={canCreate ? "Create a project for a client so people can log time to it." : "Projects appear here once a manager adds you to one."}
+          title="Keine Projekte"
+          description={canCreate ? "Leg für einen Kunden ein Projekt an, damit Zeiten darauf gebucht werden können." : "Projekte erscheinen hier, sobald dich ein Manager einem Projekt zuordnet."}
           action={
             canCreate ? (
               <Button variant="primary" size="sm" onClick={() => create?.openProject()}>
-                New project
+                Neues Projekt
               </Button>
             ) : undefined
           }
@@ -491,15 +491,15 @@ export function ProjectsScreen({
         />
       ) : (
         <EmptyState
-          title="No matching projects"
+          title="Keine passenden Projekte"
           description={
             view.q
-              ? `No ${view.status === "all" ? "" : `${view.status} `}project matches "${view.q}"${view.mine === "1" ? " among your projects" : ""}.`
-              : "No project matches these filters."
+              ? `Kein ${view.status === "all" ? "" : `${view.status === "active" ? "aktives " : view.status === "archived" ? "archiviertes " : ""}`}Projekt passt zu „${view.q}“${view.mine === "1" ? " unter deinen Projekten" : ""}.`
+              : "Kein Projekt passt zu diesen Filtern."
           }
           action={
             <Button variant="secondary" size="sm" onClick={() => setView({ q: "", type: "", client: "", pgroup: "", mine: "0", status: "all" })}>
-              Clear filters
+              Filter zurücksetzen
             </Button>
           }
         />

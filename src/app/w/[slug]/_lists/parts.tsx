@@ -300,5 +300,5 @@ export function useStickyHead(pageRef: RefObject<HTMLElement | null>, headRef: R
 
 /** "47 projects" for the toolbar. */
 export function countText(n: number, one: string, many: string): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString("de-DE")} ${n === 1 ? one : many}`;
 }

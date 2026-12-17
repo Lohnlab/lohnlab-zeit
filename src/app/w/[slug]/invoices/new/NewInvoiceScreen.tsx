@@ -326,7 +326,7 @@ function Retainer({ slug, today, projects, clients, initial, common, issueDate, 
     setError(null);
     if (p && m) run(() => retainerMonthAction(slug, p, `${m}-01`), { onOk: (r) => setInfo(r.retainer), onError: setError });
   };
-  const h = (min: number) => (Math.round((min / 60) * 100) / 100).toLocaleString("en-US");
+  const h = (min: number) => (Math.round((min / 60) * 100) / 100).toLocaleString("de-DE");
   const over = info && info.allottedMinutes ? Math.max(0, info.usedMinutes - info.allottedMinutes) : 0;
   return (
     <div className={styles.form}>

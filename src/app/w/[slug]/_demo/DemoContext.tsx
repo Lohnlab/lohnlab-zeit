@@ -3,7 +3,7 @@
 import { createContext, useContext, type ReactNode } from "react";
 
 /** What a disabled control in the public demo says on hover. */
-export const DEMO_REASON = "The demo is read-only.";
+export const DEMO_REASON = "Die Demo ist schreibgeschützt.";
 
 const DemoContext = createContext(false);
 

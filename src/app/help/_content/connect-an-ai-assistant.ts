@@ -23,7 +23,7 @@ export const connectAnAiAssistant: Guide = {
         { do: "Press **Create connection**.", see: "A dialog shows a command or a settings block with a new token in it." },
         { do: "Copy it and follow the line above it: run the command, or paste the settings into the file it names.", see: "The token is shown once. If you lose it, create another connection." },
       ],
-      after: ["Note: Owners, Admins and Managers also see **Read and change everything I can**, which lets the assistant create and change projects, tasks and clients, and for Owners and Admins people, rates and teams."],
+      after: ["Note: Owners, Admins and Managers also see **Read and change everything I can**, which lets the assistant create and change projects, tasks and clients, manage retainers, contracts, month locks and billing amounts where their role allows it, and for Owners and Admins people, rates and teams."],
     },
     {
       id: "sign-in",

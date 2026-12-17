@@ -50,7 +50,10 @@ export function newProjectChannel(slug: string): string {
 }
 
 /** Shown in the window while the New project dialog is open in the tracker tab. */
-export const NEW_PROJECT_ELSEWHERE = "New project is open in the tracker tab.";
+export const NEW_PROJECT_ELSEWHERE = "Das Dialogfenster Neues Projekt ist im Tracker-Tab geöffnet.";
+
+const ERR_CHOOSE_PROJECT = "Wähl ein Projekt.";
+const ERR_CHOOSE_TASK = "Wähl eine Aufgabe.";
 
 const NOTICE_KEY = "timer-window-notice-seen";
 const NO_PROJECTS: PickerProject[] = [];
@@ -371,8 +374,8 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
 
   function saveForm() {
     const { projectId, taskId, note } = values;
-    if (!projectId) return setError("Choose a project.");
-    if (!taskId) return setError("Choose a task.");
+    if (!projectId) return setError(ERR_CHOOSE_PROJECT);
+    if (!taskId) return setError(ERR_CHOOSE_TASK);
     const asanaTaskGid = values.asana === undefined ? undefined : (values.asana?.gid ?? null);
     if (timer) {
       run(async () => {
@@ -389,8 +392,8 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
 
   function saveStopped(r: StoppedRun) {
     const { projectId, taskId, note } = values;
-    if (!projectId) return setError("Choose a project.");
-    if (!taskId) return setError("Choose a task.");
+    if (!projectId) return setError(ERR_CHOOSE_PROJECT);
+    if (!taskId) return setError(ERR_CHOOSE_TASK);
     const parsed = parseDuration(values.duration);
     if (!parsed.ok) return setError(parsed.error);
     const minutes = parsed.minutes;
@@ -456,7 +459,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
   let body: ReactNode;
   if (view.kind === "form" || view.kind === "entry") {
     const editingEntry = view.kind === "entry";
-    const title = editingEntry ? "Edit entry" : timer ? "Edit timer" : "New timer";
+    const title = editingEntry ? "Eintrag bearbeiten" : timer ? "Timer bearbeiten" : "Neuer Timer";
     const project = (values.projectId ? byId.get(values.projectId) : null) ?? null;
     body = (
       <form
@@ -475,7 +478,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           {status}
           <IconButton
             size="sm"
-            label="Close form"
+            label="Formular schließen"
             shortcut="Esc"
             tooltipSide="bottom"
             icon={<IconClose size={16} />}
@@ -489,14 +492,14 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           {/* Not a <label>: a label passes a click on an option to the input, which reopens the list. */}
           <div className={styles.field} data-first="">
             <span className={styles.label} aria-hidden="true">
-              Project
+              Projekt
             </span>
             <Combobox
-              aria-label="Project"
-              aria-invalid={error === "Choose a project." ? true : undefined}
+              aria-label="Projekt"
+              aria-invalid={error === ERR_CHOOSE_PROJECT ? true : undefined}
               options={newProject.options}
               value={values.projectId}
-              placeholder="Project"
+              placeholder="Projekt"
               showGroup={false}
               action={newProject.action}
               onChange={(id) => {
@@ -507,11 +510,11 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           </div>
           <div className={styles.field}>
             <span className={styles.label} aria-hidden="true">
-              Task
+              Aufgabe
             </span>
             <TaskPicker
-              aria-label="Task"
-              aria-invalid={error === "Choose a task." ? true : undefined}
+              aria-label="Aufgabe"
+              aria-invalid={error === ERR_CHOOSE_TASK ? true : undefined}
               project={project as PickerProject | null}
               value={values.taskId}
               onChange={(id) => setValues((v) => ({ ...v, taskId: id }))}
@@ -528,23 +531,23 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
             />
           )}
           <label className={styles.field}>
-            <span className={styles.label}>Note</span>
+            <span className={styles.label}>Notiz</span>
             <Textarea
               data-note=""
-              aria-label="Note"
+              aria-label="Notiz"
               rows={2}
               className={styles.note}
-              placeholder={api.notesRequired ? "What did you work on?" : "Optional"}
+              placeholder={api.notesRequired ? "Woran hast du gearbeitet?" : "Optional"}
               value={values.note}
               onChange={(e) => setValues((v) => ({ ...v, note: e.target.value }))}
             />
           </label>
           {editingEntry ? (
             <label className={styles.field}>
-              <span className={styles.label}>Duration</span>
+              <span className={styles.label}>Dauer</span>
               <Input
                 data-duration=""
-                aria-label="Duration"
+                aria-label="Dauer"
                 className={styles.duration}
                 inputMode="decimal"
                 autoComplete="off"
@@ -567,7 +570,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
         <footer className={styles.foot}>
           {timer && !editingEntry ? (
             <Button size="sm" variant="quiet" className={styles.flush} icon={<IconDelete size={16} />} onClick={discard} disabled={disabled}>
-              Discard timer
+              Timer verwerfen
             </Button>
           ) : (
             <span />
@@ -581,7 +584,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
             loading={busy}
             disabled={!online}
           >
-            {editingEntry ? "Save entry" : timer ? "Save" : "Start timer"}
+            {editingEntry ? "Eintrag speichern" : timer ? "Speichern" : "Timer starten"}
           </Button>
         </footer>
       </form>
@@ -591,10 +594,10 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
     body = (
       <form
         className={styles.noteView}
-        aria-label="Note for this timer"
+        aria-label="Notiz für diesen Timer"
         onSubmit={(e) => {
           e.preventDefault();
-          if (values.note.trim() === "") return setError("Add a note to stop the timer.");
+          if (values.note.trim() === "") return setError("Gib eine Notiz ein, um den Timer zu stoppen.");
           stop(values.note);
         }}
       >
@@ -607,12 +610,12 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           <Clock startedAt={timer.startedAt} skew={api.skew} className={styles.clockSmall} />
         </header>
         <label className={styles.field}>
-          <span className={styles.label}>This workspace requires a note</span>
+          <span className={styles.label}>In diesem Workspace ist eine Notiz Pflicht</span>
           <Input
             data-note=""
-            aria-label="Note"
+            aria-label="Notiz"
             autoComplete="off"
-            placeholder="What did you work on?"
+            placeholder="Woran hast du gearbeitet?"
             value={values.note}
             aria-invalid={error ? true : undefined}
             onChange={(e) => {
@@ -628,10 +631,10 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
         ) : null}
         <footer className={styles.foot}>
           <Button size="sm" variant="quiet" className={styles.flush} onClick={() => dispatch({ type: "collapse" })}>
-            Keep running
+            Weiterlaufen lassen
           </Button>
           <Button size="sm" type="submit" variant="highlight" icon={<IconStop size={12} fill="currentColor" />} shortcut="↵" loading={busy} disabled={!online}>
-            Stop timer
+            Timer stoppen
           </Button>
         </footer>
       </form>
@@ -641,24 +644,24 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
     const project = byId.get(r.projectId);
     const task = project?.tasks.find((t) => t.id === r.taskId);
     body = (
-      <section className={styles.instrument} aria-label="Entry written">
+      <section className={styles.instrument} aria-label="Eintrag gespeichert">
         <header className={styles.head}>
           <Brand />
           <span className={styles.rule} aria-hidden="true" />
-          <Logo name={project?.clientName || project?.name || "Project"} src={project?.clientLogoUrl} size={16} />
+          <Logo name={project?.clientName || project?.name || "Projekt"} src={project?.clientLogoUrl} size={16} />
           <span className={styles.ident}>
-            <Name text={project?.name ?? "Project"} className={styles.project} />
+            <Name text={project?.name ?? "Projekt"} className={styles.project} />
           </span>
           {status}
           <IconButton
             size="sm"
-            label="Close"
+            label="Schließen"
             tooltipSide="bottom"
             icon={<IconClose size={16} />}
             onClick={() => dispatch({ type: "expire" })}
           />
         </header>
-        <Name text={task?.name ?? "Task"} className={styles.task} />
+        <Name text={task?.name ?? "Aufgabe"} className={styles.task} />
         {error ? (
           <p className={styles.error} role="alert">
             {error}
@@ -667,27 +670,27 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
         <div className={styles.readout}>
           <span className={styles.logged}>
             <IconCheck size={16} className={styles.check} />
-            <span className={styles.loggedLabel}>Logged</span>
+            <span className={styles.loggedLabel}>Gebucht</span>
             <span className={styles.loggedTime}>{formatDuration(r.minutes)}</span>
           </span>
           <span className={styles.actions}>
             <Button size="sm" variant="quiet" icon={<IconReset size={14} />} onClick={() => undo(r)} disabled={disabled}>
-              Undo
+              Rückgängig
             </Button>
             <Button size="sm" variant="secondary" icon={<IconEdit size={14} />} onClick={() => openEntry(r)} disabled={disabled}>
-              Edit
+              Bearbeiten
             </Button>
           </span>
         </div>
         <p className="visually-hidden" role="status">
-          {`Logged ${formatDuration(r.minutes)} to ${project?.name ?? "the project"}.`}
+          {`${formatDuration(r.minutes)} auf ${project?.name ?? "das Projekt"} gebucht.`}
         </p>
       </section>
     );
   } else if (timer) {
     const project = byId.get(timer.projectId);
     body = (
-      <section className={styles.instrument} aria-label="Timer running">
+      <section className={styles.instrument} aria-label="Timer läuft">
         <header className={styles.head}>
           <Brand />
           <span className={styles.rule} aria-hidden="true" />
@@ -698,7 +701,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           {status}
           <IconButton
             size="sm"
-            label="Edit timer"
+            label="Timer bearbeiten"
             tooltipSide="bottom"
             icon={<IconEdit size={16} />}
             onClick={openForm}
@@ -721,27 +724,27 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           <Button
             variant="highlight"
             className={styles.stop}
-            aria-label="Stop timer"
+            aria-label="Timer stoppen"
             icon={<IconStop size={10} fill="currentColor" />}
             loading={busy}
             disabled={!online}
             onClick={() => stop()}
           >
-            Stop
+            Stopp
           </Button>
         </div>
       </section>
     );
   } else {
     body = (
-      <section className={styles.idle} aria-label="Start a timer">
+      <section className={styles.idle} aria-label="Timer starten">
         <header className={styles.head}>
           <Brand />
           <span className={styles.rule} aria-hidden="true" />
-          <h1 className={styles.title}>{pairs.length ? "Recent" : "No timer running"}</h1>
+          <h1 className={styles.title}>{pairs.length ? "Zuletzt" : "Kein Timer aktiv"}</h1>
           {status}
           <Button size="sm" variant="secondary" icon={<IconAdd size={14} />} onClick={openForm} disabled={disabled}>
-            New
+            Neu
           </Button>
         </header>
         {error ? (
@@ -750,7 +753,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           </p>
         ) : null}
         {allPairs !== null && pairs.length === 0 ? (
-          <p className={styles.empty}>Your recent projects and tasks appear here after your first entry.</p>
+          <p className={styles.empty}>Deine zuletzt genutzten Projekte und Aufgaben erscheinen hier nach dem ersten Eintrag.</p>
         ) : (
           <ul className={styles.pairs}>
             {pairs.map((p) => {
@@ -762,7 +765,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
                     type="button"
                     className={styles.pair}
                     disabled={disabled}
-                    aria-label={`Start timer for ${project.name}, ${task.name}`}
+                    aria-label={`Timer starten für ${project.name}, ${task.name}`}
                     onClick={() => start(p)}
                   >
                     <Logo name={project.clientName || project.name} src={project.clientLogoUrl} size={16} />
@@ -795,7 +798,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
       onPointerLeave={() => (hovering.current = false)}
     >
       {body}
-      {notice ? <p className={styles.notice}>This browser cannot keep the window on top.</p> : null}
+      {notice ? <p className={styles.notice}>Dieser Browser kann das Fenster nicht im Vordergrund halten.</p> : null}
     </div>
   );
 }

@@ -42,11 +42,11 @@ pnpm dev
 
 Open http://localhost:3000, sign in with the email and password from `.env`, and create a workspace. To fill a workspace named `e2e` with sample data, run `pnpm seed-dev`. The password form exists only in development.
 
-## 4. Turn on Google sign-in
+## 4. Turn on Microsoft sign-in
 
-1. In Google Cloud, create an OAuth client ID of type Web application. Add the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
-2. In Supabase, Authentication > Sign In / Providers > Google: paste the client ID and secret.
-3. In Supabase, Authentication > URL Configuration: set the Site URL to your app's URL and add `http://localhost:3000/**` and `https://<your-domain>/**` to Redirect URLs.
+1. In Microsoft Entra, create an app registration (Web). Add the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+2. In Supabase, Authentication > Sign In / Providers > Azure: paste the client ID and secret, and set the Azure URL to `https://login.microsoftonline.com/<tenant-id>`.
+3. In Supabase, Authentication > URL Configuration: set the Site URL to your app's URL and add `http://localhost:*/**`, `http://127.0.0.1:*/**` and `https://<your-domain>/**` to Redirect URLs.
 
 ## 5. Deploy
 
@@ -54,7 +54,7 @@ On Vercel: `npx vercel link`, add the four variables from step 2 and a `CRON_SEC
 
 Elsewhere: set the same variables plus `APP_URL`, then `pnpm build && pnpm start`.
 
-Open the app, sign in with Google and create your workspace. You are its owner. Invite people in Team, or add your email domain in Settings > Automatic joining so colleagues join when they sign in.
+Open the app, sign in with Microsoft and create your workspace. You are its owner. Invite people in Team, or add your email domain in Settings > Automatic joining so colleagues join when they sign in.
 
 ## 6. The daily notices job
 

@@ -24,7 +24,7 @@ import { useUrlState } from "../../_lists/parts";
 import styles from "../reports.module.css";
 import own from "./billing.module.css";
 
-const TYPE_LABELS: Record<string, string> = { retainer: "Retainer", fixed_fee: "Fixed fee", hourly: "Hourly" };
+const TYPE_LABELS: Record<string, string> = { retainer: "Retainer", fixed_fee: "Festpreis", hourly: "Stundensatz" };
 
 /** "$4,500" for whole dollars, "$4,500.50" otherwise. */
 function amount(cents: number): string {
@@ -33,8 +33,8 @@ function amount(cents: number): string {
 
 function monthHead(month: string, first: boolean): { short: string; long: string } {
   const d = new Date(`${month}T00:00:00Z`);
-  const short = d.toLocaleDateString("en-US", { timeZone: "UTC", month: "short" });
-  const long = d.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  const short = d.toLocaleDateString("de-DE", { timeZone: "UTC", month: "short" });
+  const long = d.toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
   return { short: first || month.slice(5, 7) === "01" ? `${short} ’${month.slice(2, 4)}` : short, long };
 }
 
@@ -86,7 +86,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
       },
       () => {
         setBilled(before);
-        toast.show({ message: "Could not reach the server. Try again.", tone: "error" });
+        toast.show({ message: "Der Server war nicht erreichbar. Bitte versuch es erneut.", tone: "error" });
       },
     );
   };
@@ -154,7 +154,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
     const parsed = parsePastedAmounts(text);
     const bad = parsed.find((p) => !p.ok);
     if (bad && !bad.ok) {
-      toast.show({ message: `Nothing pasted: ${bad.error}`, tone: "error" });
+      toast.show({ message: `Nichts eingefügt: ${bad.error}`, tone: "error" });
       return;
     }
     const cells: BillingCell[] = [];
@@ -164,7 +164,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
       cells.push({ projectId: rows[r].id, month: months[focus.c], amountCents: p.cents });
     });
     const skipped = parsed.length - (rows.length - focus.r);
-    save(cells, `Pasted ${cells.length} ${cells.length === 1 ? "amount" : "amounts"}${skipped > 0 ? `; ${skipped} below the last row left out` : ""}.`);
+    save(cells, `${cells.length} ${cells.length === 1 ? "Betrag" : "Beträge"} eingefügt${skipped > 0 ? `; ${skipped} unterhalb der letzten Zeile ausgelassen` : ""}.`);
   };
 
   const monthTotals = months.map((m) => rows.reduce((n, p) => n + (billed[billingKey(p.id, m)]?.cents ?? 0), 0));
@@ -174,29 +174,29 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
     <div className={styles.controls}>
       <Select
         size="sm"
-        aria-label="Client"
+        aria-label="Kunde"
         className={styles.filter}
         value={view.client}
         onChange={(e) => setView({ client: e.target.value })}
-        options={[{ value: "", label: "All clients" }, ...grid.clients.map((c) => ({ value: c.id, label: c.name }))]}
+        options={[{ value: "", label: "Alle Kunden" }, ...grid.clients.map((c) => ({ value: c.id, label: c.name }))]}
       />
       {grid.groups.length ? (
         <Select
           size="sm"
-          aria-label="Project group"
+          aria-label="Projektgruppe"
           className={styles.filter}
           value={view.pgroup}
           onChange={(e) => setView({ pgroup: e.target.value })}
-          options={[{ value: "", label: "All project groups" }, ...grid.groups.map((g) => ({ value: g.id, label: g.name }))]}
+          options={[{ value: "", label: "Alle Projektgruppen" }, ...grid.groups.map((g) => ({ value: g.id, label: g.name }))]}
         />
       ) : null}
       <Select
         size="sm"
-        aria-label="Project type"
+        aria-label="Projekttyp"
         className={styles.filterNarrow}
         value={view.type}
         onChange={(e) => setView({ type: e.target.value })}
-        options={[{ value: "", label: "All types" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
+        options={[{ value: "", label: "Alle Typen" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
       />
     </div>
   );
@@ -205,24 +205,24 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Billing</h1>
+          <h1 className={styles.title}>Abrechnung</h1>
           <p className={styles.meta}>
-            Amounts billed per project, {monthHead(months[0], true).long} to {monthHead(months.at(-1)!, true).long}
+            Abgerechnete Beträge je Projekt, {monthHead(months[0], true).long} bis {monthHead(months.at(-1)!, true).long}
           </p>
         </div>
         {filters}
       </header>
       <p className={styles.note}>
-        The reports count a billed amount in place of a retainer&apos;s standing fee or an hourly month&apos;s hours at rate. Arrow keys move, Enter edits,
-        and a column pasted from a spreadsheet fills the rows below the selected cell.
-        {invoicesOn ? " A month with the invoice mark counts its sent invoices and is changed on the invoices; standing fees are faint." : null}
+        In den Berichten zählt ein abgerechneter Betrag anstelle der Grundgebühr eines Retainers oder der Stunden eines Stundenmonats zum Satz. Pfeiltasten bewegen, Enter bearbeitet,
+        und eine aus einer Tabelle eingefügte Spalte füllt die Zeilen unter der ausgewählten Zelle.
+        {invoicesOn ? " Ein Monat mit Rechnungsmarkierung zählt versendete Rechnungen und wird unter Rechnungen geändert; Grundgebühren sind blass dargestellt." : null}
       </p>
 
       {rows.length === 0 ? (
-        <EmptyState title="No projects" description="No active retainer, fixed-fee or hourly project matches these filters." />
+        <EmptyState title="Keine Projekte" description="Kein aktives Retainer-, Pauschal- oder Stundenprojekt entspricht diesen Filtern." />
       ) : (
         <div className={`${styles.card} ${own.scroll}`}>
-          <table ref={tableRef} className={own.grid} onPaste={onPaste} aria-label="Amounts billed by project and month" role="grid">
+          <table ref={tableRef} className={own.grid} onPaste={onPaste} aria-label="Abgerechnete Beträge nach Projekt und Monat" role="grid">
             <colgroup>
               <col className={own.nameCol} />
               {months.map((m) => (
@@ -233,7 +233,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
             <thead>
               <tr>
                 <th scope="col" className={own.name}>
-                  Client and project
+                  Kunde und Projekt
                 </th>
                 {months.map((m, i) => {
                   const h = monthHead(m, i === 0);
@@ -244,7 +244,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                   );
                 })}
                 <th scope="col" className={`${styles.num} ${own.total}`}>
-                  Total
+                  Summe
                 </th>
               </tr>
             </thead>
@@ -271,7 +271,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                           data-cell={`${r}-${c}`}
                           tabIndex={focus.r === r && focus.c === c && !isEditing ? 0 : -1}
                           className={`${styles.num} ${own.cell}`}
-                          aria-label={`${label}: ${cell ? `${amount(cell.cents)}${cell.invoiced ? ", invoiced" : ", billed"}` : standing !== undefined ? `no billed amount, standing fee ${amount(standing)}` : "no billed amount"}`}
+                          aria-label={`${label}: ${cell ? `${amount(cell.cents)}${cell.invoiced ? ", in Rechnung gestellt" : ", abgerechnet"}` : standing !== undefined ? `kein abgerechneter Betrag, Grundgebühr ${amount(standing)}` : "kein abgerechneter Betrag"}`}
                           onFocus={() => setFocus({ r, c })}
                           onKeyDown={(e) => onCellKey(e, r, c)}
                           onDoubleClick={() => {
@@ -283,7 +283,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                               className={own.input}
                               value={editing.text}
                               inputMode="decimal"
-                              aria-label={`Billed amount, ${label}`}
+                              aria-label={`Abgerechneter Betrag, ${label}`}
                               autoFocus
                               onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
                               onChange={(e) => setEditing({ r, c, text: e.target.value })}
@@ -294,7 +294,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                             />
                           ) : cell?.invoiced ? (
                             <Tooltip
-                              label={`From sent invoices.${cell.typedCents !== null && cell.typedCents !== undefined ? ` Typed amount ${amount(cell.typedCents)} is not counted.` : ""}`}
+                              label={`Aus versendeten Rechnungen.${cell.typedCents !== null && cell.typedCents !== undefined ? ` Eingetragener Betrag ${amount(cell.typedCents)} wird nicht gezählt.` : ""}`}
                             >
                               <span className={own.invoiced} tabIndex={-1}>
                                 <IconInvoices size={12} className={own.invoicedMark} aria-hidden="true" />
@@ -310,7 +310,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                                 <IconButton
                                   size="sm"
                                   tabIndex={-1}
-                                  label={`Use standing fee, ${amount(standing)}`}
+                                  label={`Grundgebühr übernehmen, ${amount(standing)}`}
                                   icon={<IconCheck size={14} />}
                                   onClick={(e) => {
                                     e.stopPropagation();
@@ -332,7 +332,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
             <tfoot>
               <tr>
                 <th scope="row" className={own.name}>
-                  Billed
+                  Abgerechnet
                 </th>
                 {monthTotals.map((v, i) => (
                   <td key={months[i]} className={styles.num}>

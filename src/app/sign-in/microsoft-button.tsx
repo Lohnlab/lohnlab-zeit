@@ -1,11 +1,14 @@
 "use client";
 
 import { useState } from "react";
+import { useT } from "@/i18n/client/i18n-provider";
 import { createBrowserSupabase } from "@/lib/supabase/browser";
 import { Button } from "@/ui/Button";
+import { MicrosoftIcon } from "./oauth-brand-icons";
 import styles from "./entry.module.css";
 
-export function GoogleButton({ next }: { next: string | null }) {
+export function MicrosoftButton({ next }: { next: string | null }) {
+  const t = useT();
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -15,19 +18,29 @@ export function GoogleButton({ next }: { next: string | null }) {
     const callback = new URL("/auth/callback", window.location.origin);
     if (next) callback.searchParams.set("next", next);
     const { error } = await createBrowserSupabase().auth.signInWithOAuth({
-      provider: "google",
-      options: { redirectTo: callback.toString() },
+      provider: "azure",
+      options: {
+        redirectTo: callback.toString(),
+        scopes: "email",
+        queryParams: { prompt: "select_account" },
+      },
     });
     if (error) {
-      setError("Google sign-in could not start. Try again.");
+      setError("Die Microsoft-Anmeldung konnte nicht starten. Bitte erneut versuchen.");
       setPending(false);
     }
   }
 
   return (
     <div className={styles.actions}>
-      <Button variant="primary" className={styles.wide} onClick={signIn} loading={pending}>
-        {pending ? "Opening Google…" : "Continue with Google"}
+      <Button
+        variant="secondary"
+        className={`${styles.wide} ${styles.oauth}`}
+        onClick={signIn}
+        loading={pending}
+        icon={pending ? undefined : <MicrosoftIcon />}
+      >
+        {pending ? "Microsoft wird geöffnet …" : t("signin.microsoft")}
       </Button>
       {error ? (
         <p role="alert" className={styles.error}>

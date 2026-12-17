@@ -138,7 +138,7 @@ export function Combobox({
   placeholder,
   id,
   disabled,
-  emptyText = "No matches",
+  emptyText = "Keine Treffer",
   showGroup = true,
   filter = filterOptions,
   layout = "list",

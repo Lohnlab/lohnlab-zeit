@@ -29,11 +29,11 @@ export type StatusFilter = RetainerStatus;
 export type ContractFilter = "soon" | "90";
 
 const STATUS: Record<RetainerStatus, { word: string; icon: ReactNode; tone: string }> = {
-  over: { word: "Over", icon: <IconOver size={16} />, tone: styles.toneOver },
-  projected_over: { word: "Projected over", icon: <IconProjectedOver size={16} />, tone: styles.toneProjected },
-  under: { word: "Under", icon: <IconUnder size={16} />, tone: styles.toneUnder },
-  on_track: { word: "On track", icon: <IconOnTrack size={16} />, tone: styles.toneOk },
-  no_hours: { word: "No hours set", icon: <IconNoHours size={16} />, tone: styles.toneUnder },
+  over: { word: "Über", icon: <IconOver size={16} />, tone: styles.toneOver },
+  projected_over: { word: "Voraussichtlich über", icon: <IconProjectedOver size={16} />, tone: styles.toneProjected },
+  under: { word: "Unter", icon: <IconUnder size={16} />, tone: styles.toneUnder },
+  on_track: { word: "Im Plan", icon: <IconOnTrack size={16} />, tone: styles.toneOk },
+  no_hours: { word: "Keine Stunden gesetzt", icon: <IconNoHours size={16} />, tone: styles.toneUnder },
 };
 
 const ORDER: RetainerStatus[] = ["over", "projected_over", "under", "on_track", "no_hours"];
@@ -117,16 +117,16 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
 
   const progressText =
     progress.phase === "past"
-      ? `${progress.workingDays} working days, month ended`
+      ? `${progress.workingDays} Arbeitstage, Monat beendet`
       : progress.phase === "future"
-        ? `${progress.workingDays} working days, month not started`
-        : `${progress.elapsedWorkingDays} of ${progress.workingDays} working days elapsed`;
+        ? `${progress.workingDays} Arbeitstage, Monat noch nicht begonnen`
+        : `${progress.elapsedWorkingDays} von ${progress.workingDays} Arbeitstagen vergangen`;
 
   return (
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Retainers</h1>
+          <h1 className={styles.title}>Retainer</h1>
           <p className={styles.meta}>{progressText}</p>
         </div>
         <div className={styles.controls}>
@@ -137,21 +137,21 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
               aria-pressed={contractFilter === "90"}
               onClick={() => go({ contracts: contractFilter === "90" ? null : "90" })}
             >
-              Renewals in the next 90 days
+              Verlängerungen in den nächsten 90 Tagen
             </Button>
           ) : null}
           <GroupFilters projectGroups={options.groups.projectGroups} value={{ pgroup: projectGroup }} />
           <MonthStepper month={report.month} today={report.today} />
           <Link href={`/w/${slug}/reports/retainers/terms`} className={buttonClass("secondary", "sm")}>
-            Retainer terms
+            Retainer-Konditionen
           </Link>
         </div>
       </header>
 
       {report.rows.length === 0 && projectGroup ? (
         <EmptyState
-          title="No retainers in this project group"
-          description="No retainer in this project group has terms for this month. Choose another group or clear the filter."
+          title="Keine Retainer in dieser Projektgruppe"
+          description="Kein Retainer in dieser Projektgruppe hat Konditionen für diesen Monat. Andere Gruppe wählen oder Filter zurücksetzen."
         />
       ) : report.rows.length === 0 ? (
         <EmptyMonth slug={slug} month={report.month} missing={missing} clientName={clientName} canEnter={options.role !== "member"} />
@@ -171,15 +171,15 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
                   aria-pressed={contractFilter === "soon"}
                   onClick={() => go({ contracts: contractFilter === "soon" ? null : "soon" })}
                 >
-                  {plural(soonCount, "contract needs", "contracts need")} notice within 30 days
+                  {plural(soonCount, "Vertrag braucht", "Verträge brauchen")} Kündigung innerhalb von 30 Tagen
                 </button>
               ) : (
-                "No contract needs notice within 30 days"
+                "Kein Vertrag braucht Kündigung innerhalb von 30 Tagen"
               )}
               .{" "}
               {contractFilter ? (
                 <button type="button" className={styles.textButton} onClick={() => go({ contracts: null })}>
-                  Show all {report.rows.length}
+                  Alle {report.rows.length} anzeigen
                 </button>
               ) : null}
             </p>
@@ -191,7 +191,7 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
             sizing={sizing}
             cardClassName={styles.card}
             className={`${styles.table} ${styles.retainers}`}
-            caption={`Retainers in ${monthName(report.month)}`}
+            caption={`Retainer in ${monthName(report.month)}`}
             data-cost={seesCost ? "" : undefined}
           >
             <thead>
@@ -199,50 +199,50 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
                 <HeadCell sizing={sizing} col="expand" label="Details">
                   <span className="visually-hidden">Details</span>
                 </HeadCell>
-                <HeadCell sizing={sizing} col="client" label="Client">
-                  Client
+                <HeadCell sizing={sizing} col="client" label="Kunde">
+                  Kunde
                 </HeadCell>
-                <HeadCell sizing={sizing} col="project" label="Project">
-                  Project
+                <HeadCell sizing={sizing} col="project" label="Projekt">
+                  Projekt
                 </HeadCell>
                 <HeadCell sizing={sizing} col="status" label="Status">
                   Status
                 </HeadCell>
                 {contracts ? (
-                  <HeadCell sizing={sizing} col="contract" label="Contract" aria-sort={sortByContract ? "ascending" : "none"}>
+                  <HeadCell sizing={sizing} col="contract" label="Vertrag" aria-sort={sortByContract ? "ascending" : "none"}>
                     <button
                       type="button"
                       className={styles.sortButton}
                       data-active={sortByContract ? "" : undefined}
                       onClick={() => go({ sort: sortByContract ? null : "contract" })}
                     >
-                      Contract
+                      Vertrag
                       {sortByContract ? <IconChevronDown size={14} /> : null}
                     </button>
                   </HeadCell>
                 ) : null}
-                <HeadCell sizing={sizing} col="hours" label="Hours used" className={styles.num}>
-                  Hours used / allotted
+                <HeadCell sizing={sizing} col="hours" label="Stunden genutzt" className={styles.num}>
+                  Stunden genutzt / Kontingent
                 </HeadCell>
-                <HeadCell sizing={sizing} col="bar" label="Hours bar">
-                  <span className="visually-hidden">Hours used against allotment and projection</span>
+                <HeadCell sizing={sizing} col="bar" label="Stundenbalken">
+                  <span className="visually-hidden">Stunden genutzt gegen Kontingent und Prognose</span>
                 </HeadCell>
-                <HeadCell sizing={sizing} col="fee" label="Monthly fee" className={styles.num}>
-                  Monthly fee
+                <HeadCell sizing={sizing} col="fee" label="Monatsgebühr" className={styles.num}>
+                  Monatsgebühr
                 </HeadCell>
-                <HeadCell sizing={sizing} col="rate" label="Fee per hour" className={styles.num}>
-                  Fee per hour
+                <HeadCell sizing={sizing} col="rate" label="Gebühr pro Stunde" className={styles.num}>
+                  Gebühr pro Stunde
                 </HeadCell>
                 {seesCost ? (
-                  <HeadCell sizing={sizing} col="margin" label="Margin" className={styles.num}>
-                    Margin
+                  <HeadCell sizing={sizing} col="margin" label="Marge" className={styles.num}>
+                    Marge
                   </HeadCell>
                 ) : null}
-                <HeadCell sizing={sizing} col="strip" label="Last 6 months">
-                  Last 6 months
+                <HeadCell sizing={sizing} col="strip" label="Letzte 6 Monate">
+                  Letzte 6 Monate
                 </HeadCell>
-                <HeadCell sizing={sizing} col="action" label="Actions">
-                  <span className="visually-hidden">Actions</span>
+                <HeadCell sizing={sizing} col="action" label="Aktionen">
+                  <span className="visually-hidden">Aktionen</span>
                 </HeadCell>
               </tr>
             </thead>
@@ -275,7 +275,7 @@ function Retainers({ slug, report, options, status, contracts, contractFilter, s
             <div className={styles.asideNote}>
           {missing.length > 0 ? (
             <p className={styles.note}>
-              {plural(missing.length, "retainer has", "retainers have")} no terms and {missing.length === 1 ? "is" : "are"} not in this report:{" "}
+              {plural(missing.length, "Retainer hat", "Retainer haben")} keine Konditionen und {missing.length === 1 ? "fehlt" : "fehlen"} in diesem Bericht:{" "}
               {missing.map((p, i) => (
                 <Fragment key={p.id}>
                   {i > 0 ? ", " : null}
@@ -310,30 +310,30 @@ function MonthTotals({ rows, month, seesCost }: { rows: RetainerReportRow[]; mon
   const margins = rows.filter((r) => r.marginCents !== null);
   const margin = margins.reduce((n, r) => n + (r.marginCents ?? 0), 0);
   return (
-    <section className={styles.asideTotals} aria-label={`Totals for ${monthName(month)}`}>
-      <h2 className={styles.sectionLabel}>{monthName(month)}, {plural(rows.length, "retainer", "retainers")}</h2>
+    <section className={styles.asideTotals} aria-label={`Summen für ${monthName(month)}`}>
+      <h2 className={styles.sectionLabel}>{monthName(month)}, {plural(rows.length, "Retainer", "Retainer")}</h2>
       {allotted > 0 ? (
         <div className={styles.totalsBar}>
           <span className={styles.totalsFigure}>
             {hours(used)}
-            <span className={styles.faint}> / {hours(allotted)} hours</span>
+            <span className={styles.faint}> / {hours(allotted)} Stunden</span>
           </span>
-          <UseBar used={used} allotted={allotted} projected={null} width={300} label={`${hours(used)} of ${hours(allotted)} hours used`} />
+          <UseBar used={used} allotted={allotted} projected={null} width={300} label={`${hours(used)} von ${hours(allotted)} Stunden erfasst`} />
         </div>
       ) : null}
       <dl className={styles.detailFigures}>
         <div>
-          <dt>Monthly fees</dt>
-          <dd>{withFee.length ? money(fees) : "None entered"}</dd>
+          <dt>Monatsgebühren</dt>
+          <dd>{withFee.length ? money(fees) : "Keine eingetragen"}</dd>
         </div>
         <div>
-          <dt>Fee per hour</dt>
-          <dd>{feeMinutes > 0 ? money(Math.round((fees * 60) / feeMinutes)) : "None"}</dd>
+          <dt>Gebühr pro Stunde</dt>
+          <dd>{feeMinutes > 0 ? money(Math.round((fees * 60) / feeMinutes)) : "Keine"}</dd>
         </div>
         {seesCost ? (
           <div>
-            <dt>Margin</dt>
-            <dd className={margin < 0 ? styles.negative : undefined}>{margins.length ? money(margin) : "None"}</dd>
+            <dt>Marge</dt>
+            <dd className={margin < 0 ? styles.negative : undefined}>{margins.length ? money(margin) : "Keine"}</dd>
           </div>
         ) : null}
       </dl>
@@ -356,9 +356,9 @@ function Summary({
   onFilter: (s: StatusFilter | null) => void;
 }) {
   const parts: { status: RetainerStatus; text: string }[] = [];
-  if (counts.over) parts.push({ status: "over", text: `${plural(counts.over, "retainer", "retainers")} over ${counts.over === 1 ? "its" : "their"} hours` });
-  if (counts.projected_over) parts.push({ status: "projected_over", text: `${counts.projected_over} projected over` });
-  if (counts.under) parts.push({ status: "under", text: `${counts.under} under half ${counts.under === 1 ? "its" : "their"} hours` });
+  if (counts.over) parts.push({ status: "over", text: `${plural(counts.over, "Retainer", "Retainer")} über ${counts.over === 1 ? "seinem" : "ihren"} Stundenkontingent` });
+  if (counts.projected_over) parts.push({ status: "projected_over", text: `${counts.projected_over} voraussichtlich über Budget` });
+  if (counts.under) parts.push({ status: "under", text: `${counts.under} unter der Hälfte ${counts.under === 1 ? "seines" : "ihres"} Kontingents` });
   // Retainers with no hour allotment are never over or under; they are counted on their own.
   const withHours = total - counts.no_hours;
   const filterButton = (s: RetainerStatus, text: string, first: boolean) => (
@@ -376,31 +376,31 @@ function Summary({
       {parts.length === 0 ? (
         withHours > 0 ? (
           <>
-            All {plural(withHours, "retainer with hours is", "retainers with hours are")} on track in {monthName(month)}.
+            {withHours === 1 ? "Ein Retainer mit Stunden ist" : `Alle ${withHours} Retainer mit Stunden sind`} im Plan in {monthName(month)}.
           </>
         ) : null
       ) : (
         <>
           {parts.map((p, i) => (
             <Fragment key={p.status}>
-              {i > 0 ? (i === parts.length - 1 ? " and " : ", ") : null}
+              {i > 0 ? (i === parts.length - 1 ? " und " : ", ") : null}
               {filterButton(p.status, p.text, i === 0)}
             </Fragment>
           ))}{" "}
           in {monthName(month)}.{" "}
-          {counts.on_track ? filterButton("on_track", `${counts.on_track} on track.`, false) : null}
+          {counts.on_track ? filterButton("on_track", `${counts.on_track} im Plan.`, false) : null}
         </>
       )}
       {counts.no_hours ? (
         <>
           {parts.length > 0 || withHours > 0 ? " " : null}
-          {filterButton("no_hours", `${plural(counts.no_hours, "retainer has", "retainers have")} no hours set.`, false)}
+          {filterButton("no_hours", `${plural(counts.no_hours, "Retainer hat", "Retainer haben")} keine Stunden gesetzt.`, false)}
         </>
       ) : null}
       {status ? " " : null}
       {status ? (
         <button type="button" className={styles.textButton} onClick={() => onFilter(null)}>
-          Show all {total}
+          Alle {total} anzeigen
         </button>
       ) : null}
     </p>
@@ -434,16 +434,16 @@ function RetainerRow({
   const detailsId = `retainer-${row.projectId}`;
   const td = sizing.cell;
   const barLabel =
-    `${hours(row.usedMinutes)} of ${hours(row.allottedMinutes)} hours used` +
-    (row.projectedMinutes !== null && row.projectedMinutes > row.usedMinutes ? `, ${hours(row.projectedMinutes)} projected at month end` : "");
+    `${hours(row.usedMinutes)} von ${hours(row.allottedMinutes)} Stunden erfasst` +
+    (row.projectedMinutes !== null && row.projectedMinutes > row.usedMinutes ? `, ${hours(row.projectedMinutes)} zum Monatsende prognostiziert` : "");
   const cells = row.trailing.map((t) => {
     const diff = t.differenceMinutes;
-    const word = diff > 0 ? `${hoursShort(diff)} hours over` : diff < 0 ? `${hoursShort(-diff)} hours under` : "even";
+    const word = diff > 0 ? `${hoursShort(diff)} Stunden über` : diff < 0 ? `${hoursShort(-diff)} Stunden unter` : "ausgeglichen";
     return {
       key: t.month,
       difference: diff,
       base: t.allottedMinutes,
-      label: `${monthName(t.month)}: ${word}, ${hours(t.usedMinutes)} of ${hours(t.allottedMinutes)} hours`,
+      label: `${monthName(t.month)}: ${word}, ${hours(t.usedMinutes)} von ${hours(t.allottedMinutes)} Stunden`,
       href: entriesHref(slug, t.filter),
     };
   });
@@ -457,7 +457,7 @@ function RetainerRow({
             className={styles.expand}
             aria-expanded={open}
             aria-controls={detailsId}
-            aria-label={`Hours by task and person for ${row.clientName}, ${row.projectName}`}
+            aria-label={`Stunden nach Aufgabe und Person für ${row.clientName}, ${row.projectName}`}
             onClick={() => setOpen((o) => !o)}
           >
             <IconNext size={16} />
@@ -486,11 +486,11 @@ function RetainerRow({
           <td {...td("contract")}>
             {contract ? (
               <Link className={styles.contractCell} href={`/w/${slug}/projects/${row.projectId}?tab=contract`}>
-                <span className={styles.contractDate}>{contract.endsOn ? formatDate(contract.endsOn) : "No end"}</span>
+                <span className={styles.contractDate}>{contract.endsOn ? formatDate(contract.endsOn) : "Ohne Ende"}</span>
                 <ContractStatus status={contract.status} compact />
               </Link>
             ) : (
-              <span className={styles.faint}>None</span>
+              <span className={styles.faint}>Kein Vertrag</span>
             )}
           </td>
         ) : null}
@@ -531,7 +531,7 @@ function RetainerRow({
           {row.monthlyFeeCents === null && canEnterFee ? (
             <IconButton
               size="sm"
-              label={`Enter the monthly fee for ${row.projectName}`}
+              label={`Monatsgebühr für ${row.projectName} eintragen`}
               icon={<IconRates size={16} />}
               onClick={() => router.push(`/w/${slug}/projects/${row.projectId}`)}
             />
@@ -579,23 +579,23 @@ function Breakdown({
 
   const allotment =
     row.status === "no_hours"
-      ? "No monthly hours are set in this retainer's terms."
+      ? "In den Konditionen dieses Retainers sind keine Monatsstunden gesetzt."
       : row.carriedInMinutes > 0
-      ? `${hours(row.allottedMinutes)} hours allotted: ${hours(row.baseMinutes)} monthly and ${hours(row.carriedInMinutes)} carried in.`
-      : `${hours(row.allottedMinutes)} hours allotted.`;
+      ? `${hours(row.allottedMinutes)} Stunden Kontingent: ${hours(row.baseMinutes)} monatlich und ${hours(row.carriedInMinutes)} übertragen.`
+      : `${hours(row.allottedMinutes)} Stunden Kontingent.`;
   const projection =
     row.projectedMinutes !== null && row.projectedMinutes !== row.usedMinutes
-      ? ` ${hours(row.projectedMinutes)} hours projected at month end.`
+      ? ` ${hours(row.projectedMinutes)} Stunden zum Monatsende prognostiziert.`
       : "";
 
   const standingNote =
-    row.feeSource === "billed" && row.standingFeeCents !== null && row.standingFeeCents !== row.monthlyFeeCents ? `, standing fee ${money(row.standingFeeCents)}` : "";
+    row.feeSource === "billed" && row.standingFeeCents !== null && row.standingFeeCents !== row.monthlyFeeCents ? `, stehende Gebühr ${money(row.standingFeeCents)}` : "";
 
   return (
     <div className={styles.details}>
       {row.monthlyFeeCents !== null ? (
         <p className={styles.detailsLead}>
-          Monthly fee {money(row.monthlyFeeCents)} <span className={styles.feeSource}>{row.feeSource === "billed" ? "Billed" : "Standing fee"}</span>
+          Monatsgebühr {money(row.monthlyFeeCents)} <span className={styles.feeSource}>{row.feeSource === "billed" ? "Abgerechnet" : "Stehende Gebühr"}</span>
           {standingNote}
         </p>
       ) : null}
@@ -605,40 +605,40 @@ function Breakdown({
         <Link className={styles.figureLink} href={entriesHref(slug, row.filters.billable)}>
           {hours(row.billableMinutes)}
         </Link>{" "}
-        of the {hours(row.usedMinutes)} hours used are billable.{" "}
+        der {hours(row.usedMinutes)} erfassten Stunden sind abrechenbar.{" "}
         <Link className={styles.inlineLink} href={entriesHref(slug, row.filters.used)}>
-          Entries for {row.projectName} in {monthName(month)}
+          Einträge für {row.projectName} in {monthName(month)}
         </Link>
       </p>
       {row.ai.requests > 0 ? (
         <p className={styles.detailsLead}>
-          AI usage:{" "}
+          KI-Nutzung:{" "}
           <Link className={styles.figureLink} href={usageHref(slug, { from: month, to: row.filters.used.to, project: row.projectId })}>
-            {row.ai.requests.toLocaleString("en-US")} {row.ai.requests === 1 ? "request" : "requests"}
+            {row.ai.requests.toLocaleString("de-DE")} {row.ai.requests === 1 ? "Anfrage" : "Anfragen"}
           </Link>
-          , {formatTokens(row.ai.tokensIn)} tokens in and {formatTokens(row.ai.tokensOut)} out
-          {seesCost && row.ai.costCents !== null ? `, ${aiMoney(row.ai.costCents)} cost, included in the margin` : ""}.
+          , {formatTokens(row.ai.tokensIn)} Token rein und {formatTokens(row.ai.tokensOut)} raus
+          {seesCost && row.ai.costCents !== null ? `, ${aiMoney(row.ai.costCents)} Kosten, in der Marge enthalten` : ""}.
         </p>
       ) : null}
       {/* The row's figures whose columns the card is too narrow to show (columns.module.css tiers). */}
       <dl className={`${styles.detailFigures} ${styles.narrowFigures}`}>
         <div className={styles.belowDesktop}>
-          <dt>Monthly fee</dt>
-          <dd>{row.monthlyFeeCents !== null ? money(row.monthlyFeeCents) : "None entered"}</dd>
+          <dt>Monatsgebühr</dt>
+          <dd>{row.monthlyFeeCents !== null ? money(row.monthlyFeeCents) : "Nicht eingetragen"}</dd>
         </div>
         <div className={styles.belowTablet}>
-          <dt>Fee per hour</dt>
-          <dd>{row.effectiveHourlyRateCents !== null ? money(row.effectiveHourlyRateCents) : "None"}</dd>
+          <dt>Gebühr pro Stunde</dt>
+          <dd>{row.effectiveHourlyRateCents !== null ? money(row.effectiveHourlyRateCents) : "Keine"}</dd>
         </div>
         {seesCost ? (
           <div className={styles.belowTablet}>
-            <dt>Margin</dt>
-            <dd className={row.marginCents !== null && row.marginCents < 0 ? styles.negative : undefined}>{row.marginCents !== null ? money(row.marginCents) : "None"}</dd>
+            <dt>Marge</dt>
+            <dd className={row.marginCents !== null && row.marginCents < 0 ? styles.negative : undefined}>{row.marginCents !== null ? money(row.marginCents) : "Keine"}</dd>
           </div>
         ) : null}
         {cells.length > 0 ? (
           <div className={styles.belowDesktop}>
-            <dt>Last 6 months</dt>
+            <dt>Letzte 6 Monate</dt>
             <dd>
               <TrailingStrip cells={cells} />
             </dd>
@@ -647,8 +647,8 @@ function Breakdown({
       </dl>
       {error ? <p className={styles.error}>{error}</p> : null}
       <div className={styles.detailsGrid}>
-        <LineList slug={slug} title="Hours by task" lines={data?.byTask ?? null} />
-        <LineList slug={slug} title="Hours by person" lines={data?.byPerson ?? null} />
+        <LineList slug={slug} title="Stunden nach Aufgabe" lines={data?.byTask ?? null} />
+        <LineList slug={slug} title="Stunden nach Person" lines={data?.byPerson ?? null} />
       </div>
     </div>
   );
@@ -662,13 +662,13 @@ export function LineList({ slug, title, lines }: { slug: string; title: string; 
       {lines === null ? (
         <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
       ) : lines.length === 0 ? (
-        <p className={styles.faint}>No entries.</p>
+        <p className={styles.faint}>Keine Einträge.</p>
       ) : (
         <ul className={styles.lines}>
           {lines.map((l) => (
             <li key={l.key} className={styles.line}>
               <span className={styles.nameText}>{l.label}</span>
-              <SplitBar total={l.minutes} part={l.minutes} max={max} width={96} label={`${hours(l.minutes)} hours`} />
+              <SplitBar total={l.minutes} part={l.minutes} max={max} width={96} label={`${hours(l.minutes)} Stunden`} />
               <Link className={`${styles.figureLink} ${styles.lineFigure}`} href={entriesHref(slug, l.filter)}>
                 {hours(l.minutes)}
               </Link>
@@ -689,20 +689,20 @@ function Key() {
           <rect className={styles.vizFill} x="0" y="3" width="16" height="6" rx="3" />
           <rect className={styles.vizOver} x="16" y="3" width="10" height="6" rx="3" />
         </svg>
-        Hours used, coral past the allotment
+        Stunden genutzt, koralle über dem Kontingent
       </span>
       <span className={styles.keyItem}>
         <svg width="6" height="14" aria-hidden="true">
           <rect className={styles.vizTick} x="2" y="0" width="2" height="14" rx="1" />
         </svg>
-        Allotment
+        Kontingent
       </span>
       <span className={styles.keyItem}>
         <svg width="22" height="12" aria-hidden="true">
           <line className={styles.vizProjection} x1="0" x2="18" y1="6" y2="6" />
           <line className={styles.vizProjectionEnd} x1="19" x2="19" y1="2" y2="10" />
         </svg>
-        Projected at month end
+        Zum Monatsende prognostiziert
       </span>
       <span className={styles.keyItem}>
         <svg width="20" height="14" aria-hidden="true">
@@ -710,7 +710,7 @@ function Key() {
           <rect className={styles.vizOver} x="2" y="1" width="6" height="6" rx="1.5" />
           <rect className={styles.vizUnder} x="12" y="7" width="6" height="5" rx="1.5" />
         </svg>
-        Last 6 months: over up, under down
+        Letzte 6 Monate: über oben, unter unten
       </span>
     </p>
   );
@@ -734,12 +734,12 @@ function EmptyMonth({
     const first = missing[0];
     return (
       <EmptyState
-        title={`No retainer has terms for ${monthName(month)}`}
-        description={`A retainer is in this report from the month its terms start. ${plural(missing.length, "retainer has", "retainers have")} no terms yet; enter the monthly hours and fee on each one's Terms tab.`}
+        title={`Kein Retainer hat Konditionen für ${monthName(month)}`}
+        description={`Ein Retainer erscheint in diesem Bericht ab dem Monat, in dem die Konditionen beginnen. ${plural(missing.length, "Retainer hat", "Retainer haben")} noch keine Konditionen; trage Monatsstunden und Gebühr auf dem Reiter Konditionen ein.`}
         action={
           canEnter ? (
             <Button variant="primary" icon={<IconRates size={16} />} onClick={() => router.push(`/w/${slug}/projects/${first.id}`)}>
-              Enter terms for {clientName(first.clientId)}, {first.name}
+              Konditionen für {clientName(first.clientId)}, {first.name} eintragen
             </Button>
           ) : undefined
         }
@@ -748,11 +748,11 @@ function EmptyMonth({
   }
   return (
     <EmptyState
-      title={`No retainers in ${monthName(month)}`}
-      description="A retainer is in this report from the month its terms start. Create a project of type Retainer, then enter its monthly hours and fee."
+      title={`Keine Retainer in ${monthName(month)}`}
+      description="Ein Retainer erscheint in diesem Bericht ab dem Monat, in dem die Konditionen beginnen. Lege ein Projekt vom Typ Retainer an und trage Monatsstunden und Gebühr ein."
       action={
         <Button variant="primary" onClick={() => router.push(`/w/${slug}/projects`)}>
-          Open projects
+          Projekte öffnen
         </Button>
       }
     />

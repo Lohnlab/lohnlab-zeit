@@ -55,12 +55,12 @@ export function TeamsTab({
     return (
       <>
         <EmptyState
-          title="No teams"
-          description="A team groups people, such as SEO or Content. Assign a team to a project and its people join the project; people added to the team later join too."
+          title="Keine Teams"
+          description="Ein Team fasst Personen zusammen, zum Beispiel SEO oder Content. Weise einem Projekt ein Team zu, dann werden dessen Personen dem Projekt zugeordnet; später hinzugefügte Personen ebenfalls."
           action={
             canManage ? (
               <Button variant="primary" icon={<IconAdd />} onClick={() => setCreating(Date.now())}>
-                New team
+                Neues Team
               </Button>
             ) : undefined
           }
@@ -81,7 +81,7 @@ export function TeamsTab({
       >
         <ColorSquare color={t.color} size={12} />
         <span className={styles.teamName}>{t.name}</span>
-        <span className={styles.teamCount} aria-label={`${t.memberIds.length} people`}>
+        <span className={styles.teamCount} aria-label={`${t.memberIds.length} Personen`}>
           {t.memberIds.length}
         </span>
       </button>
@@ -95,7 +95,7 @@ export function TeamsTab({
           {active.map(item)}
           {archived.length ? (
             <li aria-hidden="true">
-              <p className={styles.listHeading}>Archived</p>
+              <p className={styles.listHeading}>Archiviert</p>
             </li>
           ) : null}
           {archived.map(item)}
@@ -103,7 +103,7 @@ export function TeamsTab({
         {canManage ? (
           <div style={{ marginTop: "var(--space-3)" }}>
             <Button size="sm" icon={<IconAdd size={16} />} onClick={() => setCreating(Date.now())}>
-              New team
+              Neues Team
             </Button>
           </div>
         ) : null}
@@ -140,14 +140,14 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
         <h2 className={styles.panelTitle} id={`team-${team.id}`}>
           {team.name}
         </h2>
-        {team.archived ? <span className={styles.rowMeta}>Archived</span> : null}
+        {team.archived ? <span className={styles.rowMeta}>Archiviert</span> : null}
         {canManage ? (
           <div className={styles.panelActions}>
-            <IconButton size="sm" variant="secondary" label="Edit team" icon={<IconEdit size={16} />} onClick={() => setEditing(Date.now())} />
+            <IconButton size="sm" variant="secondary" label="Team bearbeiten" icon={<IconEdit size={16} />} onClick={() => setEditing(Date.now())} />
             <IconButton
               size="sm"
               variant="secondary"
-              label={team.archived ? "Restore team" : "Archive team"}
+              label={team.archived ? "Team wiederherstellen" : "Team archivieren"}
               icon={team.archived ? <IconRestore size={16} /> : <IconArchive size={16} />}
               disabled={pending}
               onClick={() => {
@@ -155,28 +155,28 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
                   !team.archived &&
                   team.projects.length > 0 &&
                   !window.confirm(
-                    `Archive ${team.name}? Its people leave the ${team.projects.length === 1 ? "project" : `${team.projects.length} projects`} they reach only through this team. Restoring the team adds them back.`,
+                    `${team.name} archivieren? Die Personen verlassen ${team.projects.length === 1 ? "das Projekt" : `die ${team.projects.length} Projekte`}, die sie nur über dieses Team erreichen. Beim Wiederherstellen des Teams werden sie erneut zugeordnet.`,
                   )
                 ) {
                   return;
                 }
-                run(() => archiveTeam(slug, team.id, !team.archived), { success: team.archived ? "Team restored." : "Team archived." });
+                run(() => archiveTeam(slug, team.id, !team.archived), { success: team.archived ? "Team wiederhergestellt." : "Team archiviert." });
               }}
             />
           </div>
         ) : null}
       </div>
-      {team.archived ? <p className={styles.note}>An archived team gives no one access to its projects. Restore it to add its people back.</p> : null}
+      {team.archived ? <p className={styles.note}>Ein archiviertes Team gewährt niemandem Zugriff auf seine Projekte. Stell es wieder her, um die Personen erneut zuzuordnen.</p> : null}
 
       <div className={styles.panelSection}>
         <div className={styles.sectionHead}>
           <h3 className={styles.sectionTitle}>
-            People <span className={styles.figure}>{members.length}</span>
+            Personen <span className={styles.figure}>{members.length}</span>
           </h3>
           {canManage ? (
             <span className={styles.sectionAction}>
               <Button size="sm" icon={<IconInvite size={16} />} disabled={!addable.length} onClick={() => setAdding(Date.now())}>
-                Add people
+                Personen hinzufügen
               </Button>
             </span>
           ) : null}
@@ -188,15 +188,15 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
                 <Avatar name={p.name} src={p.avatarUrl} size={20} />
                 <span className={styles.rowName}>{p.name}</span>
                 <span className={styles.rowMeta}>{ROLE_LABELS[p.role]}</span>
-                {p.archived ? <span className={styles.rowMeta}>Archived</span> : null}
+                {p.archived ? <span className={styles.rowMeta}>Archiviert</span> : null}
                 {canManage ? (
                   <span className={styles.rowEnd}>
                     <IconButton
                       size="sm"
-                      label={`Remove ${p.name} from ${team.name}`}
+                      label={`${p.name} aus ${team.name} entfernen`}
                       icon={<IconRemovePerson size={16} />}
                       disabled={pending}
-                      onClick={() => run(() => removeTeamMember(slug, team.id, p.id), { success: `${p.name} removed from ${team.name}.` })}
+                      onClick={() => run(() => removeTeamMember(slug, team.id, p.id), { success: `${p.name} aus ${team.name} entfernt.` })}
                     />
                   </span>
                 ) : null}
@@ -204,14 +204,14 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
             ))}
           </ul>
         ) : (
-          <p className={styles.note}>No people on this team.</p>
+          <p className={styles.note}>Keine Personen in diesem Team.</p>
         )}
       </div>
 
       <div className={styles.panelSection}>
         <div className={styles.sectionHead}>
           <h3 className={styles.sectionTitle}>
-            Projects <span className={styles.figure}>{team.projects.length}</span>
+            Projekte <span className={styles.figure}>{team.projects.length}</span>
           </h3>
         </div>
         {team.projects.length ? (
@@ -223,22 +223,22 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
                   {p.clientName}
                   <span className={styles.rowMeta}> {p.name}</span>
                 </Link>
-                {p.archived ? <span className={styles.rowMeta}>Archived</span> : null}
+                {p.archived ? <span className={styles.rowMeta}>Archiviert</span> : null}
               </li>
             ))}
           </ul>
         ) : (
-          <p className={styles.note}>Not assigned to any project. Add the team on a project&apos;s People tab.</p>
+          <p className={styles.note}>Keinem Projekt zugewiesen. Ordne das Team auf dem Tab Personen eines Projekts zu.</p>
         )}
       </div>
 
       {editing !== null ? <TeamDialog key={editing} slug={slug} team={team} onClose={() => setEditing(null)} /> : null}
       {adding !== null ? (
         <AddPeopleDialog
-          title={`Add people to ${team.name}`}
+          title={`Personen zu ${team.name} hinzufügen`}
           description={
             team.projects.length
-              ? `They also join the ${team.projects.length === 1 ? "project" : `${team.projects.length} projects`} this team is on.`
+              ? `Die Personen werden auch ${team.projects.length === 1 ? "dem Projekt" : `den ${team.projects.length} Projekten`} zugeordnet, an denen dieses Team beteiligt ist.`
               : undefined
           }
           people={addable.map((p) => ({ id: p.id, label: p.name, meta: ROLE_LABELS[p.role], avatarUrl: p.avatarUrl, person: true }))}
@@ -246,7 +246,7 @@ function TeamPanel({ slug, team, people, canManage }: { slug: string; team: Team
           onClose={() => setAdding(null)}
           onAdd={(ids) =>
             run(() => addTeamMembers(slug, team.id, ids), {
-              success: ids.length === 1 ? "Person added." : `${ids.length} people added.`,
+              success: ids.length === 1 ? "Person hinzugefügt." : `${ids.length} Personen hinzugefügt.`,
               onOk: () => setAdding(null),
             })
           }
@@ -278,14 +278,14 @@ function TeamDialog({
       open
       onClose={onClose}
       width="sm"
-      title={team ? "Edit team" : "New team"}
+      title={team ? "Team bearbeiten" : "Neues Team"}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="team-form" loading={pending}>
-            {team ? "Save team" : "Create team"}
+            {team ? "Team speichern" : "Team anlegen"}
           </Button>
         </>
       }
@@ -297,10 +297,10 @@ function TeamDialog({
           e.preventDefault();
           setError(null);
           if (team) {
-            run(() => updateTeam(slug, team.id, { name, color }), { success: "Team saved.", onError: setError, onOk: onClose });
+            run(() => updateTeam(slug, team.id, { name, color }), { success: "Team gespeichert.", onError: setError, onOk: onClose });
           } else {
             run(() => createTeam(slug, { name, color }), {
-              success: `${name.trim()} created.`,
+              success: `${name.trim()} angelegt.`,
               onError: setError,
               onOk: (r) => {
                 onClose();
@@ -313,7 +313,7 @@ function TeamDialog({
         <Field label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={60} placeholder="SEO" autoFocus />
         </Field>
-        <Field label="Color">
+        <Field label="Farbe">
           <ColorChoice value={color} onChange={setColor} name="Team" />
         </Field>
         <FormError error={error} />

@@ -22,23 +22,23 @@ function h(minutes: number): string {
   const hours = Math.round((minutes / 60) * 10) / 10;
   // 0 is written without a decimal: "0.0" reads as a measured tenth.
   if (hours === 0) return "0";
-  return hours.toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  return hours.toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 }
 
 /** Below 3 minutes a figure rounds to 0.0 hours, so the cell stays blank. */
 const shown = (minutes: number) => minutes >= 3;
 
 function plural(n: number, one: string, many: string): string {
-  return `${n.toLocaleString("en-US")} ${n === 1 ? one : many}`;
+  return `${n.toLocaleString("de-DE")} ${n === 1 ? one : many}`;
 }
 
 function readAgo(iso: string | null): string {
-  if (!iso) return "Asana has not been read yet.";
+  if (!iso) return "Asana wurde noch nicht gelesen.";
   const minutes = Math.max(0, Math.round((Date.now() - Date.parse(iso)) / 60_000));
-  if (minutes < 2) return "Asana read a minute ago.";
-  if (minutes < 120) return `Asana read ${minutes} minutes ago.`;
+  if (minutes < 2) return "Asana vor einer Minute gelesen.";
+  if (minutes < 120) return `Asana vor ${minutes} Minuten gelesen.`;
   const hours = Math.round(minutes / 60);
-  return hours < 48 ? `Asana read ${hours} hours ago.` : `Asana read ${Math.round(hours / 24)} days ago.`;
+  return hours < 48 ? `Asana vor ${hours} Stunden gelesen.` : `Asana vor ${Math.round(hours / 24)} Tagen gelesen.`;
 }
 
 export function ForecastReport({ slug, result, list }: Props) {
@@ -48,22 +48,22 @@ export function ForecastReport({ slug, result, list }: Props) {
     return (
       <section className={styles.report}>
         <header className={styles.head}>
-          <h1 className={styles.title}>Forecast</h1>
+          <h1 className={styles.title}>Prognose</h1>
         </header>
         <EmptyState
-          title={notConnected ? "Asana is not connected" : "No Asana projects are linked"}
+          title={notConnected ? "Asana ist nicht verbunden" : "Keine Asana-Projekte sind verknüpft"}
           description={
             notConnected
-              ? "The forecast reads open tasks from Asana. Connect Asana in Settings, then link projects."
+              ? "Die Prognose liest offene Aufgaben aus Asana. Verbind Asana in den Einstellungen und verknüpf dann Projekte."
               : result.seesEveryone
-                ? "The forecast reads open tasks from Asana projects linked to your projects. Link projects to start it."
-                : "The forecast reads open tasks from Asana projects linked to the projects you manage. Ask an owner or admin to link an Asana project."
+                ? "Die Prognose liest offene Aufgaben aus mit deinen Projekten verknüpften Asana-Projekten. Verknüpf Projekte, um zu starten."
+                : "Die Prognose liest offene Aufgaben aus Asana-Projekten, die mit den von dir verwalteten Projekten verknüpft sind. Bitte einen Inhaber oder Administrator, ein Asana-Projekt zu verknüpfen."
           }
           action={
             result.seesEveryone ? (
               <Link className={f.action} href={notConnected ? `/w/${slug}/settings/integrations` : `/w/${slug}/settings/integrations/link-projects`}>
                 <AsanaMark size={14} />
-                {notConnected ? "Connect Asana" : "Link projects"}
+                {notConnected ? "Asana verbinden" : "Projekte verknüpfen"}
               </Link>
             ) : undefined
           }
@@ -76,15 +76,15 @@ export function ForecastReport({ slug, result, list }: Props) {
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Forecast</h1>
+          <h1 className={styles.title}>Prognose</h1>
           <p className={styles.meta}>
-            Next {fc.weekStarts.length} weeks, {rangeName(fc.weekStarts[0], fc.horizonEnd)}. {readAgo(result.lastReadAt)}
+            Nächste {fc.weekStarts.length} Wochen, {rangeName(fc.weekStarts[0], fc.horizonEnd)}. {readAgo(result.lastReadAt)}
           </p>
         </div>
       </header>
       <div className={f.basis}>
-        <p>Counts only open tasks with a due date in Asana projects linked to {plural(result.linkedProjects, "project", "projects")}.</p>
-        <p>Hours are a task&apos;s estimate, or else the median hours logged on completed tasks in the same section (5 or more), or else the project.</p>
+        <p>Zählt nur offene Aufgaben mit Fälligkeit in verknüpften Asana-Projekten für {plural(result.linkedProjects, "Projekt", "Projekte")}.</p>
+        <p>Stunden sind die Schätzung einer Aufgabe, sonst der Median der erfassten Stunden abgeschlossener Aufgaben in derselben Sektion (5 oder mehr), sonst des Projekts.</p>
       </div>
       {list ? <TaskList slug={slug} base={base} fc={fc} list={list} /> : <Main slug={slug} base={base} fc={fc} seesEveryone={result.seesEveryone} />}
     </section>
@@ -101,8 +101,8 @@ function weekLabel(week: string): string {
  */
 export function noDecisionSentence(seesEveryone: boolean): string {
   return seesEveryone
-    ? "No person is over their available hours and no retainer is expected past its remaining hours."
-    : "You are not over your available hours and no retainer you manage is expected past its remaining hours.";
+    ? "Keine Person überschreitet ihre verfügbaren Stunden und kein Retainer wird voraussichtlich über das verbleibende Kontingent hinausgehen."
+    : "Du überschreitest deine verfügbaren Stunden nicht, und kein von dir verwalteter Retainer wird voraussichtlich über das verbleibende Kontingent hinausgehen.";
 }
 
 function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc: Forecast; seesEveryone: boolean }) {
@@ -110,9 +110,9 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
   const projectsOver = fc.needs.projectsOver ?? [];
   const decisions = overloads.length + retainersOver.length + projectsOver.length;
   const overParts = [
-    overloads.length > 0 ? plural(overloads.length, "person week", "person weeks") + " over available hours" : null,
-    retainersOver.length > 0 ? plural(retainersOver.length, "retainer", "retainers") + " over remaining hours" : null,
-    projectsOver.length > 0 ? plural(projectsOver.length, "project", "projects") + " over the hours budget left" : null,
+    overloads.length > 0 ? plural(overloads.length, "Personenwoche", "Personenwochen") + " über verfügbaren Stunden" : null,
+    retainersOver.length > 0 ? plural(retainersOver.length, "Retainer", "Retainer") + " über verbleibendem Kontingent" : null,
+    projectsOver.length > 0 ? plural(projectsOver.length, "Projekt", "Projekte") + " über verbleibendem Stundenbudget" : null,
   ].filter((x): x is string => x !== null);
   const weekEnd = (w: string) => addDays(w, 6);
   const month = monthName(fc.month);
@@ -123,7 +123,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
       <section className={styles.section} aria-labelledby="decisions">
         <div className={styles.sectionHead}>
           <h2 id="decisions" className={styles.sectionTitle}>
-            Needs a decision
+            Entscheidung nötig
           </h2>
         </div>
         <p className={styles.summary}>
@@ -131,26 +131,26 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
             <>{noDecisionSentence(seesEveryone)}</>
           ) : (
             <>
-              <span className={styles.mark}>{overParts.length > 1 ? `${overParts.slice(0, -1).join(", ")} and ${overParts.at(-1)}` : overParts[0]}</span>
-              , listed below.
+              <span className={styles.mark}>{overParts.length > 1 ? `${overParts.slice(0, -1).join(", ")} und ${overParts.at(-1)}` : overParts[0]}</span>
+              , unten aufgeführt.
             </>
           )}
         </p>
         {decisions > 0 ? (
-          <ul className={f.decisionList} aria-label="People, retainers and projects over their hours">
+          <ul className={f.decisionList} aria-label="Personen, Retainer und Projekte über ihrem Stundenkontingent">
             {overloads.map((o) => (
               <li key={`${o.memberId}|${o.weekStart}`} className={f.decisionItem}>
                 <span className={f.decisionName}>{o.name}</span>
                 <span className={f.decisionLine}>
-                  Week of {weekLabel(o.weekStart)},{" "}
+                  Woche ab {weekLabel(o.weekStart)},{" "}
                   <Link className={styles.figureLink} href={`${base}?list=person&member=${o.memberId}&week=${o.weekStart}`}>
                     {h(o.expected)}
                   </Link>{" "}
-                  expected,{" "}
+                  erwartet,{" "}
                   <Link className={styles.figureLink} href={`/w/${slug}/reports/capacity?from=${o.weekStart}&to=${weekEnd(o.weekStart)}`}>
                     {h(o.available)}
                   </Link>{" "}
-                  available, <span className={styles.negative}>{h(o.over)} over</span>
+                  verfügbar, <span className={styles.negative}>{h(o.over)} über</span>
                 </span>
               </li>
             ))}
@@ -164,11 +164,11 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                   <Link className={styles.figureLink} href={`${base}?list=retainer&project=${r.projectId}`}>
                     {h(r.expected)}
                   </Link>{" "}
-                  expected,{" "}
+                  erwartet,{" "}
                   <Link className={styles.figureLink} href={`/w/${slug}/reports/retainers?month=${fc.month.slice(0, 7)}`}>
                     {h(r.remainingMinutes ?? 0)}
                   </Link>{" "}
-                  remaining, <span className={styles.negative}>{h(-(r.difference ?? 0))} over</span>
+                  verbleibend, <span className={styles.negative}>{h(-(r.difference ?? 0))} über</span>
                 </span>
               </li>
             ))}
@@ -178,15 +178,15 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                   {r.clientName}, {r.projectName}
                 </span>
                 <span className={f.decisionLine}>
-                  Next {fc.weekStarts.length} weeks,{" "}
+                  Nächste {fc.weekStarts.length} Wochen,{" "}
                   <Link className={styles.figureLink} href={`${base}?list=project&project=${r.projectId}`}>
                     {h(r.expected)}
                   </Link>{" "}
-                  expected,{" "}
+                  erwartet,{" "}
                   <Link className={styles.figureLink} href={`/w/${slug}/reports/projects`}>
                     {h(r.remainingMinutes ?? 0)}
                   </Link>{" "}
-                  left in the budget, <span className={styles.negative}>{h(-(r.difference ?? 0))} over</span>
+                  im Budget übrig, <span className={styles.negative}>{h(-(r.difference ?? 0))} über</span>
                 </span>
               </li>
             ))}
@@ -195,21 +195,21 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
         {decisions > 0 ? (
           <div className={`${styles.card} ${f.decisionCard}`}>
             <table className={`${styles.table} ${f.decisionTable}`}>
-              <caption className="visually-hidden">People, retainers and projects over their hours</caption>
+              <caption className="visually-hidden">Personen, Retainer und Projekte über ihrem Stundenkontingent</caption>
               <thead>
                 <tr>
-                  <th>Person, retainer or project</th>
-                  <th className={f.colWhen}>When</th>
-                  <th className={`${styles.num} ${f.colFigure}`}>Expected</th>
-                  <th className={`${styles.num} ${f.colFigureWide}`}>Available or remaining</th>
-                  <th className={`${styles.num} ${f.colFigure}`}>Over</th>
+                  <th>Person, Retainer oder Projekt</th>
+                  <th className={f.colWhen}>Zeitraum</th>
+                  <th className={`${styles.num} ${f.colFigure}`}>Erwartet</th>
+                  <th className={`${styles.num} ${f.colFigureWide}`}>Verfügbar oder verbleibend</th>
+                  <th className={`${styles.num} ${f.colFigure}`}>Über</th>
                 </tr>
               </thead>
               <tbody>
                 {overloads.map((o) => (
                   <tr key={`${o.memberId}|${o.weekStart}`}>
                     <td className={f.name}>{o.name}</td>
-                    <td>Week of {weekLabel(o.weekStart)}</td>
+                    <td>Woche ab {weekLabel(o.weekStart)}</td>
                     <td className={styles.num}>
                       <Link className={styles.figureLink} href={`${base}?list=person&member=${o.memberId}&week=${o.weekStart}`}>
                         {h(o.expected)}
@@ -247,7 +247,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                     <td className={f.name}>
                       {r.clientName}, {r.projectName}
                     </td>
-                    <td>Next {fc.weekStarts.length} weeks</td>
+                    <td>Nächste {fc.weekStarts.length} Wochen</td>
                     <td className={styles.num}>
                       <Link className={styles.figureLink} href={`${base}?list=project&project=${r.projectId}`}>
                         {h(r.expected)}
@@ -265,27 +265,27 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
             </table>
           </div>
         ) : null}
-        <ul className={f.gaps} aria-label="Tasks the forecast cannot place in full">
-          <Gap href={`${base}?list=no-assignee`} count={noAssignee.length} words="with no assignee" />
-          <Gap href={`${base}?list=no-due`} count={noDueDate.length} words="with no due date, not counted" />
-          <Gap href={`${base}?list=no-estimate`} count={noEstimate.length} words="with no estimate" />
-          {unknownAssignee.length > 0 ? <Gap href={`${base}?list=unknown-assignee`} count={unknownAssignee.length} words="assigned to someone not in this workspace" /> : null}
+        <ul className={f.gaps} aria-label="Aufgaben, die die Prognose nicht vollständig platzieren kann">
+          <Gap href={`${base}?list=no-assignee`} count={noAssignee.length} words="ohne Zuweisung" />
+          <Gap href={`${base}?list=no-due`} count={noDueDate.length} words="ohne Fälligkeit, nicht gezählt" />
+          <Gap href={`${base}?list=no-estimate`} count={noEstimate.length} words="ohne Schätzung" />
+          {unknownAssignee.length > 0 ? <Gap href={`${base}?list=unknown-assignee`} count={unknownAssignee.length} words="einer Person außerhalb dieses Workspaces zugewiesen" /> : null}
         </ul>
       </section>
 
       <section className={styles.section} aria-labelledby="people">
         <div className={styles.sectionHead}>
           <h2 id="people" className={styles.sectionTitle}>
-            People by week
+            Personen nach Woche
           </h2>
           <p className={styles.sectionNote}>
-            Expected hours over available hours (capacity minus time off and holidays).
-            {seesEveryone ? null : " You see your own available hours only."}
+            Erwartete Stunden gegenüber verfügbaren Stunden (Kapazität abzüglich Abwesenheit und Feiertage).
+            {seesEveryone ? null : " Du siehst nur deine eigenen verfügbaren Stunden."}
           </p>
         </div>
         <div className={styles.card}>
           <table className={`${styles.table} ${f.weekTable}`}>
-            <caption className="visually-hidden">Expected and available hours by person and week</caption>
+            <caption className="visually-hidden">Erwartete und verfügbare Stunden nach Person und Woche</caption>
             <thead>
               <tr>
                 <th className={f.colName}>Person</th>
@@ -294,7 +294,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                     {weekLabel(w)}
                   </th>
                 ))}
-                <th className={`${styles.num} ${f.colWeek}`}>Total</th>
+                <th className={`${styles.num} ${f.colWeek}`}>Summe</th>
               </tr>
             </thead>
             <tbody>
@@ -319,14 +319,14 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                   </td>
                 </tr>
               ))}
-              <NoPersonRow base={base} fc={fc} kind="no-assignee" label="No assignee" />
-              <NoPersonRow base={base} fc={fc} kind="unknown-assignee" label="Assignee not in this workspace" />
+              <NoPersonRow base={base} fc={fc} kind="no-assignee" label="Keine Zuweisung" />
+              <NoPersonRow base={base} fc={fc} kind="unknown-assignee" label="Zugewiesene Person nicht in diesem Workspace" />
             </tbody>
           </table>
         </div>
         <p className={styles.note}>
-          {h(fc.totals.expected)} expected hours in {plural(fc.totals.placedTasks, "task", "tasks")}: {h(fc.totals.fromEstimate)} from estimates and{" "}
-          {h(fc.totals.fromHistory)} from history.
+          {h(fc.totals.expected)} erwartete Stunden in {plural(fc.totals.placedTasks, "Aufgabe", "Aufgaben")}: {h(fc.totals.fromEstimate)} aus Schätzungen und{" "}
+          {h(fc.totals.fromHistory)} aus Verlauf.
         </p>
       </section>
 
@@ -334,21 +334,21 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
         <section className={styles.section} aria-labelledby="clients">
           <div className={styles.sectionHead}>
             <h2 id="clients" className={styles.sectionTitle}>
-              Clients by week
+              Kunden nach Woche
             </h2>
           </div>
           <div className={styles.card}>
             <table className={`${styles.table} ${f.weekTable}`}>
-              <caption className="visually-hidden">Expected hours by client and week</caption>
+              <caption className="visually-hidden">Erwartete Stunden nach Kunde und Woche</caption>
               <thead>
                 <tr>
-                  <th className={f.colName}>Client</th>
+                  <th className={f.colName}>Kunde</th>
                   {fc.weekStarts.map((w) => (
                     <th key={w} className={`${styles.num} ${f.colWeek}`}>
                       {weekLabel(w)}
                     </th>
                   ))}
-                  <th className={`${styles.num} ${f.colWeek}`}>Total</th>
+                  <th className={`${styles.num} ${f.colWeek}`}>Summe</th>
                 </tr>
               </thead>
               <tbody>
@@ -381,19 +381,19 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
         <section className={styles.section} aria-labelledby="retainers">
           <div className={styles.sectionHead}>
             <h2 id="retainers" className={styles.sectionTitle}>
-              Retainers in {month}
+              Retainer in {month}
             </h2>
-            <p className={styles.sectionNote}>Expected hours from today to the end of the month against the hours left in the allotment.</p>
+            <p className={styles.sectionNote}>Erwartete Stunden von heute bis Monatsende gegen das verbleibende Stundenkontingent.</p>
           </div>
           <div className={styles.card}>
             <table className={styles.table}>
-              <caption className="visually-hidden">Expected hours against remaining hours by retainer</caption>
+              <caption className="visually-hidden">Erwartete Stunden gegen verbleibende Stunden je Retainer</caption>
               <thead>
                 <tr>
                   <th className={f.colName}>Retainer</th>
-                  <th className={styles.num}>Expected</th>
-                  <th className={styles.num}>Remaining</th>
-                  <th className={styles.num}>Difference</th>
+                  <th className={styles.num}>Erwartet</th>
+                  <th className={styles.num}>Verbleibend</th>
+                  <th className={styles.num}>Differenz</th>
                 </tr>
               </thead>
               <tbody>
@@ -409,7 +409,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                     </td>
                     <td className={styles.num}>
                       {r.remainingMinutes === null ? (
-                        <span className={styles.faint}>No hours set</span>
+                        <span className={styles.faint}>Keine Stunden gesetzt</span>
                       ) : (
                         <Link className={styles.figureLink} href={`/w/${slug}/reports/retainers?month=${fc.month.slice(0, 7)}`}>
                           {h(r.remainingMinutes)}
@@ -417,7 +417,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                       )}
                     </td>
                     <td className={`${styles.num} ${r.difference !== null && r.difference < 0 ? styles.negative : ""}`}>
-                      {r.difference === null ? null : r.difference < 0 ? `${h(-r.difference)} over` : `${h(r.difference)} left`}
+                      {r.difference === null ? null : r.difference < 0 ? `${h(-r.difference)} über` : `${h(r.difference)} übrig`}
                     </td>
                   </tr>
                 ))}
@@ -430,19 +430,19 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
         <section className={styles.section} aria-labelledby="projects">
           <div className={styles.sectionHead}>
             <h2 id="projects" className={styles.sectionTitle}>
-              Fixed-fee and hourly projects, next {fc.weekStarts.length} weeks
+              Pauschal- und Stundenprojekte, nächste {fc.weekStarts.length} Wochen
             </h2>
-            <p className={styles.sectionNote}>Expected hours in the next {fc.weekStarts.length} weeks against the hours left in the project&apos;s hours budget today.</p>
+            <p className={styles.sectionNote}>Erwartete Stunden in den nächsten {fc.weekStarts.length} Wochen gegen das heute verbleibende Stundenbudget des Projekts.</p>
           </div>
           <div className={styles.card}>
             <table className={styles.table}>
-              <caption className="visually-hidden">Expected hours against the hours budget left by project</caption>
+              <caption className="visually-hidden">Erwartete Stunden gegen verbleibendes Stundenbudget je Projekt</caption>
               <thead>
                 <tr>
-                  <th className={f.colName}>Project</th>
-                  <th className={styles.num}>Expected</th>
-                  <th className={styles.num}>Left in the budget</th>
-                  <th className={styles.num}>Difference</th>
+                  <th className={f.colName}>Projekt</th>
+                  <th className={styles.num}>Erwartet</th>
+                  <th className={styles.num}>Im Budget übrig</th>
+                  <th className={styles.num}>Differenz</th>
                 </tr>
               </thead>
               <tbody>
@@ -458,7 +458,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                     </td>
                     <td className={styles.num}>
                       {r.remainingMinutes === null ? (
-                        <span className={styles.faint}>No hours budget</span>
+                        <span className={styles.faint}>Kein Stundenbudget</span>
                       ) : (
                         <Link className={styles.figureLink} href={`/w/${slug}/reports/projects`}>
                           {h(r.remainingMinutes)}
@@ -466,7 +466,7 @@ function Main({ slug, base, fc, seesEveryone }: { slug: string; base: string; fc
                       )}
                     </td>
                     <td className={`${styles.num} ${r.difference !== null && r.difference < 0 ? styles.negative : ""}`}>
-                      {r.difference === null ? null : r.difference < 0 ? `${h(-r.difference)} over` : `${h(r.difference)} left`}
+                      {r.difference === null ? null : r.difference < 0 ? `${h(-r.difference)} über` : `${h(r.difference)} übrig`}
                     </td>
                   </tr>
                 ))}
@@ -511,11 +511,11 @@ function Gap({ href, count, words }: { href: string; count: number; words: strin
     <li className={f.gap}>
       {count > 0 ? (
         <Link className={f.gapLink} href={href}>
-          <span className={f.gapCount}>{count.toLocaleString("en-US")}</span> {count === 1 ? "task" : "tasks"} {words}
+          <span className={f.gapCount}>{count.toLocaleString("de-DE")}</span> {count === 1 ? "Aufgabe" : "Aufgaben"} {words}
         </Link>
       ) : (
         <span className={styles.faint}>
-          <span className={f.gapCount}>0</span> tasks {words}
+          <span className={f.gapCount}>0</span> Aufgaben {words}
         </span>
       )}
     </li>
@@ -535,9 +535,9 @@ function WeekFigure({ expected, available, href }: { expected: number; available
         ) : null}
       </span>
       {available !== null ? (
-        <Tooltip label={`${h(available)} hours available`}>
+        <Tooltip label={`${h(available)} Stunden verfügbar`}>
           <span className={f.weekSub} tabIndex={0}>
-            {over ? <span className={styles.negative}>{h(expected - available)} over</span> : <>{h(available - expected)} left</>}
+            {over ? <span className={styles.negative}>{h(expected - available)} über</span> : <>{h(available - expected)} übrig</>}
           </span>
         </Tooltip>
       ) : null}
@@ -546,10 +546,10 @@ function WeekFigure({ expected, available, href }: { expected: number; available
 }
 
 const BASIS: Record<EstimateBasis, string> = {
-  estimate: "Estimate",
-  history_section: "From history, section",
-  history_project: "From history, project",
-  none: "No estimate or history",
+  estimate: "Schätzung",
+  history_section: "Aus Verlauf, Sektion",
+  history_project: "Aus Verlauf, Projekt",
+  none: "Keine Schätzung oder kein Verlauf",
 };
 
 function listTitle(list: ForecastListQuery, fc: Forecast): string {
@@ -557,62 +557,62 @@ function listTitle(list: ForecastListQuery, fc: Forecast): string {
   const client = list.kind === "client" ? fc.clients.find((c) => c.clientId === list.clientId)?.clientName : null;
   const retainer = list.kind === "retainer" ? fc.retainers.find((r) => r.projectId === list.projectId) : null;
   const project = list.kind === "project" ? fc.projects.find((r) => r.projectId === list.projectId) : null;
-  const week = "week" in list && list.week ? `, week of ${dayName(list.week)}` : "";
+  const week = "week" in list && list.week ? `, Woche ab ${dayName(list.week)}` : "";
   switch (list.kind) {
     case "no-assignee":
-      return `Tasks with no assignee${week}`;
+      return `Aufgaben ohne Zuweisung${week}`;
     case "unknown-assignee":
-      return `Tasks assigned to someone not in this workspace${week}`;
+      return `Aufgaben, die einer Person außerhalb dieses Workspaces zugewiesen sind${week}`;
     case "no-due":
-      return "Tasks with no due date";
+      return "Aufgaben ohne Fälligkeit";
     case "no-estimate":
-      return "Tasks with no estimate";
+      return "Aufgaben ohne Schätzung";
     case "person":
-      return `Tasks for ${person ?? "this person"}${week}`;
+      return `Aufgaben für ${person ?? "diese Person"}${week}`;
     case "unassigned":
-      return `Tasks with no person in this workspace${week}`;
+      return `Aufgaben ohne Person in diesem Workspace${week}`;
     case "client":
-      return `Tasks for ${client ?? "this client"}${week}`;
+      return `Aufgaben für ${client ?? "diesen Kunden"}${week}`;
     case "retainer":
-      return `Tasks for ${retainer ? `${retainer.clientName}, ${retainer.projectName}` : "this retainer"} in ${monthName(fc.month)}`;
+      return `Tasks for ${retainer ? `${retainer.clientName}, ${retainer.projectName}` : "diesen Retainer"} in ${monthName(fc.month)}`;
     case "project":
-      return `Tasks for ${project ? `${project.clientName}, ${project.projectName}` : "this project"} in the next ${fc.weekStarts.length} weeks`;
+      return `Tasks for ${project ? `${project.clientName}, ${project.projectName}` : "dieses Projekt"} in den nächsten ${fc.weekStarts.length} Wochen`;
   }
 }
 
 function TaskList({ base, fc, list }: { slug: string; base: string; fc: Forecast; list: ForecastListQuery }) {
   const rows = forecastTaskList(fc, list);
   const total = rows.reduce((s, r) => s + r.minutes, 0);
-  const placedLabel = list.kind === "no-due" ? "Hours" : list.kind === "retainer" ? "In the month" : "week" in list && list.week ? "In the week" : `In ${fc.weekStarts.length} weeks`;
+  const placedLabel = list.kind === "no-due" ? "Stunden" : list.kind === "retainer" ? "Im Monat" : "week" in list && list.week ? "In der Woche" : `In ${fc.weekStarts.length} Wochen`;
   return (
     <section className={styles.section} aria-labelledby="task-list">
       <div className={f.listHead}>
         <Link href={base} className={f.back}>
           <IconBack size={14} />
-          Forecast
+          Prognose
         </Link>
         <h2 id="task-list" className={styles.sectionTitle}>
           {listTitle(list, fc)}
         </h2>
         <p className={styles.sectionNote}>
-          {plural(rows.length, "task", "tasks")}
-          {list.kind === "no-due" ? "" : `, ${h(total)} hours`}
+          {plural(rows.length, "Aufgabe", "Aufgaben")}
+          {list.kind === "no-due" ? "" : `, ${h(total)} Stunden`}
         </p>
       </div>
       {rows.length === 0 ? (
-        <EmptyState title="No tasks" description="No open task in the linked Asana projects matches this figure now." />
+        <EmptyState title="Keine Aufgaben" description="Keine offene Aufgabe in den verknüpften Asana-Projekten passt gerade zu dieser Zahl." />
       ) : (
         <div className={styles.card}>
           <table className={`${styles.table} ${f.taskTable}`}>
             <caption className="visually-hidden">{listTitle(list, fc)}</caption>
             <thead>
               <tr>
-                <th className={f.colTask}>Asana task</th>
-                <th className={f.colProject}>Client and project</th>
-                <th className={f.colPerson}>Assignee</th>
-                <th className={f.colDue}>Due</th>
-                <th className={`${styles.num} ${f.colHours}`}>Task hours</th>
-                <th className={f.colBasis}>Basis</th>
+                <th className={f.colTask}>Asana-Aufgabe</th>
+                <th className={f.colProject}>Kunde und Projekt</th>
+                <th className={f.colPerson}>Zugewiesen</th>
+                <th className={f.colDue}>Fällig</th>
+                <th className={`${styles.num} ${f.colHours}`}>Aufgabenstunden</th>
+                <th className={f.colBasis}>Grundlage</th>
                 <th className={`${styles.num} ${f.colHours}`}>{placedLabel}</th>
               </tr>
             </thead>
@@ -637,8 +637,8 @@ function TaskRow({ task, minutes }: { task: PlacedTask; minutes: number }) {
         <span className={f.taskCell}>
           <AsanaMark size={14} />
           <span className={f.taskName}>{task.name}</span>
-          <Tooltip label="Open in Asana">
-            <a className={f.external} href={url} target="_blank" rel="noopener noreferrer" aria-label={`Open ${task.name} in Asana`}>
+          <Tooltip label="In Asana öffnen">
+            <a className={f.external} href={url} target="_blank" rel="noopener noreferrer" aria-label={`In Asana öffnen: ${task.name}`}>
               <IconOpenExternal size={14} />
             </a>
           </Tooltip>

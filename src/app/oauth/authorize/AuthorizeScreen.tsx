@@ -38,17 +38,17 @@ export function AuthorizeScreen({ query, workspaces, denyUrl }: { query: string;
           <Select aria-label="Workspace" value={ws.slug} options={workspaces.map((w) => ({ value: w.slug, label: w.name }))} onChange={(e) => setSlug(e.target.value)} />
         </Field>
       ) : null}
-      <Field label="Access" hint="No connection reads cost, margin or cost rates.">
-        <Select aria-label="Access" value={chosen} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
+      <Field label="Zugriff" hint="Keine Verbindung liest Kosten, Marge oder Kostensätze.">
+        <Select aria-label="Zugriff" value={chosen} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
       </Field>
-      {ws.canRates ? <Check label="Include billable rates and fees" hint="Adds billable rates and amounts where your role sees them in the app." checked={rates} onChange={setRates} /> : null}
+      {ws.canRates ? <Check label="Abrechnungssätze und Gebühren einbeziehen" hint="Fügt Abrechnungssätze und Beträge hinzu, soweit deine Rolle sie in der App sieht." checked={rates} onChange={setRates} /> : null}
       <FormError error={error} />
       <div className={styles.actions}>
         <Button variant="primary" onClick={allow} loading={pending || leaving}>
-          Allow
+          Erlauben
         </Button>
         <Button variant="secondary" onClick={() => window.location.assign(denyUrl)} disabled={pending || leaving}>
-          Cancel
+          Abbrechen
         </Button>
       </div>
     </div>

@@ -91,12 +91,12 @@ export type ProjectStatus = "over" | "projected_over" | "past_end" | "no_budget"
 
 /** Each status in words, as the screens write it. */
 export const PROJECT_STATUS_WORDS: Record<ProjectStatus, string> = {
-  over: "Over budget",
-  projected_over: "Projected over",
-  past_end: "Past end date",
-  no_budget: "No hours budget",
-  on_track: "On track",
-  not_started: "Not started",
+  over: "Über Budget",
+  projected_over: "Voraussichtlich über Budget",
+  past_end: "Nach Enddatum",
+  no_budget: "Kein Stundenbudget",
+  on_track: "Im Plan",
+  not_started: "Noch nicht gestartet",
 };
 
 /** The report's order: the rows that need a decision first. */

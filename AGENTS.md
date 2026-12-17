@@ -39,7 +39,7 @@ Stand: 17. Dezember 2026. Alles hier ist lokal und nicht committet. Es gibt noch
 - `supabase/.temp/` nicht committen.
 - Port 3000 kann von einem anderen Prozess belegt sein. Den nicht beenden. Dev-Server auf dem nächsten freien Port starten und die URL nennen. Zuletzt lief die App auf `http://localhost:3003`.
 - Docker ist nicht installiert. `supabase start` geht lokal nicht. Für SQL am Cloud-Projekt: Supabase-CLI mit `supabase db query --linked --project-ref xmqzblamuhfvxsffrwiu`, oder das Supabase-MCP `execute_sql` nur auf diesem Ref. Der Schlüsselbund-Eintrag der CLI ist kein Management-API-JWT. Nicht als `SUPABASE_ACCESS_TOKEN` verwenden.
-- Oberfläche bleibt Englisch, bis eine Übersetzung ausdrücklich gewünscht ist. Keine Massenänderung der Texte.
+- Oberfläche: Deutsch ist Quell- und Default-Sprache (`src/i18n/`). Weitere Sprachen über denselben Mechanismus wie die LohnLab-App (Kataloge, `txt`/`t`, Cockpit-Domain `zeit_ui`). Keine Massenänderung ohne Auftrag.
 - Keine Gedankenstriche in Texten, die Menschen lesen (Doku, UI, Commits).
 
 ## 1. Marke
@@ -89,21 +89,18 @@ Ziel: Eine HTTPS-URL, an der sich später per Google anmelden lässt. Datenbank 
 - Hostname ist nicht entschieden. Vor DNS fragen. Nicht still `zeit.lohnlab.de` anlegen. Nach der Wahl: `APP_URL` setzen, Supabase Site URL und Redirect URLs nachziehen, Zertifikat prüfen, `curl` auf `/sign-in` ergibt 200.
 - Fertig, wenn `/sign-in` öffentlich die Wortmarke und die drei Links zeigt und das Passwortformular fehlt.
 
-## 6. Google-Anmeldung
+## 6. Microsoft-Anmeldung
 
-Ziel: Produktion meldet nur über Google an. Das ist der vorgesehene Weg der App.
+Ziel: Produktion meldet nur über Microsoft (Entra) an. Das ist der vorgesehene Weg der App.
 
-Den Menschen bitten, in Google Cloud (nicht raten, welches Projekt) folgendes anzulegen:
-
-1. OAuth-Zustimmungsbildschirm, Name „LohnLab Zeit“, Support-Adresse erst eintragen, wenn sie genannt wurde. Scopes nur `openid`, `email`, `profile`.
-2. OAuth-Client, Typ Webanwendung. Redirect-URI: `https://<project-ref>.supabase.co/auth/v1/callback` des Projekts LohnLab Zeit.
+In Microsoft Entra (Tenant Lohnkonzepte) App-Registrierung „LohnLab Zeit“, Typ Web. Redirect-URI: `https://xmqzblamuhfvxsffrwiu.supabase.co/auth/v1/callback`. Client-Secret anlegen.
 
 Dann im Supabase-Projekt (nur dieses Ref):
 
-1. Authentication, Provider Google, Client-ID und Secret eintragen.
-2. Site URL auf die Produktions-Origin. Redirect URLs: die Produktions-URL mit Pfad und Query (die App kehrt nach `/auth/callback?next=…` zurück) und für die Entwicklung `http://localhost:<port>/**`.
+1. Authentication, Provider Azure, Client-ID und Secret eintragen. Azure URL: `https://login.microsoftonline.com/<tenant-id>`. Google als Login-Provider auslassen (Google Calendar bleibt separat).
+2. Site URL auf die Produktions-Origin. Redirect URLs: die Produktions-URL mit Pfad und Query (die App kehrt nach `/auth/callback?next=…` zurück) und für die Entwicklung `http://localhost:*/**` sowie `http://127.0.0.1:*/**` (jeder Port, Port 3000 kann belegt sein).
 
-Fertig, wenn ein Mensch mit seinem Google-Konto auf `/start` oder in einen Workspace kommt. Den Google-Bildschirm kann nur der Mensch abschließen.
+Fertig, wenn ein Mensch mit seinem Microsoft-Konto auf `/start` oder in einen Workspace kommt. Den Microsoft-Bildschirm kann nur der Mensch abschließen.
 
 ## 7. Ersten echten Workspace anlegen
 
@@ -142,11 +139,11 @@ Ziel: Personen können ihren Kalender nur lesend als Vorschläge anbinden. Die F
 
 Ziel: Eine KI kann Zeiten und Projekte der angemeldeten Person lesen und, wenn der Mensch das freigibt, schreiben.
 
-Der Server existiert schon: `POST /api/mcp`, Beschreibung in `docs/setup/MCP.md`. 61 Werkzeuge auf der Harvest-kompatiblen API `/api/v2`, OAuth mit PKCE und dynamischer Registrierung, oder ein Bearer-Token aus Einstellungen, „Connect an AI assistant“. Nicht einen zweiten Server daneben bauen.
+Der Server existiert schon: `POST /api/mcp`, Beschreibung in `docs/setup/MCP.md`. 61 Harvest-Werkzeuge auf `/api/v2` plus App-Tools (Retainer, Verträge, Monatssperre, Billing-Grid, Gruppen, Feiertage, Settings, Notices). OAuth mit PKCE und dynamischer Registrierung, oder ein Bearer-Token aus Einstellungen, „Connect an AI assistant“. Nicht einen zweiten Server daneben bauen.
 
 - Nach dem Deploy `APP_URL` prüfen, damit die OAuth-Metadaten die öffentliche Adresse nennen.
 - Für Cursor ein Token mit dem vom Menschen gewählten Zugriff anlegen und in die MCP-Konfiguration legen. Token nur einmal sichtbar, nicht in den Chat schreiben, nicht committen.
-- Ein deutschsprachiger LohnLab-MCP mit Vorbereitung und Bestätigung (wie Lohnkonzepte) ist eine spätere Produktentscheidung. Erst fragen. Die 61 Werkzeuge nicht noch einmal nachbauen.
+- Ein deutschsprachiger LohnLab-MCP mit Vorbereitung und Bestätigung (wie Lohnkonzepte) ist eine spätere Produktentscheidung. Erst fragen. Die bestehenden MCP-Werkzeuge nicht noch einmal nachbauen.
 
 ## 12. Später, erst nach Frage
 
@@ -154,7 +151,7 @@ Diese Punkte nicht nebenbei anfangen.
 
 - **Kundenbetrieb.** Wer Workspaces anlegen darf, welcher Hostname, welche Preise. Subunternehmer (Supabase, Render, Google, Resend, AI-Gateway) gehören in die AVV. Quelle dafür ist das Word-Dokument, nicht diese App und nicht eine neu geschriebene Passage. Siehe die LohnLab-Regel zur AVV. Nichts am Vertrag ändern, ohne dass es ausdrücklich darum geht.
 - **Mitarbeiter-App.** Zeiterfassung für Beschäftigte im Repo `lohnlab-app`. Das ist ein anderes Produkt als diese Projektzeiten. Schnittstelle später über die vorhandene API oder den MCP, kein Einbau der Next-App in die App, kein AGPL-Code.
-- **Deutsche Oberfläche.** Nur als eigener Auftrag, nicht als Teil von Deploy oder Marke.
+- **Deutsche Oberfläche.** Infrastruktur und Default sind umgesetzt (`src/i18n/`, Deutsch als Quelle). Weitere Screens oder Hilfe-Texte nur als eigener Auftrag nachziehen.
 - **Asana, Harvest-Import, Rechnungen, öffentlicher Demo-Workspace.** Die Module sind im Code. Einschalten nur, wenn jemand sie für LohnLab will. Der Rechnungs-Cron legt sonst nichts Sinnvolles an, der Demo-Cron auch nicht.
 - **Hilfe-Screenshots** unter `docs/images/` zeigen noch die Upstream-Oberfläche. Neu erzeugen, wenn die Wortmarke stabil ist und das Skript `pnpm help-screenshots` lokal durchläuft. Nicht von Hand erfinden.
 
@@ -163,7 +160,7 @@ Diese Punkte nicht nebenbei anfangen.
 1. Lokal mit `pnpm check` und der Anmeldung gegenlesen, wenn am Code etwas geändert wurde.
 2. `DATABASE_URL` nur in `.env`.
 3. Render, nur auf Wunsch, ohne Passwort-Anmeldung, mit Crons.
-4. Google-Anmeldung, dann den ersten echten Workspace.
+4. Microsoft-Anmeldung, dann den ersten echten Workspace.
 5. Resend, Assistent, Kalender (Kalender erst nach dem Satz auf lohnlab.de).
 6. MCP-Token für Cursor.
 7. Kunden, App, Übersetzung und die optionalen Module nur nach einem eigenen Auftrag.

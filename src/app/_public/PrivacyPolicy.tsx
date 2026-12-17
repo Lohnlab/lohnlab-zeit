@@ -117,12 +117,12 @@ export function PrivacyPolicy({ op, product, modelProvider, email }: PolicyProps
       </p>
 
       <H2 id="collect" />
-      <h3>Account information from Google sign-in</h3>
+      <h3>Account information from Microsoft sign-in</h3>
       <p>
-        You sign in with your Google account. Google sends us your name, email address, profile photo address and your
-        Google account identifier. We use them to sign you in, to find the workspaces you were invited to, and to show
-        your name and photo to the people in your workspaces. Your photo is loaded from Google&apos;s servers each time
-        it is shown; we do not store a copy.
+        You sign in with your Microsoft account. Microsoft sends us your name, email address, profile photo address and
+        your account identifier. We use them to sign you in, to find the workspaces you were invited to, and to show
+        your name and photo to the people in your workspaces. Your photo may be loaded from Microsoft&apos;s servers
+        each time it is shown; we do not store a copy.
       </p>
 
       <h3>Workspace information</h3>
@@ -167,7 +167,7 @@ export function PrivacyPolicy({ op, product, modelProvider, email }: PolicyProps
       <h3>Cookies and storage in your browser</h3>
       <p>
         We use cookies only to keep you signed in: the session cookies set by our authentication provider, and a short
-        lived cookie during Google sign-in. The application also stores a few settings in your browser: your table
+        lived cookie during Microsoft sign-in. The application also stores a few settings in your browser: your table
         column choices, the commands you used recently, whether you have seen the timer window note, and the
         assistant conversation in the current tab (described below). The application loads no analytics, advertising or
         other third-party scripts, and sets no tracking cookies.
@@ -181,11 +181,11 @@ export function PrivacyPolicy({ op, product, modelProvider, email }: PolicyProps
       </p>
 
       <H2 id="google" />
-      <h3>Google sign-in</h3>
+      <h3>Microsoft sign-in</h3>
       <p>
-        Sign-in uses Google&apos;s basic profile information described above: name, email address, profile photo address
-        and account identifier. We do not use it for any purpose other than signing you in and identifying you to your
-        workspace.
+        Sign-in uses Microsoft&apos;s basic profile information described above: name, email address, profile photo
+        address and account identifier. We do not use it for any purpose other than signing you in and identifying you
+        to your workspace.
       </p>
 
       <h3>Google Calendar, if you connect it</h3>

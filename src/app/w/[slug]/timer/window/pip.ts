@@ -72,7 +72,7 @@ export function mirrorDocument(target: Window, title: string): () => void {
 
   const syncRoot = () => {
     to.documentElement.className = from.documentElement.className;
-    to.documentElement.lang = from.documentElement.lang || "en";
+    to.documentElement.lang = from.documentElement.lang || "de";
     const theme = from.documentElement.getAttribute("data-theme");
     if (theme) to.documentElement.setAttribute("data-theme", theme);
     else to.documentElement.removeAttribute("data-theme");

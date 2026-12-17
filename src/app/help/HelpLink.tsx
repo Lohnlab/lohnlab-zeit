@@ -11,7 +11,7 @@ import styles from "./HelpLink.module.css";
 export function HelpButton({ topic }: { topic: HelpTopic }) {
   const { title } = HELP_LINKS[topic];
   const href = docsHref(HELP_LINKS[topic].href);
-  const label = `Help: ${title}`;
+  const label = `Hilfe: ${title}`;
   return (
     <Tooltip label={label} side="bottom">
       <a href={href} target="_blank" rel="noopener" className={buttonClass("quiet", "md", true)} aria-label={label}>
@@ -27,7 +27,7 @@ export function HelpTextLink({ topic, children }: { topic: HelpTopic; children?:
   const href = docsHref(HELP_LINKS[topic].href);
   return (
     <a href={href} target="_blank" rel="noopener" className={styles.text}>
-      {children ?? `Guide: ${title}`}
+      {children ?? `Anleitung: ${title}`}
     </a>
   );
 }

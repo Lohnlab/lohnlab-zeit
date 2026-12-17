@@ -19,7 +19,7 @@ export function weekOf(date: string, weekStartsOn: 0 | 1): string[] {
 }
 
 export function todayIn(timezone: string, now: Date = new Date()): string {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = new Intl.DateTimeFormat("de-DE", {
     timeZone: timezone,
     year: "numeric",
     month: "2-digit",

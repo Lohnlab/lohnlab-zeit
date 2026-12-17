@@ -66,10 +66,10 @@ type Props = {
 };
 
 const CALENDAR_MESSAGES: Record<string, { message: string; tone?: "error" }> = {
-  connected: { message: "Google Calendar connected." },
-  denied: { message: "Google Calendar was not connected." },
-  scope: { message: "Google Calendar was not connected: allow reading calendar events on Google's screen.", tone: "error" },
-  failed: { message: "Google Calendar could not be connected. Try again.", tone: "error" },
+  connected: { message: "Google Kalender verbunden." },
+  denied: { message: "Google Kalender wurde nicht verbunden." },
+  scope: { message: "Google Kalender wurde nicht verbunden: Erlaub auf dem Google-Bildschirm das Lesen von Kalendereinträgen.", tone: "error" },
+  failed: { message: "Google Kalender konnte nicht verbunden werden. Bitte versuch es erneut.", tone: "error" },
 };
 
 const PHONE = "(max-width: 767px)";
@@ -190,7 +190,7 @@ export function TimeScreen(props: Props) {
     setTimerQuick({
       projectId: quickProject,
       taskId: quickTask,
-      askProject: () => document.querySelector<HTMLInputElement>('form[aria-label="Quick entry"] input[aria-label="Project"]')?.focus(),
+      askProject: () => document.querySelector<HTMLInputElement>('form[aria-label="Schnellerfassung"] input[aria-label="Projekt"]')?.focus(),
     });
   }, [setTimerQuick, quickProject, quickTask]);
   useEffect(() => () => setTimerQuick?.(null), [setTimerQuick]);
@@ -362,9 +362,9 @@ export function TimeScreen(props: Props) {
       }
       const values = valuesOf(entry);
       toast.show({
-        message: "Entry deleted.",
+        message: "Eintrag gelöscht.",
         duration: 6000,
-        action: { label: "Undo", onClick: () => void create(values) },
+        action: { label: "Rückgängig", onClick: () => void create(values) },
       });
     },
     [slug, toast, create],
@@ -442,11 +442,11 @@ export function TimeScreen(props: Props) {
         return;
       }
       if (choice.remember) void cal.reload();
-      const label = picker.labels.projects[choice.projectId]?.name ?? "the project";
+      const label = picker.labels.projects[choice.projectId]?.name ?? "dem Projekt";
       toast.show({
-        message: `Logged ${formatDuration(choice.minutes)} to ${label}.`,
+        message: `${formatDuration(choice.minutes)} auf ${label} gebucht.`,
         duration: 6000,
-        action: { label: "Undo", onClick: () => undoAdded(added) },
+        action: { label: "Rückgängig", onClick: () => undoAdded(added) },
       });
     },
     [logEvents, valuesFor, toast, picker.labels, undoAdded, cal],
@@ -470,7 +470,7 @@ export function TimeScreen(props: Props) {
   const dismissOne = useCallback(
     async (s: Suggestion) => {
       if (await setDismissed(s, true)) {
-        toast.show({ message: "Event hidden.", duration: 6000, action: { label: "Undo", onClick: () => void setDismissed(s, false) } });
+        toast.show({ message: "Termin ausgeblendet.", duration: 6000, action: { label: "Rückgängig", onClick: () => void setDismissed(s, false) } });
       }
     },
     [setDismissed, toast],
@@ -494,9 +494,9 @@ export function TimeScreen(props: Props) {
     async (s: Suggestion) => {
       if (!(await setHidden(s, true))) return;
       toast.show({
-        message: `Events named "${s.title.length > 40 ? `${s.title.slice(0, 37)}...` : s.title}" are hidden.`,
+        message: `Termine mit dem Namen „${s.title.length > 40 ? `${s.title.slice(0, 37)}...` : s.title}“ sind ausgeblendet.`,
         duration: 6000,
-        action: { label: "Undo", onClick: () => void setHidden(s, false) },
+        action: { label: "Rückgängig", onClick: () => void setHidden(s, false) },
       });
     },
     [setHidden, toast],
@@ -593,7 +593,7 @@ export function TimeScreen(props: Props) {
     } else {
       void create({ ...values, start: null, end: null });
     }
-    toast.show({ message: "Entry duplicated." });
+    toast.show({ message: "Eintrag dupliziert." });
   }
 
   function onCalendarChange(entry: Entry, patch: EntryPatch) {
@@ -655,13 +655,13 @@ export function TimeScreen(props: Props) {
     setEntries((list) => [...list, ...res.entries]);
     const from: string | null = "from" in res && typeof res.from === "string" ? res.from : null;
     const parts: string[] = [];
-    if (view === "day" && from === null) parts.push("No earlier day has entries to copy.");
-    else if (res.copied === 0 && res.skipped === 0) parts.push("Last week has no entries to copy.");
+    if (view === "day" && from === null) parts.push("Kein früherer Tag mit Einträgen zum Kopieren.");
+    else if (res.copied === 0 && res.skipped === 0) parts.push("Die letzte Woche hat keine Einträge zum Kopieren.");
     else {
-      const source = view === "day" && from ? dayTitle(from) : "last week";
-      parts.push(`Copied ${res.copied} ${res.copied === 1 ? "entry" : "entries"} from ${source}.`);
+      const source = view === "day" && from ? dayTitle(from) : "der letzten Woche";
+      parts.push(`${res.copied} ${res.copied === 1 ? "Eintrag" : "Einträge"} von ${source} kopiert.`);
     }
-    if (res.skipped > 0) parts.push(`${res.skipped} skipped because the month is closed.`);
+    if (res.skipped > 0) parts.push(`${res.skipped} übersprungen, weil der Monat abgeschlossen ist.`);
     toast.show({ message: parts.join(" ") });
   }
 
@@ -691,14 +691,15 @@ export function TimeScreen(props: Props) {
     if (failed === 0) setLogAll(false);
     if (added.length > 0) {
       toast.show({
-        message: `Logged ${added.length} ${added.length === 1 ? "entry" : "entries"}.${failed ? ` ${failed} not logged.` : ""}`,
+        message: `${added.length} ${added.length === 1 ? "Eintrag" : "Einträge"} gebucht.${failed ? ` ${failed} nicht gebucht.` : ""}`,
         duration: 6000,
-        action: { label: "Undo", onClick: () => undoAdded(added) },
+        action: { label: "Rückgängig", onClick: () => undoAdded(added) },
       });
     }
   }
 
-  const stepLabel = view;
+  const stepPrev = view === "day" ? "Vorheriger Tag" : view === "month" ? "Vorheriger Monat" : "Vorherige Woche";
+  const stepNext = view === "day" ? "Nächster Tag" : view === "month" ? "Nächster Monat" : "Nächste Woche";
   const timeOffProjects = new Set(picker.projects.filter((p) => p.type === "time_off").map((p) => p.id));
   const suggestionCounts: Record<string, number> = {};
   for (const x of cal.suggestions) suggestionCounts[x.date] = (suggestionCounts[x.date] ?? 0) + 1;
@@ -715,7 +716,7 @@ export function TimeScreen(props: Props) {
                 size="sm"
                 aria-label="Person"
                 className={styles.personPicker}
-                options={people.map((p) => ({ value: p.id, label: p.id === viewerId ? `${p.name} (you)` : p.name }))}
+                options={people.map((p) => ({ value: p.id, label: p.id === viewerId ? `${p.name} (du)` : p.name }))}
                 leading={person ? <Avatar name={person.name} src={person.avatarUrl} size={20} /> : undefined}
                 value={personId}
                 onChange={(e) => go({ personId: e.target.value })}
@@ -731,32 +732,32 @@ export function TimeScreen(props: Props) {
             <span style={{ width: `${weekCapacity ? Math.min(100, Math.round((weekTotal / weekCapacity) * 100)) : 0}%` }} />
           </span>
           <span className={styles.figureLabel}>
-            of <span className="tabular">{formatDuration(weekCapacity)}</span> logged this {view === "month" ? "month" : "week"}
+            von <span className="tabular">{formatDuration(weekCapacity)}</span> erfasst in {view === "month" ? "diesem Monat" : "dieser Woche"}
           </span>
         </p>
         <div className={styles.controls}>
           <div className={styles.step}>
-            <IconButton size="sm" variant="secondary" label={`Previous ${stepLabel}`} icon={<IconPrevious size={16} />} onClick={() => step(-1)} />
+            <IconButton size="sm" variant="secondary" label={stepPrev} icon={<IconPrevious size={16} />} onClick={() => step(-1)} />
             <Button variant="secondary" size="sm" onClick={() => go({ date: today })}>
-              Today
+              Heute
             </Button>
-            <IconButton size="sm" variant="secondary" label={`Next ${stepLabel}`} icon={<IconNext size={16} />} onClick={() => step(1)} />
+            <IconButton size="sm" variant="secondary" label={stepNext} icon={<IconNext size={16} />} onClick={() => step(1)} />
           </div>
           <div className={styles.views}>
             <Tabs
               size="sm"
-              aria-label="Calendar view"
+              aria-label="Kalenderansicht"
               value={view}
               onChange={(v) => go({ view: v as View }, "replace")}
               items={[
-                { value: "day", label: "Day" },
-                { value: "week", label: "Week" },
-                { value: "month", label: "Month" },
+                { value: "day", label: "Tag" },
+                { value: "week", label: "Woche" },
+                { value: "month", label: "Monat" },
               ]}
             />
           </div>
-          <Tooltip label="AI usage">
-            <Link href={`/w/${slug}/time/usage`} className={buttonClass("secondary", "sm", true)} aria-label="AI usage">
+          <Tooltip label="KI-Nutzung">
+            <Link href={`/w/${slug}/time/usage`} className={buttonClass("secondary", "sm", true)} aria-label="KI-Nutzung">
               <IconAiUsage size={16} />
             </Link>
           </Tooltip>
@@ -764,7 +765,7 @@ export function TimeScreen(props: Props) {
           {calStatus === "disconnected" && ownScreen && !demo ? (
             <a href={`/api/google/calendar/start?w=${encodeURIComponent(slug)}`} className={buttonClass("secondary", "sm")}>
               <GoogleMark size={16} className={calStyles.gMark} />
-              <span>Connect Google Calendar</span>
+              <span>Google Kalender verbinden</span>
             </a>
           ) : null}
           {calStatus === "connected" && ownScreen ? (
@@ -779,14 +780,14 @@ export function TimeScreen(props: Props) {
                     setLogAll(true);
                   }}
                 >
-                  Log all <span className="tabular">{rememberedCount}</span>
+                  Alle buchen <span className="tabular">{rememberedCount}</span>
                 </Button>
               ) : null}
               <IconButton
                 size="sm"
                 variant="secondary"
                 icon={<IconFetch size={16} />}
-                label="Refresh Google Calendar events"
+                label="Google-Kalendertermine aktualisieren"
                 loading={cal.syncing}
                 onClick={() => void cal.refresh()}
               />
@@ -799,10 +800,10 @@ export function TimeScreen(props: Props) {
             icon={<IconCopy size={16} />}
             label={
               targetHasEntries
-                ? `Copy works on an empty ${view === "day" ? "day" : "week"}`
+                ? `Kopieren funktioniert nur bei ${view === "day" ? "einem leeren Tag" : "einer leeren Woche"}`
                 : view === "day"
-                  ? "Copy from the last day with entries"
-                  : "Copy entries from last week"
+                  ? "Vom letzten Tag mit Einträgen kopieren"
+                  : "Einträge der letzten Woche kopieren"
             }
             onClick={() => {
               if (!targetHasEntries && !loading) void copy();
@@ -815,7 +816,7 @@ export function TimeScreen(props: Props) {
               size="sm"
               variant="secondary"
               icon={<IconExpenses size={16} />}
-              label={`Add expense on ${dayTitle(date)}`}
+              label={`Ausgabe am ${dayTitle(date)} hinzufügen`}
               onClick={() => setExpenseDialog({ expense: null, date, memberId: personId !== viewerId ? personId : undefined })}
             />
           ) : null}
@@ -827,7 +828,7 @@ export function TimeScreen(props: Props) {
             shortcut="N"
             onClick={() => openNew(date)}
           >
-            New entry
+            Neuer Eintrag
           </Button>
           </DemoReadOnly>
         </div>
@@ -836,9 +837,9 @@ export function TimeScreen(props: Props) {
       {calStatus === "reconnect" && ownScreen ? (
         <p className={calStyles.notice}>
           <GoogleMark size={14} className={calStyles.gMark} />
-          <span>Google Calendar stopped sharing your events with this app.</span>
+          <span>Google Kalender teilt deine Termine nicht mehr mit dieser App.</span>
           <a href={`/api/google/calendar/start?w=${encodeURIComponent(slug)}`} className={buttonClass("secondary", "sm")}>
-            Reconnect
+            Erneut verbinden
           </a>
         </p>
       ) : null}
@@ -868,11 +869,11 @@ export function TimeScreen(props: Props) {
         )}
         {view === "month" ? (
           monthEntries.length === 0 && !loading ? (
-            <p className={styles.hint}>No entries this month. Choose a day, then enter a duration above and press Enter.</p>
+            <p className={styles.hint}>Keine Einträge in diesem Monat. Wähl einen Tag, gib oben eine Dauer ein und drück Enter.</p>
           ) : null
         ) : weekEntries.length === 0 && !loading ? (
           <p className={styles.hint}>
-            No entries this week. Enter a duration above and press Enter, or drag on the calendar to add a timed entry.
+            Keine Einträge in dieser Woche. Gib oben eine Dauer ein und drück Enter, oder zieh im Kalender, um einen zeitgebundenen Eintrag anzulegen.
           </p>
         ) : null}
       </div>
@@ -955,7 +956,7 @@ export function TimeScreen(props: Props) {
           }
           setEntries((list) => list.map((e) => (e.id === entry.id ? r.entry : e)));
           setDialog(null);
-          toast.show({ message: mode === "update" ? "Entry updated to the event's time." : "Entry kept as it is." });
+          toast.show({ message: mode === "update" ? "Eintrag an die Terminzeit angepasst." : "Eintrag unverändert belassen." });
         }}
       />
 
@@ -999,7 +1000,7 @@ export function TimeScreen(props: Props) {
 
       <LogAllDialog
         open={logAll}
-        title={view === "day" ? `Log calendar events on ${dayTitle(date)}` : "Log calendar events this week"}
+        title={view === "day" ? `Kalendertermine am ${dayTitle(date)} buchen` : "Kalendertermine dieser Woche buchen"}
         suggestions={visibleSuggestions}
         labels={picker.labels}
         projects={picker.projects}

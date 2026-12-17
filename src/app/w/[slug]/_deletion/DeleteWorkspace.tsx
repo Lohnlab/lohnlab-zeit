@@ -41,10 +41,10 @@ export function DeleteWorkspace({ slug, workspaceName, pending }: Props) {
     return (
       <div className={styles.block}>
         <p className={styles.textStrong}>
-          Scheduled for permanent deletion on {longDate(pending.dueAt)}, by {pending.requestedBy}.
+          Endgültige Löschung geplant für {longDate(pending.dueAt)}, durch {pending.requestedBy}.
         </p>
         <p className={styles.text}>
-          The workspace is read-only for everyone until then. Cancel the deletion to make it writable again, or delete it now.
+          Der Workspace ist bis dahin für alle schreibgeschützt. Löschung abbrechen, um wieder schreiben zu können, oder jetzt löschen.
         </p>
         <FormError error={error} />
         <div className={styles.actionsRow}>
@@ -53,13 +53,13 @@ export function DeleteWorkspace({ slug, workspaceName, pending }: Props) {
             loading={busy}
             onClick={() => {
               setError(null);
-              run(() => cancelWorkspaceDeletion(slug), { success: "Deletion canceled. The workspace is writable again.", onError: setError });
+              run(() => cancelWorkspaceDeletion(slug), { success: "Löschung abgebrochen. Der Workspace ist wieder beschreibbar.", onError: setError });
             }}
           >
-            Cancel deletion
+            Löschung abbrechen
           </Button>
           <Button variant="dangerQuiet" disabled={busy} onClick={() => setOpen("now")}>
-            Delete now
+            Jetzt löschen
           </Button>
         </div>
         {open === "now" ? <ConfirmDialog slug={slug} workspaceName={workspaceName} mode="now" onClose={() => setOpen(null)} /> : null}
@@ -70,12 +70,12 @@ export function DeleteWorkspace({ slug, workspaceName, pending }: Props) {
   return (
     <div className={styles.block}>
       <p className={styles.text}>
-        Deletes the workspace&apos;s clients, projects, tasks, people, time entries, rates, contracts and files, for everyone. The workspace
-        becomes read-only at once and is deleted after {GRACE_DAYS} days; any owner can cancel before then.
+        Löscht für alle die Kunden, Projekte, Aufgaben, Personen, Zeiteinträge, Sätze, Verträge und Dateien dieses Workspace. Der Workspace
+        wird sofort schreibgeschützt und nach {GRACE_DAYS} Tagen gelöscht; jeder Inhaber kann vorher abbrechen.
       </p>
       <div>
         <Button variant="danger" onClick={() => setOpen("schedule")}>
-          Delete workspace
+          Workspace löschen
         </Button>
       </div>
       {open === "schedule" ? <ConfirmDialog slug={slug} workspaceName={workspaceName} mode="schedule" onClose={() => setOpen(null)} /> : null}
@@ -87,20 +87,20 @@ export function DeleteWorkspace({ slug, workspaceName, pending }: Props) {
 export function WorkspaceLedger({ s }: { s: WorkspaceDeletionSummary }) {
   const rows: [string, string][] = [
     [
-      "People",
+      "Personen",
       s.people_all > s.people
-        ? `${s.people.toLocaleString("en-US")} active, ${(s.people_all - s.people).toLocaleString("en-US")} archived or removed`
-        : s.people.toLocaleString("en-US"),
+        ? `${s.people.toLocaleString("de-DE")} aktiv, ${(s.people_all - s.people).toLocaleString("de-DE")} archiviert oder entfernt`
+        : s.people.toLocaleString("de-DE"),
     ],
-    ["Clients", s.clients.toLocaleString("en-US")],
-    ["Projects", s.projects.toLocaleString("en-US")],
-    ["Time entries", s.entries.toLocaleString("en-US")],
-    ["Hours logged", hoursText(s.minutes)],
-    ["Entry dates", s.first_entry && s.last_entry ? `${longDate(s.first_entry)} to ${longDate(s.last_entry)}` : "No entries"],
-    ["Logo files", s.logos.toLocaleString("en-US")],
+    ["Kunden", s.clients.toLocaleString("de-DE")],
+    ["Projekte", s.projects.toLocaleString("de-DE")],
+    ["Zeiteinträge", s.entries.toLocaleString("de-DE")],
+    ["Erfasste Stunden", hoursText(s.minutes)],
+    ["Eintragsdaten", s.first_entry && s.last_entry ? `${longDate(s.first_entry)} bis ${longDate(s.last_entry)}` : "Keine Einträge"],
+    ["Logo-Dateien", s.logos.toLocaleString("de-DE")],
   ];
   return (
-    <dl className={styles.ledger} aria-label="What is deleted">
+    <dl className={styles.ledger} aria-label="Was gelöscht wird">
       {rows.map(([k, v]) => (
         <div key={k} className={styles.ledgerRow}>
           <dt>{k}</dt>
@@ -135,7 +135,7 @@ function ConfirmDialog({ slug, workspaceName, mode, onClose }: { slug: string; w
 
   const onError = (e: string) => {
     setError(e);
-    if (/^Sign in again/.test(e)) setReauth(true);
+    if (/^Sign in again|^Bitte erneut anmelden/.test(e)) setReauth(true);
   };
   const squish = (v: string) => v.trim().replace(/\s+/g, " ");
   const matches = squish(typed) === squish(workspaceName);
@@ -146,16 +146,16 @@ function ConfirmDialog({ slug, workspaceName, mode, onClose }: { slug: string; w
       open
       onClose={onClose}
       width="md"
-      title={mode === "schedule" ? `Delete ${workspaceName}` : `Delete ${workspaceName} now`}
+      title={mode === "schedule" ? `${workspaceName} löschen` : `${workspaceName} jetzt löschen`}
       description={
         mode === "schedule"
-          ? `The workspace becomes read-only for everyone now. After ${GRACE_DAYS} days it and everything below are permanently deleted. Any owner can cancel before then.`
-          : "Everything below is permanently deleted as soon as you confirm. This cannot be undone or canceled."
+          ? `Der Workspace wird für alle sofort schreibgeschützt. Nach ${GRACE_DAYS} Tagen werden er und alles unten dauerhaft gelöscht. Jeder Inhaber kann vorher abbrechen.`
+          : "Alles unten wird dauerhaft gelöscht, sobald du bestätigst. Das lässt sich nicht rückgängig machen oder abbrechen."
       }
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Keep workspace
+            Workspace behalten
           </Button>
           <Button
             variant="danger"
@@ -168,7 +168,7 @@ function ConfirmDialog({ slug, workspaceName, mode, onClose }: { slug: string; w
                   onOk: (r) => {
                     if ("dueAt" in r) onClose();
                   },
-                  success: "Deletion scheduled. The workspace is read-only.",
+                  success: "Löschung geplant. Der Workspace ist schreibgeschützt.",
                   onError,
                 });
               } else {
@@ -179,28 +179,28 @@ function ConfirmDialog({ slug, workspaceName, mode, onClose }: { slug: string; w
               }
             }}
           >
-            {mode === "schedule" ? "Schedule deletion" : "Delete permanently"}
+            {mode === "schedule" ? "Löschung planen" : "Dauerhaft löschen"}
           </Button>
         </>
       }
     >
       <div className={styles.block}>
-        {summary ? <WorkspaceLedger s={summary} /> : <p className={styles.text}>Counting what the workspace holds…</p>}
+        {summary ? <WorkspaceLedger s={summary} /> : <p className={styles.text}>Inhalt des Workspace wird gezählt…</p>}
         <p className={styles.text}>
-          Kept after deletion: one line in this installation&apos;s deletion log with these counts and a one-way hash of the workspace&apos;s
-          web address. No names, email addresses or entries.
+          Nach der Löschung bleibt: eine Zeile im Löschprotokoll dieser Installation mit diesen Zählungen und einem Einweg-Hash der
+          Webadresse des Workspace. Keine Namen, E-Mail-Adressen oder Einträge.
         </p>
         {mode === "schedule" ? (
           <p className={styles.text}>
-            Export everything first:{" "}
+            Zuerst alles exportieren:{" "}
             <a className={styles.link} href={`/api/w/${slug}/export`} download>
-              Download all data
+              Alle Daten herunterladen
             </a>{" "}
-            (a ZIP of CSV files).
+            (ZIP mit CSV-Dateien).
           </p>
         ) : null}
         {reauth ? <Reauth next={next} /> : null}
-        <Field label={`Type ${workspaceName} to confirm`}>
+        <Field label={`Zur Bestätigung „${workspaceName}“ eingeben`}>
           <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} data-autofocus disabled={reauth} />
         </Field>
         <FormError error={error} />

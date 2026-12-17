@@ -49,12 +49,12 @@ type Props = {
 };
 
 const GROUP_LABELS: Record<TimeGroupBy, string> = {
-  client: "Client",
-  project: "Project",
-  task: "Task",
-  task_group: "Task group",
+  client: "Kunde",
+  project: "Projekt",
+  task: "Aufgabe",
+  task_group: "Aufgabengruppe",
   person: "Person",
-  asana_task: "Asana task",
+  asana_task: "Asana-Aufgabe",
 };
 
 export function TimeReport(props: Props) {
@@ -100,7 +100,7 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Time</h1>
+          <h1 className={styles.title}>Zeit</h1>
           <p className={styles.meta}>{rangeName(filter.from, filter.to)}</p>
         </div>
         <div className={styles.controls}>
@@ -108,7 +108,7 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
           <IconButton
             size="sm"
             variant="secondary"
-            label="Export these entries as CSV"
+            label="Einträge als CSV exportieren"
             icon={<IconExport size={16} />}
             loading={exporting}
             onClick={exportCsv}
@@ -116,29 +116,29 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
         </div>
       </header>
 
-      <div className={styles.filters} role="group" aria-label="Filters">
+      <div className={styles.filters} role="group" aria-label="Filter">
         <Select
           size="sm"
-          aria-label="Client"
+          aria-label="Kunde"
           className={styles.filter}
           value={clientId}
-          options={[{ value: "", label: "All clients" }, ...options.clients.map((c) => ({ value: c.id, label: c.inactive ? `${c.name} (inactive)` : c.name }))]}
+          options={[{ value: "", label: "Alle Kunden" }, ...options.clients.map((c) => ({ value: c.id, label: c.inactive ? `${c.name} (inaktiv)` : c.name }))]}
           onChange={(e) => go({ client: e.target.value || null, project: null })}
         />
         <Select
           size="sm"
-          aria-label="Project"
+          aria-label="Projekt"
           className={styles.filter}
           value={one(filter.projectIds)}
-          options={[{ value: "", label: "All projects" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]}
+          options={[{ value: "", label: "Alle Projekte" }, ...projects.map((p) => ({ value: p.id, label: p.name }))]}
           onChange={(e) => go({ project: e.target.value || null })}
         />
         <Select
           size="sm"
-          aria-label="Task"
+          aria-label="Aufgabe"
           className={styles.filterNarrow}
           value={one(filter.taskIds)}
-          options={[{ value: "", label: "All tasks" }, ...options.tasks.map((t) => ({ value: t.id, label: t.name }))]}
+          options={[{ value: "", label: "Alle Aufgaben" }, ...options.tasks.map((t) => ({ value: t.id, label: t.name }))]}
           onChange={(e) => go({ task: e.target.value || null })}
         />
         {canFilterPeople ? (
@@ -147,31 +147,31 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
             aria-label="Person"
             className={styles.filter}
             value={one(filter.memberIds)}
-            options={[{ value: "", label: "All people" }, ...options.people.map((p) => ({ value: p.id, label: p.name }))]}
+            options={[{ value: "", label: "Alle Personen" }, ...options.people.map((p) => ({ value: p.id, label: p.name }))]}
             onChange={(e) => go({ person: e.target.value || null })}
           />
         ) : null}
         <Select
           size="sm"
-          aria-label="Billable"
+          aria-label="Abrechenbar"
           className={styles.filterNarrow}
           value={filter.billable === undefined ? "" : filter.billable ? "yes" : "no"}
           options={[
-            { value: "", label: "All entries" },
-            { value: "yes", label: "Billable" },
-            { value: "no", label: "Non-billable" },
+            { value: "", label: "Alle Einträge" },
+            { value: "yes", label: "Abrechenbar" },
+            { value: "no", label: "Nicht abrechenbar" },
           ]}
           onChange={(e) => go({ billable: e.target.value || null })}
         />
         <Select
           size="sm"
-          aria-label="Asana task"
+          aria-label="Asana-Aufgabe"
           className={styles.filterNarrow}
           value={filter.asana ?? ""}
           options={[
-            { value: "", label: "Any Asana task" },
-            { value: "with", label: "With an Asana task" },
-            { value: "without", label: "Without an Asana task" },
+            { value: "", label: "Beliebige Asana-Aufgabe" },
+            { value: "with", label: "Mit Asana-Aufgabe" },
+            { value: "without", label: "Ohne Asana-Aufgabe" },
           ]}
           onChange={(e) => go({ asana: e.target.value || null, asanatask: null })}
         />
@@ -183,7 +183,7 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
         />
         {filter.projectTypes ? (
           <button type="button" className={styles.textButton} onClick={() => go({ type: null })}>
-            Clear project type filter
+            Projekttypfilter zurücksetzen
           </button>
         ) : null}
       </div>
@@ -193,14 +193,14 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
           <Link className={`${styles.totalValue} ${styles.figureLink}`} href={entriesHref(slug, totals.filter)}>
             {hours(totals.minutes)}
           </Link>
-          <span className={styles.totalLabel}>hours logged</span>
+          <span className={styles.totalLabel}>Stunden erfasst</span>
         </span>
         <span className={styles.total}>
           <Link className={`${styles.totalValue} ${styles.figureLink}`} href={entriesHref(slug, totals.billableFilter)}>
             {hours(totals.billableMinutes)}
           </Link>
           <span className={styles.totalLabel}>
-            billable hours{totals.minutes > 0 ? `, ${percent(totals.billableMinutes / totals.minutes)} of logged` : ""}
+            abrechenbare Stunden{totals.minutes > 0 ? `, ${percent(totals.billableMinutes / totals.minutes)} der Erfassung` : ""}
           </span>
         </span>
         {moneyVisible && totals.billableAmountCents !== null ? (
@@ -208,7 +208,7 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
             <Link className={`${styles.totalValue} ${styles.figureLink}`} href={entriesHref(slug, totals.billableFilter)}>
               {money(totals.billableAmountCents)}
             </Link>
-            <span className={styles.totalLabel}>billable amount</span>
+            <span className={styles.totalLabel}>abrechenbarer Betrag</span>
           </span>
         ) : null}
       </div>
@@ -216,33 +216,33 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
       <div className={styles.head}>
         <Tabs
           size="sm"
-          aria-label="Time report view"
+          aria-label="Zeitbericht-Ansicht"
           value={view}
           onChange={(v) => go({ view: v === "entries" ? "entries" : null })}
           items={[
-            { value: "groups", label: "Groups" },
-            { value: "entries", label: "Entries", count: entries.total },
+            { value: "groups", label: "Gruppen" },
+            { value: "entries", label: "Einträge", count: entries.total },
           ]}
         />
         {view === "groups" ? (
           <div className={styles.groupControls}>
-            <span className={styles.filterLabel}>Group by</span>
+            <span className={styles.filterLabel}>Gruppieren nach</span>
             <Select
               size="sm"
-              aria-label="Group by"
+              aria-label="Gruppieren nach"
               className={styles.filterNarrow}
               value={groups.groupBy}
               options={Object.entries(GROUP_LABELS).map(([value, label]) => ({ value, label }))}
               onChange={(e) => go({ group: e.target.value, then: groups.thenBy === e.target.value ? null : groups.thenBy })}
             />
-            {rollup ? null : <span className={styles.filterLabel}>then by</span>}
+            {rollup ? null : <span className={styles.filterLabel}>dann nach</span>}
             {rollup ? null : <Select
               size="sm"
-              aria-label="Then by"
+              aria-label="Dann nach"
               className={styles.filterNarrow}
               value={groups.thenBy ?? ""}
               options={[
-                { value: "", label: "Nothing" },
+                { value: "", label: "Keine" },
                 ...Object.entries(GROUP_LABELS)
                   .filter(([value]) => value !== groups.groupBy)
                   .map(([value, label]) => ({ value, label })),
@@ -252,15 +252,15 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
             <Switch
               checked={withUsage}
               onChange={(on) => go({ usage: on ? "1" : null })}
-              label="Include AI usage"
-              text="Include AI usage"
+              label="KI-Nutzung einbeziehen"
+              text="KI-Nutzung einbeziehen"
             />
             {groups.groupBy === "client" && hasParents ? (
               <Switch
                 checked={rollup}
                 onChange={(on) => go({ rollup: on ? "1" : null, then: null })}
-                label="Roll up to parent"
-                text="Roll up to parent"
+                label="Auf übergeordneten Kunden zusammenfassen"
+                text="Auf übergeordneten Kunden zusammenfassen"
               />
             ) : null}
           </div>
@@ -269,8 +269,8 @@ function Time({ slug, report, options, today, timezone, weekStartsOn, view, page
 
       {totals.minutes === 0 ? (
         <EmptyState
-          title={`No entries from ${rangeName(filter.from, filter.to)}`}
-          description="No entries match this range and these filters. Choose a longer range or clear a filter."
+          title={`Keine Einträge von ${rangeName(filter.from, filter.to)}`}
+          description="Keine Einträge entsprechen diesem Zeitraum und diesen Filtern. Wähle einen längeren Zeitraum oder setze einen Filter zurück."
         />
       ) : view === "groups" ? (
         <GroupsTable slug={slug} report={report} options={options} rollup={rollup && groups.groupBy === "client"} />
@@ -308,7 +308,7 @@ function usageHref(slug: string, link: Record<string, string>): string {
 }
 
 function tokens(n: number): string {
-  return n.toLocaleString("en-US");
+  return n.toLocaleString("de-DE");
 }
 
 /**
@@ -349,34 +349,34 @@ function UsageSection({ slug, usage, groupBy, costVisible, options }: { slug: st
     <section className={styles.section} aria-labelledby="time-usage">
       <div className={styles.sectionHead}>
         <h2 id="time-usage" className={styles.sectionTitle}>
-          AI usage by {lowerLabel(GROUP_LABELS[groupBy])}
+          KI-Nutzung nach {lowerLabel(GROUP_LABELS[groupBy])}
         </h2>
-        <p className={styles.sectionNote}>Usage entries with the same filters. Tokens are not added to the hours above.</p>
+        <p className={styles.sectionNote}>Nutzungseinträge mit denselben Filtern. Tokens werden nicht zu den Stunden oben addiert.</p>
       </div>
       {usage.groups.length === 0 ? (
-        <EmptyState title="No AI usage" description="No usage entries match this range and these filters." />
+        <EmptyState title="Keine KI-Nutzung" description="Keine Nutzungseinträge entsprechen diesem Zeitraum und diesen Filtern." />
       ) : (
-        <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption={`AI usage by ${lowerLabel(GROUP_LABELS[groupBy])}`}>
+        <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption={`KI-Nutzung nach ${lowerLabel(GROUP_LABELS[groupBy])}`}>
           <thead>
             <tr>
               <HeadCell sizing={sizing} col="name" label={GROUP_LABELS[groupBy]}>
                 {GROUP_LABELS[groupBy]}
               </HeadCell>
-              <HeadCell sizing={sizing} col="requests" label="Requests" className={styles.num}>
-                Requests
+              <HeadCell sizing={sizing} col="requests" label="Anfragen" className={styles.num}>
+                Anfragen
               </HeadCell>
-              <HeadCell sizing={sizing} col="input" label="Tokens in" className={styles.num}>
-                Tokens in
+              <HeadCell sizing={sizing} col="input" label="Tokens eingehend" className={styles.num}>
+                Tokens ein
               </HeadCell>
-              <HeadCell sizing={sizing} col="output" label="Tokens out" className={styles.num}>
-                Tokens out
+              <HeadCell sizing={sizing} col="output" label="Tokens ausgehend" className={styles.num}>
+                Tokens aus
               </HeadCell>
-              <HeadCell sizing={sizing} col="cached" label="Cached tokens in" className={styles.num}>
-                Cached in
+              <HeadCell sizing={sizing} col="cached" label="Gecachte Tokens eingehend" className={styles.num}>
+                Gecacht ein
               </HeadCell>
               {costVisible ? (
-                <HeadCell sizing={sizing} col="cost" label="Cost" className={styles.num}>
-                  Cost
+                <HeadCell sizing={sizing} col="cost" label="Kosten" className={styles.num}>
+                  Kosten
                 </HeadCell>
               ) : null}
             </tr>
@@ -384,7 +384,7 @@ function UsageSection({ slug, usage, groupBy, costVisible, options }: { slug: st
           <tbody>{usage.groups.flatMap((g) => [row(g, false), ...g.children.map((c) => row(c, true))])}</tbody>
           <tfoot>
             <tr>
-              <td {...td("name")}>Total</td>
+              <td {...td("name")}>Summe</td>
               <td {...td("requests", styles.num)}>{fig(usage.totals.requests, usage.totals.link)}</td>
               <td {...td("input", styles.num)}>{fig(usage.totals.inputTokens, usage.totals.link)}</td>
               <td {...td("output", styles.num)}>{fig(usage.totals.outputTokens, usage.totals.link)}</td>
@@ -470,7 +470,7 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
           {rollup && !child && g.children.length > 0 ? (
             <IconButton
               size="sm"
-              label={open.has(g.key) ? `Hide the clients under ${g.label}` : `Show the clients under ${g.label}`}
+              label={open.has(g.key) ? `Kunden unter ${g.label} ausblenden` : `Kunden unter ${g.label} anzeigen`}
               aria-expanded={open.has(g.key)}
               icon={open.has(g.key) ? <IconChevronDown /> : <IconNext size={14} />}
               onClick={(e) => {
@@ -482,7 +482,7 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
           ) : null}
           <GroupMark group={g} options={options} />
           <Truncate text={g.label} />
-          {g.own ? <span className={styles.ownNote}>own projects</span> : null}
+          {g.own ? <span className={styles.ownNote}>eigene Projekte</span> : null}
         </span>
       </td>
       <td {...td("hours", styles.num)}>
@@ -502,7 +502,7 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
             part={g.billableMinutes}
             max={max}
             width={160}
-            label={`${hours(g.minutes)} hours, ${hours(g.billableMinutes)} billable`}
+            label={`${hours(g.minutes)} Stunden, ${hours(g.billableMinutes)} abrechenbar`}
           />
         )}
       </td>
@@ -511,27 +511,27 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
     </tr>
   );
   return (
-    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption={`Hours by ${lowerLabel(GROUP_LABELS[groups.groupBy])}`}>
+    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption={`Stunden nach ${lowerLabel(GROUP_LABELS[groups.groupBy])}`}>
       <thead>
         <tr>
           <HeadCell sizing={sizing} col="name" label={GROUP_LABELS[groups.groupBy]}>
             {GROUP_LABELS[groups.groupBy]}
           </HeadCell>
-          <HeadCell sizing={sizing} col="hours" label="Hours" className={styles.num}>
-            Hours
+          <HeadCell sizing={sizing} col="hours" label="Stunden" className={styles.num}>
+            Stunden
           </HeadCell>
-          <HeadCell sizing={sizing} col="billable" label="Billable hours" className={styles.num}>
-            Billable hours
+          <HeadCell sizing={sizing} col="billable" label="Abrechenbare Stunden" className={styles.num}>
+            Abrechenbare Stunden
           </HeadCell>
-          <HeadCell sizing={sizing} col="bar" label="Hours bar">
-            <span className="visually-hidden">Hours, billable part darker</span>
+          <HeadCell sizing={sizing} col="bar" label="Stundenbalken">
+            <span className="visually-hidden">Stunden, abrechenbarer Anteil dunkler</span>
           </HeadCell>
-          <HeadCell sizing={sizing} col="share" label="Billable share" className={styles.num}>
-            Billable share
+          <HeadCell sizing={sizing} col="share" label="Abrechenbarer Anteil" className={styles.num}>
+            Abrechenbarer Anteil
           </HeadCell>
           {moneyVisible ? (
-            <HeadCell sizing={sizing} col="amount" label="Billable amount" className={styles.num}>
-              Billable amount
+            <HeadCell sizing={sizing} col="amount" label="Abrechenbarer Betrag" className={styles.num}>
+              Abrechenbarer Betrag
             </HeadCell>
           ) : null}
         </tr>
@@ -541,7 +541,7 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
       </tbody>
       <tfoot>
         <tr>
-          <td {...td("name")}>Total</td>
+          <td {...td("name")}>Summe</td>
           <td {...td("hours", styles.num)}>{hours(groups.totals.minutes)}</td>
           <td {...td("billable", styles.num)}>{hours(groups.totals.billableMinutes)}</td>
           <td {...td("bar")} />
@@ -561,13 +561,13 @@ function GroupsTable({ slug, report, options, rollup }: { slug: string; report: 
  * scrolls sideways.
  */
 const SORT_LABELS: { col: string; key: TimeSort | null; label: string; num?: boolean; spec: Omit<ColumnSpec, "key"> }[] = [
-  { col: "date", key: "date", label: "Date", spec: { width: 76, sticky: true } },
+  { col: "date", key: "date", label: "Datum", spec: { width: 76, sticky: true } },
   { col: "person", key: "person", label: "Person", spec: { width: 160, min: 120, sticky: true, hide: "phone" } },
-  { col: "client", key: "client", label: "Client", spec: { min: 150 } },
-  { col: "project", key: "project", label: "Project", spec: { width: 160, min: 120, hide: "phone" } },
-  { col: "task", key: "task", label: "Task", spec: { width: 112, min: 96, hide: "tablet" } },
-  { col: "note", key: null, label: "Note", spec: { min: 150, hide: "tablet" } },
-  { col: "minutes", key: "minutes", label: "Hours", num: true, spec: { width: 72 } },
+  { col: "client", key: "client", label: "Kunde", spec: { min: 150 } },
+  { col: "project", key: "project", label: "Projekt", spec: { width: 160, min: 120, hide: "phone" } },
+  { col: "task", key: "task", label: "Aufgabe", spec: { width: 112, min: 96, hide: "tablet" } },
+  { col: "note", key: null, label: "Notiz", spec: { min: 150, hide: "tablet" } },
+  { col: "minutes", key: "minutes", label: "Stunden", num: true, spec: { width: 72 } },
 ];
 
 function canEdit(row: TimeEntryRow, options: ReportOptions): boolean {
@@ -658,7 +658,7 @@ function EntriesTable({
         type="button"
         className={styles.sortButton}
         data-active={active ? "" : undefined}
-        aria-label={`Sort by ${s.label.toLowerCase()}${active ? (entries.desc ? ", descending" : ", ascending") : ""}`}
+        aria-label={`Nach ${s.label} sortieren${active ? (entries.desc ? ", absteigend" : ", aufsteigend") : ""}`}
         onClick={() => go({ sort: s.key === "date" ? null : s.key, dir: active && entries.desc ? "asc" : null })}
       >
         {s.label}
@@ -672,7 +672,7 @@ function EntriesTable({
       sizing={sizing}
       cardClassName={styles.card}
       className={styles.table}
-      caption="Entries"
+      caption="Einträge"
       after={
         <>
           <Pager first={first} last={last} total={entries.total} totalMinutes={entries.totalMinutes} page={page} pages={pages} />
@@ -686,20 +686,20 @@ function EntriesTable({
               if (!dialog) return;
               const memberId = dialog.entry.memberId;
               setDialog(null);
-              void write(values, entry?.id, memberId).then((ok) => ok && toast.show({ message: "Entry saved." }));
+              void write(values, entry?.id, memberId).then((ok) => ok && toast.show({ message: "Eintrag gespeichert." }));
             }}
             onDuplicate={(values) => {
               if (!dialog) return;
               const memberId = dialog.entry.memberId;
               setDialog(null);
-              void write(values, undefined, memberId).then((ok) => ok && toast.show({ message: "Entry duplicated." }));
+              void write(values, undefined, memberId).then((ok) => ok && toast.show({ message: "Eintrag dupliziert." }));
             }}
             onDelete={(entry) => {
               setDialog(null);
               void deleteEntry(slug, entry.id).then((res) => {
                 if (!res.ok) toast.show({ message: res.error, tone: "error" });
                 else {
-                  toast.show({ message: "Entry deleted." });
+                  toast.show({ message: "Eintrag gelöscht." });
                   router.refresh();
                 }
               });
@@ -723,12 +723,12 @@ function EntriesTable({
               </HeadCell>
             ))}
             {moneyVisible ? (
-              <HeadCell sizing={sizing} col="amount" label="Amount" className={styles.num}>
-                Amount
+              <HeadCell sizing={sizing} col="amount" label="Betrag" className={styles.num}>
+                Betrag
               </HeadCell>
             ) : null}
-            <HeadCell sizing={sizing} col="edit" label="Edit">
-              <span className="visually-hidden">Edit</span>
+            <HeadCell sizing={sizing} col="edit" label="Bearbeiten">
+              <span className="visually-hidden">Bearbeiten</span>
             </HeadCell>
           </tr>
         </thead>
@@ -757,12 +757,12 @@ function EntriesTable({
               <td {...td("note", styles.noteCell)}>
                 {r.asanaTaskGid ? (
                   <span className={styles.nameCell}>
-                    <Tooltip label={`Open the Asana task ${r.asanaTaskName ?? ""}`.trim()}>
+                    <Tooltip label={`Asana-Aufgabe ${r.asanaTaskName ?? ""} öffnen`.trim()}>
                       <a
                         href={`https://app.asana.com/0/0/${r.asanaTaskGid}`}
                         target="_blank"
                         rel="noopener noreferrer"
-                        aria-label={`Open the Asana task ${r.asanaTaskName ?? ""}`.trim()}
+                        aria-label={`Asana-Aufgabe ${r.asanaTaskName ?? ""} öffnen`.trim()}
                         style={{ display: "inline-flex", flex: "none" }}
                       >
                         <AsanaMark size={14} />
@@ -783,7 +783,7 @@ function EntriesTable({
                   <span className={styles.rowEdit}>
                     <IconButton
                       size="sm"
-                      label={`Edit entry from ${dayName(r.date)}`}
+                      label={`Eintrag vom ${dayName(r.date)} bearbeiten`}
                       icon={<IconEdit size={16} />}
                       loading={opening === r.id}
                       onClick={() => void open(r)}
@@ -804,14 +804,14 @@ function Pager({ first, last, total, totalMinutes, page, pages }: { first: numbe
   return (
       <div className={styles.pager}>
         <span className="tabular">
-          {first} to {last} of {total} {total === 1 ? "entry" : "entries"}, {hours(totalMinutes)} hours
+          {first} bis {last} von {total} {total === 1 ? "Eintrag" : "Einträgen"}, {hours(totalMinutes)} Stunden
         </span>
         {pages > 1 ? (
           <span className={styles.pagerButtons}>
             <IconButton
               size="sm"
               variant="secondary"
-              label="Previous page"
+              label="Vorherige Seite"
               icon={<IconPrevious size={16} />}
               disabled={page <= 1}
               onClick={() => go({ page: page - 1 > 1 ? String(page - 1) : null }, { keep: true })}
@@ -819,7 +819,7 @@ function Pager({ first, last, total, totalMinutes, page, pages }: { first: numbe
             <IconButton
               size="sm"
               variant="secondary"
-              label="Next page"
+              label="Nächste Seite"
               icon={<IconNext size={16} />}
               disabled={page >= pages}
               onClick={() => go({ page: String(page + 1) }, { keep: true })}

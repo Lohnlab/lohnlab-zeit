@@ -1,4 +1,7 @@
-/* Fields are solid white on paper, with the website's thin warm black edge. */
+/*
+  macOS text fields (Apple HIG / apple-design skill).
+  Soft fill, thin edge, control radius. Focus uses the brand ring.
+*/
 
 .field {
   display: grid;
@@ -38,6 +41,16 @@
   min-width: 0;
 }
 
+.controlRow {
+  position: relative;
+  display: grid;
+  min-width: 0;
+}
+
+.withAccessory {
+  padding-right: calc(var(--space-3) + 28px);
+}
+
 .input {
   width: 100%;
   min-width: 0;
@@ -45,7 +58,7 @@
   padding: 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-ui);
-  background: var(--surface);
+  background: var(--control-fill);
   box-shadow: inset 0 0 0 1px var(--line-field);
   color: var(--text);
   font-size: var(--text-base);
@@ -61,11 +74,13 @@
 }
 
 .input:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 40%, transparent);
+  background: var(--control-fill-hover);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 28%, transparent);
 }
 
 .input:focus {
   outline: none;
+  background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--focus), 0 0 0 3px var(--accent-soft);
 }
 
@@ -87,7 +102,7 @@
 .textarea {
   height: auto;
   min-height: 80px;
-  padding: 6px var(--space-3);
+  padding: 8px var(--space-3);
   resize: vertical;
 }
 

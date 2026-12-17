@@ -60,8 +60,8 @@ button {
 }
 
 ::selection {
-  background: var(--lavender-200);
-  color: var(--warm-black);
+  background: var(--accent-soft);
+  color: var(--text);
 }
 
 .tabular {

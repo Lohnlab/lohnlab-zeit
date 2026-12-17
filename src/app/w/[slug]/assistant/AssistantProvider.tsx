@@ -70,7 +70,7 @@ export function useAssistant(): AssistantApi | null {
 const MAX_STORED = 200;
 
 /** A date as the proposal card writes it, such as "Mon, Nov 30". */
-const DAY = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const DAY = new Intl.DateTimeFormat("de-DE", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 
 function readStored(key: string, userId: string): StoredConversation | null {
   try {

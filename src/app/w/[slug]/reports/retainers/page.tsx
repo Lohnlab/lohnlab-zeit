@@ -13,7 +13,7 @@ import { ReportError } from "../_parts/states";
 import { param } from "../_parts/format";
 import { RetainersReport, type ContractFilter, type StatusFilter } from "./RetainersReport";
 
-export const metadata: Metadata = { title: "Retainers" };
+export const metadata: Metadata = { title: "Retainer" };
 
 export const instant = false;
 
@@ -38,7 +38,7 @@ export default async function RetainersPage({ params, searchParams }: PageProps<
     loadReportOptions(slug),
     loadRenewalsReport(slug),
   ]);
-  if (!result.ok) return <ReportError title="Retainers" message={result.error} />;
+  if (!result.ok) return <ReportError title="Retainer" message={result.error} />;
   // The Contract column is left out when the contracts could not be read.
   const contracts = renewals.ok ? Object.fromEntries(renewals.report.rows.map((r) => [r.projectId, r])) : null;
   return (

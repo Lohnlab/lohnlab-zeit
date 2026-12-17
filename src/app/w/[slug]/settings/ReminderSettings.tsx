@@ -11,8 +11,8 @@ import styles from "../_manage/manage.module.css";
 
 export type ReminderSettingsValue = { enabled: boolean; weekday: number; hour: number; thresholdPercent: number };
 
-const DAYS = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
-const hourLabel = (h: number) => `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "AM" : "PM"}`;
+const DAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
+const hourLabel = (h: number) => `${String(h).padStart(2, "0")}:00`;
 
 /** Settings > Timesheet reminder: on or off, the day and hour in the workspace's time zone, and the threshold. */
 export function ReminderSettings({ slug, canEdit, value, emailOn, timezone }: { slug: string; canEdit: boolean; value: ReminderSettingsValue; emailOn: boolean; timezone: string }) {
@@ -27,17 +27,17 @@ export function ReminderSettings({ slug, canEdit, value, emailOn, timezone }: { 
         e.preventDefault();
         setError(null);
         run(() => saveReminderSettings(slug, { enabled: s.enabled, weekday: s.weekday, hour: s.hour, thresholdPercent: s.threshold }), {
-          success: "Reminder settings saved.",
+          success: "Erinnerungseinstellungen gespeichert.",
           onError: setError,
         });
       }}
     >
-      <Switch label="Send timesheet reminders" text="Send timesheet reminders" checked={s.enabled} disabled={off} onChange={(on) => setS({ ...s, enabled: on })} />
+      <Switch label="Zeiterfassungserinnerungen senden" text="Zeiterfassungserinnerungen senden" checked={s.enabled} disabled={off} onChange={(on) => setS({ ...s, enabled: on })} />
       <div className={styles.formRow}>
-        <Field label="Day">
+        <Field label="Tag">
           <Select value={String(s.weekday)} disabled={off || !s.enabled} onChange={(e) => setS({ ...s, weekday: Number(e.target.value) })} options={DAYS.map((d, i) => ({ value: String(i), label: d }))} />
         </Field>
-        <Field label="Time" hint={timezone}>
+        <Field label="Uhrzeit" hint={timezone}>
           <Select
             value={String(s.hour)}
             disabled={off || !s.enabled}
@@ -45,20 +45,20 @@ export function ReminderSettings({ slug, canEdit, value, emailOn, timezone }: { 
             options={Array.from({ length: 24 }, (_, h) => ({ value: String(h), label: hourLabel(h) }))}
           />
         </Field>
-        <Field label="Remind when short by more than" hint="Percent of the week's capacity">
+        <Field label="Erinnern bei Unterschreitung um mehr als" hint="Prozent der Wochenkapazität">
           <Input value={s.threshold} inputMode="numeric" disabled={off || !s.enabled} onChange={(e) => setS({ ...s, threshold: e.target.value })} />
         </Field>
       </div>
       <p className={styles.note}>
         {emailOn
-          ? "Each person who tracks time gets one email for the week when their logged hours are short of their capacity, less holidays and time off. Each person can turn their reminder off in the account menu."
-          : "Email delivery is not set up, so no reminder is sent."}
+          ? "Jede Person mit Zeiterfassung erhält eine E-Mail für die Woche, wenn die erfassten Stunden unter der Kapazität liegen (abzüglich Feiertage und Abwesenheit). Die Erinnerung kann im Kontomenü abgeschaltet werden."
+          : "E-Mail-Versand ist nicht eingerichtet, daher wird keine Erinnerung gesendet."}
       </p>
       <FormError error={error} />
       {canEdit ? (
         <div>
           <Button type="submit" loading={pending}>
-            Save reminders
+            Erinnerungen speichern
           </Button>
         </div>
       ) : null}

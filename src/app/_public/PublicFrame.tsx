@@ -18,8 +18,8 @@ export function BrandLink() {
 /** Datenschutz, Impressum and the MIT source, for public pages and sign-in. With docs, Docs first. */
 export function LegalLinks({ className, docs = false }: { className?: string; docs?: boolean }) {
   return (
-    <nav aria-label={docs ? "Docs and legal" : "Legal"} className={[styles.legalLinks, className ?? ""].filter(Boolean).join(" ")}>
-      {docs ? <Link href="/docs">Docs</Link> : null}
+    <nav aria-label={docs ? "Docs und Rechtliches" : "Rechtliches"} className={[styles.legalLinks, className ?? ""].filter(Boolean).join(" ")}>
+      {docs ? <Link href="/docs">Dokumentation</Link> : null}
       <a href={LOHNLAB_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
         Datenschutz
       </a>
@@ -42,7 +42,7 @@ export function PublicFrame({ children, wide = false }: { children: ReactNode; w
           <span className={styles.headerLinks}>
             <DemoLink className={styles.headerLink} />
             <Link href="/sign-in" className={styles.headerLink}>
-              Sign in
+              Anmelden
             </Link>
           </span>
         ) : null}

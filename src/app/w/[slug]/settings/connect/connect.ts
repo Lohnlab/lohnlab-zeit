@@ -6,19 +6,19 @@ import { scopeAllowed } from "@/server/usage/tokens";
 export type Role = "owner" | "admin" | "manager" | "member";
 
 export const ASSISTANTS = [
-  { id: "claude", name: "Claude (connector with sign-in)" },
+  { id: "claude", name: "Claude (Connector mit Anmeldung)" },
   { id: "claude-code", name: "Claude Code" },
-  { id: "claude-desktop", name: "Claude desktop app" },
+  { id: "claude-desktop", name: "Claude Desktop-App" },
   { id: "cursor", name: "Cursor" },
   { id: "vscode", name: "VS Code" },
-  { id: "other", name: "Another assistant" },
+  { id: "other", name: "Anderer Assistent" },
 ] as const;
 export type AssistantId = (typeof ASSISTANTS)[number]["id"];
 
 export const ACCESS = [
-  { id: "read", label: "Read only" },
-  { id: "time", label: "Read, and log time" },
-  { id: "all", label: "Read and change everything I can" },
+  { id: "read", label: "Nur lesen" },
+  { id: "time", label: "Lesen und Zeit erfassen" },
+  { id: "all", label: "Alles lesen und ändern, was ich darf" },
 ] as const;
 export type AccessId = (typeof ACCESS)[number]["id"];
 
@@ -38,22 +38,23 @@ export function accessFor(role: Role): (typeof ACCESS)[number][] {
   return ACCESS.filter((a) => a.id !== "all" || scopesFor("all", role, false).length > 2);
 }
 
-const SUFFIX = " connection";
+const SUFFIX = " Verbindung";
+const LEGACY_SUFFIX = " connection";
 
 export function connectionName(assistant: AssistantId): string {
   const a = ASSISTANTS.find((x) => x.id === assistant);
-  return `${a && a.id !== "other" ? a.name : "AI assistant"}${SUFFIX}`;
+  return `${a && a.id !== "other" ? a.name : "KI-Assistent"}${SUFFIX}`;
 }
 
 export function isConnection(tokenName: string): boolean {
-  return tokenName.endsWith(SUFFIX);
+  return tokenName.endsWith(SUFFIX) || tokenName.endsWith(LEGACY_SUFFIX);
 }
 
 /** What a connection's scopes let it do, in the words of the access levels. */
 export function accessLabel(scopes: string[]): string {
   const writes = scopes.filter((s) => WRITES.includes(s));
-  const base = writes.length === 0 ? "Read only" : writes.length === 1 && writes[0] === "time:write" ? "Read, and log time" : "Read and change";
-  return scopes.includes("rates:read") ? `${base}, with rates` : base;
+  const base = writes.length === 0 ? "Nur lesen" : writes.length === 1 && writes[0] === "time:write" ? "Lesen und Zeit erfassen" : "Lesen und ändern";
+  return scopes.includes("rates:read") ? `${base}, mit Sätzen` : base;
 }
 
 /**
@@ -65,17 +66,17 @@ export function signInSteps(assistant: AssistantId): { you: string[]; organizati
   if (assistant !== "claude") return null;
   return {
     you: [
-      "In Claude, open Customize, then Connectors (claude.ai/customize/connectors).",
-      "Click + Add, then Add custom connector.",
-      "Paste the server address below and click Continue.",
-      "Under Sign-in method choose OAuth, then Automatic registration (DCR).",
-      "Click Add, then Connect. The time tracker opens: choose the access and click Allow.",
+      "Öffne in Claude „Customize“, dann „Connectors“ (claude.ai/customize/connectors).",
+      "Klicke auf „+ Add“, dann „Add custom connector“.",
+      "Füge die Serveradresse unten ein und klicke auf „Continue“.",
+      "Unter „Sign-in method“ wähle „OAuth“, dann „Automatic registration (DCR)“.",
+      "Klicke auf „Add“, dann „Connect“. LohnLab Zeit öffnet sich: wähle den Zugriff und klicke auf „Allow“.",
     ],
     organization: [
-      "An owner opens Organization settings, then Connectors, and clicks Add.",
-      "Hover over Custom, select Web, paste the server address below and click Continue.",
-      "Choose OAuth, then Automatic registration (DCR), and click Add.",
-      "Each person opens Connectors in Claude, clicks Connect on it, and allows it here. Each connection has that person's access.",
+      "Ein Inhaber öffnet „Organization settings“, dann „Connectors“, und klickt auf „Add“.",
+      "Fahr über „Custom“, wähle „Web“, füge die Serveradresse unten ein und klicke auf „Continue“.",
+      "Wähle „OAuth“, dann „Automatic registration (DCR)“, und klicke auf „Add“.",
+      "Jede Person öffnet „Connectors“ in Claude, klickt dort auf „Connect“ und erlaubt den Zugriff hier. Jede Verbindung hat den Zugriff dieser Person.",
     ],
   };
 }
@@ -89,33 +90,33 @@ export function setupFor(assistant: AssistantId, url: string, token: string): Se
   switch (assistant) {
     case "claude-code":
       return {
-        step: "Run this in a terminal.",
+        step: "Führe dies in einem Terminal aus.",
         text: `claude mcp add --transport http --scope user time-tracker ${url} --header "Authorization: ${header}"`,
-        copyLabel: "Copy the command",
+        copyLabel: "Befehl kopieren",
       };
     case "claude-desktop":
       return {
-        step: "In Claude, open Settings, Developer, Edit Config. Add this to the file, then restart Claude. It needs Node.js on the computer.",
+        step: "Öffne in Claude „Settings“, „Developer“, „Edit Config“. Füge dies in die Datei ein und starte Claude neu. Auf dem Computer wird Node.js benötigt.",
         text: json({ mcpServers: { "time-tracker": { command: "npx", args: ["-y", "mcp-remote", url, "--header", "Authorization:${AUTH_HEADER}"], env: { AUTH_HEADER: header } } } }),
-        copyLabel: "Copy the settings",
+        copyLabel: "Einstellungen kopieren",
       };
     case "cursor":
       return {
-        step: "Add this to ~/.cursor/mcp.json.",
+        step: "Füge dies in ~/.cursor/mcp.json ein.",
         text: json({ mcpServers: { "time-tracker": { url, headers: { Authorization: header } } } }),
-        copyLabel: "Copy the settings",
+        copyLabel: "Einstellungen kopieren",
       };
     case "vscode":
       return {
-        step: "Add this to .vscode/mcp.json, or run MCP: Open User Configuration.",
+        step: "Füge dies in .vscode/mcp.json ein, oder führe „MCP: Open User Configuration“ aus.",
         text: json({ servers: { "time-tracker": { type: "http", url, headers: { Authorization: header } } } }),
-        copyLabel: "Copy the settings",
+        copyLabel: "Einstellungen kopieren",
       };
     default:
       return {
-        step: "Add a remote MCP server (HTTP) with this address and header.",
+        step: "Füge einen Remote-MCP-Server (HTTP) mit dieser Adresse und diesem Header hinzu.",
         text: `URL: ${url}\nHeader: Authorization: ${header}`,
-        copyLabel: "Copy the address and header",
+        copyLabel: "Adresse und Header kopieren",
       };
   }
 }

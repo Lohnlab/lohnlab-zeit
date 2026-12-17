@@ -46,16 +46,16 @@ export function invitationEmail(i: InvitationInput): { subject: string; text: st
   const workspace = cleanEmailName(i.workspaceName) || "(no name)";
   const inviter = cleanEmailName(i.inviterName) || "(no name)";
   const by = i.inviterEmail ? `${inviter} (${i.inviterEmail})` : inviter;
-  const subject = `You are invited to a workspace on ${i.productName}`;
+  const subject = `Einladung zu einem Workspace auf ${i.productName}`;
   const head = [
-    `You are invited to a workspace on ${i.productName}.`,
+    `Du bist zu einem Workspace auf ${i.productName} eingeladen.`,
     `Workspace: ${workspace}`,
-    `Invited by: ${by}`,
-    "These names were entered by the person who invited you.",
-    `To join, sign in with Google using this email address, ${i.email}.`,
+    `Eingeladen von: ${by}`,
+    "Diese Namen hat die einladende Person eingetragen.",
+    `Zum Beitreten melde dich mit Google und dieser E-Mail-Adresse an: ${i.email}.`,
   ];
-  const tail = "If you do not know the person who invited you, you can ignore this email.";
-  const text = [...head, "", `Sign in: ${i.link}`, "", tail, ""].join("\n");
-  const html = plainHtml(head, { href: i.link, label: `Sign in to ${i.productName}` }, [tail]);
+  const tail = "Wenn du die einladende Person nicht kennst, kannst du diese E-Mail ignorieren.";
+  const text = [...head, "", `Anmelden: ${i.link}`, "", tail, ""].join("\n");
+  const html = plainHtml(head, { href: i.link, label: `Bei ${i.productName} anmelden` }, [tail]);
   return { subject, text, html };
 }

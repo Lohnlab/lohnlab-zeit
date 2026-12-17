@@ -81,8 +81,8 @@ describe("project color tokens", () => {
     }
   });
 
-  it("gives the first six light colors warm black text", () => {
+  it("gives the first six light colors ink text", () => {
     const light = blocks()[0];
-    for (let n = 1; n <= 6; n++) expect(light[`${n}-text`]).toBe("#1f201b");
+    for (let n = 1; n <= 6; n++) expect(light[`${n}-text`]).toBe("#1d1d1f");
   });
 });

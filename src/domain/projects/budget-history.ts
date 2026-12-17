@@ -15,15 +15,15 @@ export type BudgetChangeRow = {
 
 function hoursWord(minutes: number): string {
   const h = Math.round((minutes / 60) * 100) / 100;
-  return `${h.toLocaleString("en-US", { maximumFractionDigits: 2 })} ${h === 1 ? "hour" : "hours"}`;
+  return `${h.toLocaleString("de-DE", { maximumFractionDigits: 2 })} ${h === 1 ? "hour" : "hours"}`;
 }
 
 function dollars(cents: number): string {
-  return `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+  return `$${Math.round(cents / 100).toLocaleString("de-DE")}`;
 }
 
 export function longDateText(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
 }
 
 /**

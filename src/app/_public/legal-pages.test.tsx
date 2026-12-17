@@ -98,9 +98,9 @@ describe("home page", () => {
     const { default: Home } = await import("../page");
     const html = renderToStaticMarkup(<Home />);
     const t = text(html);
-    expect(t).toContain("Time tracking for an agency team");
-    expect(t).toContain("Can read your calendar events to suggest time entries, only if you connect it.");
-    expect(t).toContain("Sign in");
+    expect(t).toContain("Zeiterfassung für dein Projektteam");
+    expect(t).toContain("Liest auf Wunsch deine Kalendereinträge");
+    expect(t).toContain("Anmelden");
     expect(t).toContain("Datenschutz");
     expect(html).toContain("https://lohnlab.de/datenschutz");
     expect(t).toContain("Impressum");

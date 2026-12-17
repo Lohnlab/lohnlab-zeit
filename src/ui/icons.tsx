@@ -82,6 +82,7 @@ import {
   ChartLine,
   Globe,
   CalendarDays,
+  Eye,
   EyeOff,
   Ban,
   ReceiptText,
@@ -93,6 +94,9 @@ import {
   Contact,
   Paperclip,
   Undo2,
+  Sun,
+  Moon,
+  Monitor,
 } from "lucide-react";
 
 function make(Glyph: LucideIcon, defaultSize = 16) {
@@ -180,6 +184,8 @@ export const IconTree = make(ListTree);
 
 /* Google Calendar suggestions */
 export const IconCalendarEvent = make(CalendarDays);
+export const IconEye = make(Eye);
+export const IconEyeOff = make(EyeOff);
 /** "Not work": hide one calendar event. */
 export const IconNotWork = make(EyeOff);
 /** "Never suggest events named ...". */
@@ -211,3 +217,8 @@ export const IconWriteOff = make(CircleSlash);
 export const IconContacts = make(Contact);
 export const IconReceipt = make(Paperclip);
 export const IconReturnToDraft = make(Undo2);
+
+/* Appearance (color mode in the account menu). */
+export const IconSun = make(Sun, 14);
+export const IconMoon = make(Moon, 14);
+export const IconMonitor = make(Monitor, 14);

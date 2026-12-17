@@ -27,22 +27,22 @@ export function ProjectStatusLabel({ status }: { status: ProjectStatus }) {
   );
 }
 
-/** "Total fee" for a fixed-fee project, "Cap" for an hourly one. */
-export function feeWord(type: string): "Total fee" | "Cap" {
-  return type === "hourly" ? "Cap" : "Total fee";
+/** "Gesamtgebühr" for a fixed-fee project, "Obergrenze" for an hourly one. */
+export function feeWord(type: string): "Gesamtgebühr" | "Obergrenze" {
+  return type === "hourly" ? "Obergrenze" : "Gesamtgebühr";
 }
 
 /** Where fee per hour worked takes its fee from, as the label beside the figure. */
 export function feeSourceWord(source: string): string {
   switch (source) {
     case "total_fee":
-      return "Total fee";
+      return "Gesamtgebühr";
     case "billed":
-      return "Billed";
+      return "Abgerechnet";
     case "rate":
-      return "At rate";
+      return "Zum Satz";
     case "mixed":
-      return "Billed and at rate";
+      return "Abgerechnet und zum Satz";
     default:
       return "";
   }

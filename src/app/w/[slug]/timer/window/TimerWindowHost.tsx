@@ -153,7 +153,7 @@ export function TimerWindowProvider({
 export function TimerWindowButton() {
   const host = useContext(HostContext);
   if (!host || host.support === "none") return null;
-  const label = host.open ? "Close timer window" : "Open timer window";
+  const label = host.open ? "Timerfenster schließen" : "Timerfenster öffnen";
   return (
     <span className={styles.button}>
       <IconButton

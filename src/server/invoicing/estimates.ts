@@ -132,7 +132,7 @@ function headerRow(h: Partial<EstimateHeader>): Record<string, unknown> | string
   for (const [k, col, max] of [["number", "number", 40], ["purchaseOrder", "purchase_order", 100], ["subject", "subject", 200], ["notes", "notes", 5000]] as const) {
     const v = h[k];
     if (v === undefined) continue;
-    if (typeof v !== "string" || v.length > max) return `Keep it under ${max.toLocaleString("en-US")} characters.`;
+    if (typeof v !== "string" || v.length > max) return `Keep it under ${max.toLocaleString("de-DE")} characters.`;
     row[col] = k === "number" ? v.trim() : v;
   }
   for (const [k, col] of [["taxPercent", "tax_percent"], ["tax2Percent", "tax2_percent"], ["discountPercent", "discount_percent"]] as const) {

@@ -41,21 +41,21 @@ export type TaskRow = {
 export type TaskGroupRow = { id: string; name: string; kind: "client_work" | "internal" | "time_off"; sortOrder: number };
 
 const KIND_OF: Record<TaskGroupRow["kind"], TaskKind> = { client_work: "client", internal: "internal", time_off: "time_off" };
-const KIND_LABEL: Record<TaskGroupRow["kind"], string> = { client_work: "Client work", internal: "Internal", time_off: "Time off" };
+const KIND_LABEL: Record<TaskGroupRow["kind"], string> = { client_work: "Kundenarbeit", internal: "Intern", time_off: "Abwesenheit" };
 
 /** An active project whose task list is not the standard list for its kind. */
 export type OffListProject = { id: string; name: string; clientName: string; missing: number; extra: number };
 
 const KINDS: { kind: TaskKind; title: string; lead: (n: number) => string }[] = [
-  { kind: "client", title: "Client work", lead: (n) => `Every client project lists these ${n} tasks.` },
-  { kind: "internal", title: "Internal", lead: (n) => `Every internal project lists these ${n} tasks.` },
-  { kind: "time_off", title: "Time off", lead: (n) => `The time off project lists these ${n} tasks.` },
+  { kind: "client", title: "Kundenarbeit", lead: (n) => `Jedes Kundenprojekt listet diese ${n} Aufgaben.` },
+  { kind: "internal", title: "Intern", lead: (n) => `Jedes interne Projekt listet diese ${n} Aufgaben.` },
+  { kind: "time_off", title: "Abwesenheit", lead: (n) => `Das Abwesenheitsprojekt listet diese ${n} Aufgaben.` },
 ];
 
 const NOTICE_ROWS = 5;
 
 const hours = (minutes: number) =>
-  (minutes / 60).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+  (minutes / 60).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 
@@ -91,7 +91,7 @@ export function TasksScreen({
   const moveGroup = (id: string, to: number) => {
     const ids = ordered.map((g) => g.id).filter((x) => x !== id);
     ids.splice(Math.max(0, Math.min(ids.length, to)), 0, id);
-    run(() => reorderTaskGroups(slug, ids), { success: "Group order saved." });
+    run(() => reorderTaskGroups(slug, ids), { success: "Gruppenreihenfolge gespeichert." });
   };
   const onDrop = (e: React.DragEvent, target: TaskGroupRow) => {
     e.preventDefault();
@@ -100,7 +100,7 @@ export function TasksScreen({
     if (data.startsWith("task:")) {
       const task = rows.find((r) => r.id === data.slice(5));
       if (task && task.groupId !== target.id) {
-        run(() => moveTaskToGroup(slug, task.id, target.id), { success: `Moved ${task.name} to ${target.name}.` });
+        run(() => moveTaskToGroup(slug, task.id, target.id), { success: `${task.name} nach ${target.name} verschoben.` });
       }
     } else if (data.startsWith("group:")) {
       const id = data.slice(6);
@@ -116,31 +116,31 @@ export function TasksScreen({
   const archived = rows.filter((r) => r.archived).sort((a, b) => a.name.localeCompare(b.name));
 
   const move = (r: TaskRow, direction: "up" | "down") =>
-    run(() => moveTask(slug, r.id, direction), { success: `Moved ${r.name} ${direction}.` });
+    run(() => moveTask(slug, r.id, direction), { success: `${r.name} ${direction === "up" ? "nach oben" : "nach unten"} verschoben.` });
 
   const archivedColumns: TableColumn<TaskRow>[] = [
-    { key: "name", header: "Task", render: (r) => <Truncate text={r.name} /> },
+    { key: "name", header: "Aufgabe", render: (r) => <Truncate text={r.name} /> },
     {
       key: "merged",
-      header: "Merged into",
+      header: "Zusammengeführt in",
       width: "200px",
-      render: (r) => (r.mergedInto ? <Truncate text={r.mergedInto} /> : <span className={manage.faint}>Not merged</span>),
+      render: (r) => (r.mergedInto ? <Truncate text={r.mergedInto} /> : <span className={manage.faint}>Nicht zusammengeführt</span>),
     },
-    { key: "projects", header: "Projects", width: "96px", numeric: true, hideOnMobile: true, render: (r) => r.projects },
+    { key: "projects", header: "Projekte", width: "96px", numeric: true, hideOnMobile: true, render: (r) => r.projects },
     {
       key: "actions",
-      header: <span className="visually-hidden">Actions</span>,
-      label: "Actions",
+      header: <span className="visually-hidden">Aktionen</span>,
+      label: "Aktionen",
       fixed: true,
       width: "64px",
       render: (r) => (
         <div className={manage.rowActions}>
           <IconButton
             size="sm"
-            label={`Restore ${r.name}`}
+            label={`${r.name} wiederherstellen`}
             icon={<IconRestore size={16} />}
             disabled={pending}
-            onClick={() => run(() => archiveTask(slug, r.id, false), { success: `Restored ${r.name}.` })}
+            onClick={() => run(() => archiveTask(slug, r.id, false), { success: `${r.name} wiederhergestellt.` })}
           />
         </div>
       ),
@@ -151,23 +151,23 @@ export function TasksScreen({
     <div className={manage.page}>
       <div className={manage.head}>
         <div className={manage.titleBlock}>
-          <h1 className={manage.title}>Tasks</h1>
+          <h1 className={manage.title}>Aufgaben</h1>
           <p className={manage.subtitle}>
-            The kinds of work people log time as. Each task says what belongs in it, so people choose the same one for the
-            same work.
+            Arten der Arbeit, für die Zeit gebucht wird. Jede Aufgabe beschreibt, was dazugehört, damit dieselbe Arbeit
+            immer derselben Aufgabe zugeordnet wird.
           </p>
         </div>
         <div className={manage.actions}>
           {template?.canSwap ? (
-            <Button onClick={() => setTemplateOpen(true)}>Use a different standard list</Button>
+            <Button onClick={() => setTemplateOpen(true)}>Andere Standardliste verwenden</Button>
           ) : null}
           {canManageGroups ? (
             <Button icon={<IconAdd />} onClick={() => setGroupDialog({ key: Date.now(), group: null })}>
-              Add group
+              Gruppe hinzufügen
             </Button>
           ) : null}
           <Button variant="primary" icon={<IconAdd />} onClick={() => editing.start(null)}>
-            Add task
+            Aufgabe hinzufügen
           </Button>
         </div>
       </div>
@@ -177,17 +177,17 @@ export function TasksScreen({
           <div className={styles.noticeHead}>
             <div>
               <h2 id="unmapped-title" className={styles.noticeTitle}>
-                {unmappedImported === 1 ? "1 task from Harvest is not on the standard list" : `${unmappedImported} tasks from Harvest are not on the standard list`}
+                {unmappedImported === 1 ? "1 Aufgabe aus Harvest ist nicht in der Standardliste" : `${unmappedImported} Aufgaben aus Harvest sind nicht in der Standardliste`}
               </h2>
               <p className={styles.noticeText}>
                 {isOwner
-                  ? "Map them to standard tasks so reports group the same work the same way. Entries keep their hours, billable flags and rates."
-                  : "An owner can map them to standard tasks in Settings, Import from Harvest."}
+                  ? "Ordne sie Standardaufgaben zu, damit Berichte dieselbe Arbeit einheitlich gruppieren. Einträge behalten Stunden, Abrechenbarkeit und Sätze."
+                  : "Ein Inhaber kann sie unter Einstellungen, Import aus Harvest, Standardaufgaben zuordnen."}
               </p>
             </div>
             {isOwner ? (
               <Link href={`/w/${slug}/settings/import#step-4`} className={manage.actionLink}>
-                Map imported tasks
+                Importierte Aufgaben zuordnen
               </Link>
             ) : null}
           </div>
@@ -198,12 +198,12 @@ export function TasksScreen({
 
       <div className={manage.toolbar}>
         <Tabs
-          aria-label="Task lists"
+          aria-label="Aufgabenlisten"
           value={tab}
           onChange={setTab}
           items={[
-            { value: "standard", label: "Standard list", count: standard.length },
-            { value: "archived", label: "Archived and merged", count: archived.length },
+            { value: "standard", label: "Standardliste", count: standard.length },
+            { value: "archived", label: "Archiviert und zusammengeführt", count: archived.length },
           ]}
         />
       </div>
@@ -224,9 +224,9 @@ export function TasksScreen({
                     <p className={styles.kindLead}>{lead(tasks.length)}</p>
                   </div>
                   <div className={styles.columns} aria-hidden="true">
-                    <span>Task</span>
-                    <span>Billable by default</span>
-                    <span className={styles.right}>Hours, 90 days</span>
+                    <span>Aufgabe</span>
+                    <span>Standard abrechenbar</span>
+                    <span className={styles.right}>Stunden, 90 Tage</span>
                     <span />
                   </div>
                   {kindGroups.map((g) => {
@@ -254,37 +254,37 @@ export function TasksScreen({
                               draggable
                               onDragStart={(e) => e.dataTransfer.setData("text/plain", `group:${g.id}`)}
                               aria-hidden="true"
-                              title="Drag to reorder"
+                              title="Zum Umsortieren ziehen"
                             >
                               <IconDrag size={14} />
                             </span>
                           ) : null}
                           <h3 className={styles.groupTitle}>{g.name}</h3>
-                          <span className={styles.groupCount}>{inGroup.length === 1 ? "1 task" : `${inGroup.length} tasks`}</span>
+                          <span className={styles.groupCount}>{inGroup.length === 1 ? "1 Aufgabe" : `${inGroup.length} Aufgaben`}</span>
                           {canManageGroups ? (
                             <span className={styles.groupActions}>
-                              <IconButton size="sm" label={`Move ${g.name} up`} icon={<IconMoveUp size={16} />} disabled={pending || index === 0} onClick={() => moveGroup(g.id, index - 1)} />
+                              <IconButton size="sm" label={`${g.name} nach oben`} icon={<IconMoveUp size={16} />} disabled={pending || index === 0} onClick={() => moveGroup(g.id, index - 1)} />
                               <IconButton
                                 size="sm"
-                                label={`Move ${g.name} down`}
+                                label={`${g.name} nach unten`}
                                 icon={<IconMoveDown size={16} />}
                                 disabled={pending || index === ordered.length - 1}
                                 onClick={() => moveGroup(g.id, index + 1)}
                               />
-                              <IconButton size="sm" label={`Rename ${g.name}`} icon={<IconEdit size={16} />} onClick={() => setGroupDialog({ key: Date.now(), group: g })} />
+                              <IconButton size="sm" label={`${g.name} umbenennen`} icon={<IconEdit size={16} />} onClick={() => setGroupDialog({ key: Date.now(), group: g })} />
                               {inGroup.length === 0 && !rows.some((r) => r.groupId === g.id) ? (
                                 <IconButton
                                   size="sm"
-                                  label={`Delete ${g.name}`}
+                                  label={`${g.name} löschen`}
                                   icon={<IconDelete size={16} />}
                                   disabled={pending}
-                                  onClick={() => run(() => deleteTaskGroup(slug, g.id), { success: `Deleted ${g.name}.` })}
+                                  onClick={() => run(() => deleteTaskGroup(slug, g.id), { success: `${g.name} gelöscht.` })}
                                 />
                               ) : null}
                             </span>
                           ) : null}
                         </div>
-                        {inGroup.length === 0 ? <p className={styles.groupEmpty}>No tasks. Drag a task here or choose this group in a task.</p> : null}
+                        {inGroup.length === 0 ? <p className={styles.groupEmpty}>Keine Aufgaben. Zieh eine Aufgabe hierher oder wähl diese Gruppe in einer Aufgabe.</p> : null}
                         <ul className={styles.rows}>
                           {inGroup.map((t, i) => (
                             <TaskLine
@@ -309,10 +309,10 @@ export function TasksScreen({
               <section className={styles.kind} aria-labelledby="kind-other">
                 <div className={styles.kindHead}>
                   <h2 id="kind-other" className={styles.kindTitle}>
-                    Not in the standard list
+                    Nicht in der Standardliste
                   </h2>
                   <p className={styles.kindLead}>
-                    Projects can still list these. Edit a task and choose a group to add it to the standard list, or archive it.
+                    Projekte können diese weiterhin listen. Bearbeit eine Aufgabe und wähl eine Gruppe, um sie in die Standardliste aufzunehmen, oder archivier sie.
                   </p>
                 </div>
                 <ul className={styles.rows}>
@@ -325,19 +325,19 @@ export function TasksScreen({
           </div>
         ) : (
           <EmptyState
-            title="No tasks"
-            description="Add a task, such as Content writing, so people can log time to it."
+            title="Keine Aufgaben"
+            description="Füg eine Aufgabe hinzu, zum Beispiel Content writing, damit Zeit darauf gebucht werden kann."
             action={
               <Button variant="primary" size="sm" onClick={() => editing.start(null)}>
-                Add task
+                Aufgabe hinzufügen
               </Button>
             }
           />
         )
       ) : archived.length > 0 ? (
-        <Table tableKey="tasks.archived" caption="Archived and merged tasks" columns={archivedColumns} rows={archived} rowKey={(r) => r.id} />
+        <Table tableKey="tasks.archived" caption="Archivierte und zusammengeführte Aufgaben" columns={archivedColumns} rows={archived} rowKey={(r) => r.id} />
       ) : (
-        <EmptyState title="No archived tasks" description="Tasks you archive and tasks merged into the standard list are listed here." />
+        <EmptyState title="Keine archivierten Aufgaben" description="Aufgaben, die du archivierst, und Aufgaben, die in die Standardliste zusammengeführt wurden, erscheinen hier." />
       )}
 
       <TaskDialog
@@ -385,36 +385,36 @@ function TaskLine({
         {task.description ? (
           <span className={styles.description}>{task.description}</span>
         ) : (
-          <span className={styles.missing}>No description. Add one so people know what belongs here.</span>
+          <span className={styles.missing}>Keine Beschreibung. Ergänz eine, damit klar ist, was hierher gehört.</span>
         )}
       </div>
       <span className={task.billableDefault ? styles.billable : styles.notBillable}>
-        {task.billableDefault ? "Billable" : "Not billable"}
+        {task.billableDefault ? "Abrechenbar" : "Nicht abrechenbar"}
       </span>
       <span className={task.minutes90 ? styles.hours : `${styles.hours} ${styles.zero}`}>
         {hours(task.minutes90)}
-        <span className={styles.hoursUnit}> hours in 90 days</span>
+        <span className={styles.hoursUnit}> Stunden in 90 Tagen</span>
       </span>
       <div className={styles.actions}>
         {onMove ? (
           <>
             <IconButton
               size="sm"
-              label={`Move ${task.name} up`}
+              label={`${task.name} nach oben`}
               icon={<IconMoveUp size={16} />}
               disabled={pending || first}
               onClick={() => onMove("up")}
             />
             <IconButton
               size="sm"
-              label={`Move ${task.name} down`}
+              label={`${task.name} nach unten`}
               icon={<IconMoveDown size={16} />}
               disabled={pending || last}
               onClick={() => onMove("down")}
             />
           </>
         ) : null}
-        <IconButton size="sm" label={`Edit ${task.name}`} icon={<IconEdit size={16} />} onClick={onEdit} />
+        <IconButton size="sm" label={`${task.name} bearbeiten`} icon={<IconEdit size={16} />} onClick={onEdit} />
       </div>
     </li>
   );
@@ -430,10 +430,10 @@ function OffListNotice({ slug, projects }: { slug: string; projects: OffListProj
       <div className={styles.noticeHead}>
         <div>
           <h2 id="off-list-title" className={styles.noticeTitle}>
-            {n === 1 ? "1 project uses a different list" : `${n} projects use a different list`}
+            {n === 1 ? "1 Projekt nutzt eine andere Liste" : `${n} Projekte nutzen eine andere Liste`}
           </h2>
           <p className={styles.noticeText}>
-            Applying the standard list replaces the project&apos;s tasks with the list for its kind. Entries keep their task.
+            Die Standardliste ersetzt die Aufgaben des Projekts durch die Liste für seine Art. Einträge behalten ihre Aufgabe.
           </p>
         </div>
         {n > 1 ? (
@@ -443,11 +443,11 @@ function OffListNotice({ slug, projects }: { slug: string; projects: OffListProj
             loading={pending}
             onClick={() =>
               run(() => applyStandardList(slug, projects.map((p) => p.id)), {
-                success: `Applied the standard list to ${plural(n, "project", "projects")}.`,
+                success: `Standardliste auf ${plural(n, "Projekt", "Projekte")} angewendet.`,
               })
             }
           >
-            Apply to all {n}
+            Auf alle {n} anwenden
           </Button>
         ) : null}
       </div>
@@ -459,8 +459,10 @@ function OffListNotice({ slug, projects }: { slug: string; projects: OffListProj
               <span className={styles.noticeClient}>{p.clientName}</span>
             </span>
             <span className={styles.noticeDiff}>
-              {[p.missing ? `${plural(p.missing, "standard task", "standard tasks")} missing` : null,
-                p.extra ? `${plural(p.extra, "other task", "other tasks")}` : null]
+              {[
+                p.missing ? (p.missing === 1 ? "1 Standardaufgabe fehlt" : `${p.missing} Standardaufgaben fehlen`) : null,
+                p.extra ? plural(p.extra, "andere Aufgabe", "andere Aufgaben") : null,
+              ]
                 .filter(Boolean)
                 .join(", ")}
             </span>
@@ -469,17 +471,17 @@ function OffListNotice({ slug, projects }: { slug: string; projects: OffListProj
               size="sm"
               disabled={pending}
               onClick={() =>
-                run(() => applyStandardList(slug, [p.id]), { success: `Applied the standard list to ${p.name}.` })
+                run(() => applyStandardList(slug, [p.id]), { success: `Standardliste auf ${p.name} angewendet.` })
               }
             >
-              Apply the standard list
+              Standardliste anwenden
             </Button>
           </li>
         ))}
       </ul>
       {n > NOTICE_ROWS ? (
         <Button variant="quiet" size="sm" onClick={() => setAll((x) => !x)}>
-          {all ? "Show fewer" : `Show all ${n}`}
+          {all ? "Weniger anzeigen" : `Alle ${n} anzeigen`}
         </Button>
       ) : null}
     </section>
@@ -496,14 +498,14 @@ function GroupDialog({ slug, group, onClose }: { slug: string; group: TaskGroupR
       open
       onClose={onClose}
       width="sm"
-      title={group ? "Rename task group" : "Add task group"}
+      title={group ? "Aufgabengruppe umbenennen" : "Aufgabengruppe hinzufügen"}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="task-group-form" loading={pending}>
-            {group ? "Save group" : "Add group"}
+            {group ? "Gruppe speichern" : "Gruppe hinzufügen"}
           </Button>
         </>
       }
@@ -515,17 +517,17 @@ function GroupDialog({ slug, group, onClose }: { slug: string; group: TaskGroupR
           e.preventDefault();
           setError(null);
           run(() => (group ? renameTaskGroup(slug, group.id, name) : createTaskGroup(slug, { name, kind })), {
-            success: group ? "Group saved." : `Added ${name.trim()}.`,
+            success: group ? "Gruppe gespeichert." : `${name.trim()} hinzugefügt.`,
             onOk: onClose,
             onError: setError,
           });
         }}
       >
-        <Field label="Group name" hint="A heading in the task picker, such as Plan or Create.">
+        <Field label="Gruppenname" hint="Überschrift in der Aufgabenauswahl, zum Beispiel Planen oder Erstellen.">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" maxLength={40} />
         </Field>
         {group ? null : (
-          <Field label="Kind" hint="Which projects list its tasks: client projects, internal projects or the time off project.">
+          <Field label="Art" hint="Welche Projekte die Aufgaben listen: Kundenprojekte, interne Projekte oder das Abwesenheitsprojekt.">
             <Select
               value={kind}
               onChange={(e) => setKind(e.target.value as TaskGroupRow["kind"])}
@@ -554,7 +556,7 @@ function TaskDialog({
 }) {
   const [name, setName] = useState(task?.name ?? "");
   const [group, setGroup] = useState(task?.groupId ?? "");
-  const groupOptions = groups.map((g) => ({ value: g.id, label: g.kind === "client_work" ? `${g.name} (client work)` : `${g.name} (${KIND_LABEL[g.kind].toLowerCase()})` }));
+  const groupOptions = groups.map((g) => ({ value: g.id, label: g.kind === "client_work" ? `${g.name} (Kundenarbeit)` : `${g.name} (${KIND_LABEL[g.kind]})` }));
   const [description, setDescription] = useState(task?.description ?? "");
   const [billable, setBillable] = useState(task?.billableDefault ?? true);
   const [error, setError] = useState<string | null>(null);
@@ -564,7 +566,7 @@ function TaskDialog({
     setError(null);
     const input = { name, groupId: group, description, billableDefault: billable };
     run(() => (task ? updateTask(slug, task.id, input) : createTask(slug, input)), {
-      success: task ? "Task saved." : `Added ${name.trim()}. Apply the standard list to add it to projects.`,
+      success: task ? "Aufgabe gespeichert." : `${name.trim()} hinzugefügt. Wende die Standardliste an, um sie Projekten hinzuzufügen.`,
       onOk: onClose,
       onError: setError,
     });
@@ -574,7 +576,7 @@ function TaskDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={task ? "Edit task" : "Add task"}
+      title={task ? "Aufgabe bearbeiten" : "Aufgabe hinzufügen"}
       width="sm"
       footer={
         <div className={manage.footerSplit}>
@@ -585,23 +587,23 @@ function TaskDialog({
               onClick={() => {
                 setError(null);
                 run(() => archiveTask(slug, task.id, true), {
-                  success: `Archived ${task.name}.`,
+                  success: `${task.name} archiviert.`,
                   onOk: onClose,
                   onError: setError,
                 });
               }}
             >
-              Archive task
+              Aufgabe archivieren
             </Button>
           ) : (
             <span />
           )}
           <div className={manage.footerEnd}>
             <Button variant="quiet" onClick={onClose}>
-              Cancel
+              Abbrechen
             </Button>
             <Button variant="primary" type="submit" form="task-form" loading={pending}>
-              {task ? "Save task" : "Add task"}
+              {task ? "Aufgabe speichern" : "Aufgabe hinzufügen"}
             </Button>
           </div>
         </div>
@@ -615,26 +617,26 @@ function TaskDialog({
           save();
         }}
       >
-        <Field label="Task name" hint="Two or three plain words, such as Content writing.">
+        <Field label="Aufgabenname" hint="Zwei oder drei einfache Wörter, zum Beispiel Inhaltserstellung.">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" maxLength={80} />
         </Field>
-        <Field label="Group" hint="The heading the task appears under in the picker. The group decides which projects list it.">
+        <Field label="Gruppe" hint="Überschrift unter der die Aufgabe in der Auswahl erscheint. Die Gruppe legt fest, welche Projekte sie listen.">
           <Select
             options={groupOptions}
-            placeholder="Choose a group"
+            placeholder="Gruppe wählen"
             value={group}
             onChange={(e) => setGroup(e.target.value)}
           />
         </Field>
         <Field
-          label="Description"
-          hint={`What belongs in the task, then the task people confuse it with: "Use Content planning for briefs." ${description.length} of 300 characters.`}
+          label="Beschreibung"
+          hint={`Was zur Aufgabe gehört und welche Aufgabe sie verwechselt wird: „Briefings gehören zur Inhaltsplanung.“ ${description.length} von 300 Zeichen.`}
         >
           <Textarea rows={3} value={description} maxLength={300} onChange={(e) => setDescription(e.target.value)} />
         </Field>
         <Check
-          label="Billable by default"
-          hint="Each project can change this for its own list."
+          label="Standard abrechenbar"
+          hint="Jedes Projekt kann dies für seine eigene Liste ändern."
           checked={billable}
           onChange={setBillable}
         />
@@ -655,32 +657,32 @@ function TemplateDialog({ slug, current, onClose }: { slug: string; current: str
       open
       onClose={onClose}
       width="sm"
-      title="Use a different standard list"
-      description="Replaces the client work tasks while no time is logged to them. Internal and time off tasks stay the same."
+      title="Andere Standardliste verwenden"
+      description="Ersetzt die Kundenarbeit-Aufgaben, solange noch keine Zeit darauf gebucht ist. Interne Aufgaben und Abwesenheit bleiben gleich."
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button
             variant="primary"
             loading={pending}
             disabled={choice === current}
             onClick={() =>
-              run(() => chooseTaskTemplate(slug, choice), { success: `Standard list changed to ${chosen.name}.`, onOk: onClose, onError: setError })
+              run(() => chooseTaskTemplate(slug, choice), { success: `Standardliste geändert zu ${chosen.name}.`, onOk: onClose, onError: setError })
             }
           >
-            Use {chosen.name}
+            {chosen.name} verwenden
           </Button>
         </>
       }
     >
       <div className={manage.form}>
-        <Field label="List">
+        <Field label="Liste">
           <Select
             value={choice}
             onChange={(e) => setChoice(e.target.value)}
-            options={TASK_TEMPLATES.map((t) => ({ value: t.key, label: t.key === current ? `${t.name} (current)` : t.name }))}
+            options={TASK_TEMPLATES.map((t) => ({ value: t.key, label: t.key === current ? `${t.name} (aktuell)` : t.name }))}
           />
         </Field>
         <p className={manage.note}>{chosen.summary}</p>

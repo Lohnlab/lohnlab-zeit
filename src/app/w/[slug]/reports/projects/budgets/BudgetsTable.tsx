@@ -81,8 +81,8 @@ export function BudgetsTable({ slug, rows, rates, logos }: { slug: string; rows:
       setSaved(next);
       toast.show(
         failed.length
-          ? { message: `${done} estimates used. Not saved: ${failed.join(", ")}.`, tone: "error" }
-          : { message: `${done} ${done === 1 ? "estimate" : "estimates"} used as hours budgets.` },
+          ? { message: `${done} Schätzungen übernommen. Nicht gespeichert: ${failed.join(", ")}.`, tone: "error" }
+          : { message: `${done} ${done === 1 ? "Schätzung" : "Schätzungen"} als Stundenbudget übernommen.` },
       );
       router.refresh();
     });
@@ -94,61 +94,62 @@ export function BudgetsTable({ slug, rows, rates, logos }: { slug: string; rows:
         <div className={styles.titleBlock}>
           <Link href={`/w/${slug}/reports/projects`} className={own.back}>
             <IconBack size={16} />
-            Projects
+            Projekte
           </Link>
-          <h1 className={styles.title}>Set budgets</h1>
+          <h1 className={styles.title}>Budgets festlegen</h1>
           <p className={styles.meta}>
-            {rows.length} active fixed-fee and hourly {rows.length === 1 ? "project" : "projects"}, {withoutHours} without an hours budget
+            {rows.length} aktive Pauschal- und Stunden{rows.length === 1 ? "projekt" : "projekte"}, {withoutHours} ohne Stundenbudget
           </p>
         </div>
         <div className={styles.controls}>
           <Select
             size="sm"
-            aria-label="Projects shown"
+            aria-label="Angezeigte Projekte"
             className={styles.filter}
             value={view.show}
             onChange={(e) => setView({ show: e.target.value })}
             options={[
-              { value: "", label: "All projects" },
-              { value: "no_hours", label: "Without an hours budget" },
+              { value: "", label: "Alle Projekte" },
+              { value: "no_hours", label: "Ohne Stundenbudget" },
             ]}
           />
           <Button size="sm" variant="primary" onClick={useAll} loading={bulk} disabled={offered.length === 0}>
-            Use all estimates{offered.length ? ` (${offered.length})` : ""}
+            Alle Schätzungen nutzen{offered.length ? ` (${offered.length})` : ""}
           </Button>
         </div>
       </header>
       <p className={styles.note}>
-        A field saves when you leave it. The estimate under an empty hours budget is the fee divided by the project rate, the assigned people&apos;s rates or the
-        standard rate in Settings. An estimate you use is marked as estimated until someone types the hours.
+        Ein Feld wird gespeichert, wenn du es verlässt. Die Schätzung unter einem leeren Stundenbudget ist die Gebühr geteilt durch den Projektsatz, die Sätze
+        der zugewiesenen Personen oder den Standardsatz in den Einstellungen. Eine genutzte Schätzung bleibt als geschätzt markiert, bis jemand die Stunden
+        einträgt.
       </p>
 
       {shown.length === 0 ? (
         <EmptyState
-          title={rows.length === 0 ? "No active fixed-fee or hourly projects" : "Every project has an hours budget"}
-          description={rows.length === 0 ? "Projects of type Fixed fee or Hourly appear here." : "Show all projects to edit their budgets."}
+          title={rows.length === 0 ? "Keine aktiven Pauschal- oder Stundenprojekte" : "Jedes Projekt hat ein Stundenbudget"}
+          description={rows.length === 0 ? "Projekte vom Typ Festpreis oder Stundensatz erscheinen hier." : "Alle Projekte anzeigen, um die Budgets zu bearbeiten."}
         />
       ) : (
-        <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${own.table}`} caption="Project budgets">
+        <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${own.table}`} caption="Projektbudgets">
           <thead>
             <tr>
-              <HeadCell sizing={sizing} col="name" label="Client and project">
-                Client and project
+              <HeadCell sizing={sizing} col="name" label="Kunde und Projekt">
+                Kunde und Projekt
               </HeadCell>
-              <HeadCell sizing={sizing} col="type" label="Type">
-                Type
+              <HeadCell sizing={sizing} col="type" label="Typ">
+                Typ
               </HeadCell>
-              <HeadCell sizing={sizing} col="fee" label="Total fee or cap" className={styles.num}>
-                Total fee or cap
+              <HeadCell sizing={sizing} col="fee" label="Gesamtgebühr oder Obergrenze" className={styles.num}>
+                Gesamtgebühr oder Obergrenze
               </HeadCell>
-              <HeadCell sizing={sizing} col="hours" label="Hours budget" className={styles.num}>
-                Hours budget
+              <HeadCell sizing={sizing} col="hours" label="Stundenbudget" className={styles.num}>
+                Stundenbudget
               </HeadCell>
-              <HeadCell sizing={sizing} col="start" label="Start date">
-                Start date
+              <HeadCell sizing={sizing} col="start" label="Startdatum">
+                Startdatum
               </HeadCell>
-              <HeadCell sizing={sizing} col="end" label="End date">
-                End date
+              <HeadCell sizing={sizing} col="end" label="Enddatum">
+                Enddatum
               </HeadCell>
             </tr>
           </thead>
@@ -209,7 +210,7 @@ function BudgetRow({
   function commit(next: BudgetValues = draft) {
     if (next.fee === saved.fee && next.hours === saved.hours && next.source === saved.source && next.startsOn === saved.startsOn && next.endsOn === saved.endsOn) return;
     start(async () => {
-      const r = await setProjectBudget(slug, row.projectId, next).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
+      const r = await setProjectBudget(slug, row.projectId, next).catch(() => ({ ok: false as const, error: "Der Server war nicht erreichbar. Versuch es erneut." }));
       if (!r.ok) {
         setInvalid(r.error.startsWith("Hours budget") ? "hours" : r.error.startsWith(word) ? "fee" : r.error.includes("start") ? "startsOn" : "endsOn");
         toast.show({ message: `${name}: ${r.error}`, tone: "error" });
@@ -217,7 +218,7 @@ function BudgetRow({
       }
       setInvalid(null);
       onSaved(next);
-      toast.show({ message: `Saved the budget for ${name}.` });
+      toast.show({ message: `Budget für ${name} gespeichert.` });
     });
   }
 
@@ -251,7 +252,7 @@ function BudgetRow({
         </Link>
       </td>
       <td {...td("type")}>
-        <span className={styles.faint}>{row.type === "hourly" ? "Hourly" : "Fixed fee"}</span>
+        <span className={styles.faint}>{row.type === "hourly" ? "Stundensatz" : "Festpreis"}</span>
       </td>
       <td {...td("fee", `${terms.cell} ${own.cell}`)}>
         <Input {...field("fee")} aria-label={`${word}, ${name}`} inputMode="decimal" autoComplete="off" className={terms.numInput} />
@@ -259,7 +260,7 @@ function BudgetRow({
       <td {...td("hours", `${terms.cell} ${own.cell}`)}>
         <span className={own.hoursCell}>
           {est ? (
-            <Tooltip label={`About ${formatHours(est.minutes)} hours at ${money(est.rate.rateCents)} an hour (${estimateRateLabel(est.rate)})`}>
+            <Tooltip label={`Etwa ${formatHours(est.minutes)} Stunden zu ${money(est.rate.rateCents)} pro Stunde (${estimateRateLabel(est.rate)})`}>
               <button
                 type="button"
                 className={own.use}
@@ -270,20 +271,20 @@ function BudgetRow({
                   commit(next);
                 }}
               >
-                Use {formatHours(est.minutes)} hours
+                {formatHours(est.minutes)} Stunden nutzen
               </button>
             </Tooltip>
           ) : draft.source === "estimated" && draft.hours ? (
-            <span className={own.estimated}>Estimated</span>
+            <span className={own.estimated}>Geschätzt</span>
           ) : null}
-          <Input {...field("hours")} aria-label={`Hours budget, ${name}`} inputMode="decimal" autoComplete="off" className={`${terms.numInput} ${own.hoursInput}`} />
+          <Input {...field("hours")} aria-label={`Stundenbudget, ${name}`} inputMode="decimal" autoComplete="off" className={`${terms.numInput} ${own.hoursInput}`} />
         </span>
       </td>
       <td {...td("start", `${terms.cell} ${own.cell}`)}>
-        <Input {...field("startsOn")} type="date" aria-label={`Start date, ${name}`} />
+        <Input {...field("startsOn")} type="date" aria-label={`Startdatum, ${name}`} />
       </td>
       <td {...td("end", `${terms.cell} ${own.cell}`)}>
-        <Input {...field("endsOn")} type="date" aria-label={`End date, ${name}`} />
+        <Input {...field("endsOn")} type="date" aria-label={`Enddatum, ${name}`} />
       </td>
     </tr>
   );

@@ -44,7 +44,7 @@ export function EfficiencyReport(props: Props) {
 
 function monthsName(from: string, to: string) {
   if (from.slice(0, 7) === to.slice(0, 7)) return monthName(from);
-  return `${monthName(from)} to ${monthName(to)}`;
+  return `${monthName(from)} bis ${monthName(to)}`;
 }
 
 function Efficiency({ slug, report, options, fromMonth, toMonth, today, projectGroup, rollup }: Props) {
@@ -60,20 +60,20 @@ function Efficiency({ slug, report, options, fromMonth, toMonth, today, projectG
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Efficiency</h1>
+          <h1 className={styles.title}>Effizienz</h1>
           <p className={styles.meta}>{period}</p>
         </div>
         <div className={styles.controls}>
           <GroupFilters projectGroups={options.groups.projectGroups} value={{ pgroup: projectGroup }} />
           {hasParents ? (
-            <Switch checked={rollup} onChange={(on) => go({ rollup: on ? "1" : null })} label="Roll up to parent" text="Roll up to parent" />
+            <Switch checked={rollup} onChange={(on) => go({ rollup: on ? "1" : null })} label="Auf übergeordneten Kunden zusammenfassen" text="Auf übergeordneten Kunden zusammenfassen" />
           ) : null}
           <MonthRangeControl fromMonth={fromMonth} toMonth={toMonth} today={today} />
         </div>
       </header>
 
       {totals.loggedMinutes === 0 && clients.length === 0 ? (
-        <EmptyState title={`No entries in ${period}`} description="Efficiency compares fees with the hours logged. Choose months with entries." />
+        <EmptyState title={`Keine Einträge in ${period}`} description="Die Effizienz vergleicht Honorare mit den erfassten Stunden. Wähle Monate mit Einträgen." />
       ) : (
         <>
           <p className={styles.summary}>
@@ -81,8 +81,8 @@ function Efficiency({ slug, report, options, fromMonth, toMonth, today, projectG
               <>
                 <span className={styles.mark}>
                   {losing.length > 0
-                    ? `${losing.length} ${losing.length === 1 ? "client" : "clients"} below zero margin`
-                    : `Lowest margin per hour: ${lowest.clientName}, ${money(lowest.marginPerHourCents)}`}
+                    ? `${losing.length} ${losing.length === 1 ? "Kunde" : "Kunden"} mit negativem Deckungsbeitrag`
+                    : `Niedrigster Deckungsbeitrag je Stunde: ${lowest.clientName}, ${money(lowest.marginPerHourCents)}`}
                 </span>
                 .{" "}
               </>
@@ -90,21 +90,21 @@ function Efficiency({ slug, report, options, fromMonth, toMonth, today, projectG
             <Link className={styles.figureLink} href={entriesHref(slug, totals.filters.billable)}>
               {hours(totals.billableMinutes)}
             </Link>{" "}
-            of{" "}
+            von{" "}
             <Link className={styles.figureLink} href={entriesHref(slug, totals.filters.logged)}>
               {hours(totals.loggedMinutes)}
             </Link>{" "}
-            hours logged were billable{totals.billableShare !== null ? `, ${percent(totals.billableShare)}` : ""}.
+            erfassten Stunden waren abrechenbar{totals.billableShare !== null ? `, ${percent(totals.billableShare)}` : ""}.
           </p>
 
           <section className={styles.section} aria-labelledby="clients-title">
             <div className={styles.sectionHead}>
               <h2 id="clients-title" className={styles.sectionTitle}>
-                {seesCost ? "Clients by margin per hour, lowest first" : "Clients by fee per hour, lowest first"}
+                {seesCost ? "Kunden nach Deckungsbeitrag je Stunde, niedrigste zuerst" : "Kunden nach Honorar je Stunde, niedrigste zuerst"}
               </h2>
               <p className={styles.sectionNote}>
-                Fees are billed amounts where a month has one, else retainers&apos; standing fees and hourly projects&apos; hours at rate and billable AI usage.{" "}
-                {seesCost ? "People cost is hours at each person's cost rate; AI cost is tokens at the AI model prices. Margin subtracts both." : ""}
+                Honorare sind abgerechnete Beträge, wenn ein Monat einen hat, sonst Grundgebühren von Retainern, Stunden von Stundenprojekten zum Satz und abrechenbare KI-Nutzung.{" "}
+                {seesCost ? "Personalkosten sind Stunden zum Kostensatz je Person; KI-Kosten sind Tokens zu den Modellpreisen. Der Deckungsbeitrag zieht beides ab." : ""}
               </p>
             </div>
             <ClientsTable slug={slug} rows={clients} options={options} seesCost={seesCost} rollup={rollup && hasParents} />
@@ -113,11 +113,11 @@ function Efficiency({ slug, report, options, fromMonth, toMonth, today, projectG
           <section className={styles.section} aria-labelledby="internal-title">
             <div className={styles.sectionHead}>
               <h2 id="internal-title" className={styles.sectionTitle}>
-                Non-billable hours by internal project
+                Nicht abrechenbare Stunden nach internem Projekt
               </h2>
             </div>
             {internal.length === 0 ? (
-              <p className={styles.note}>No hours on internal projects in {period}.</p>
+              <p className={styles.note}>Keine Stunden auf internen Projekten in {period}.</p>
             ) : (
               <InternalTable slug={slug} rows={internal} />
             )}
@@ -192,7 +192,7 @@ function ClientsTable({
                 {hasKids ? (
                   <IconButton
                     size="sm"
-                    label={open.has(r.clientId) ? `Hide the clients under ${r.clientName}` : `Show the clients under ${r.clientName}`}
+                    label={open.has(r.clientId) ? `Kunden unter ${r.clientName} ausblenden` : `Kunden unter ${r.clientName} anzeigen`}
                     aria-expanded={open.has(r.clientId)}
                     icon={open.has(r.clientId) ? <IconChevronDown /> : <IconNext size={14} />}
                     onClick={() => toggle(r.clientId)}
@@ -200,7 +200,7 @@ function ClientsTable({
                 ) : null}
                 <Logo name={r.clientName} src={logos.get(r.clientId)} colorKey={r.clientId} size={20} />
                 <Truncate text={r.clientName} />
-                {own ? <span className={styles.ownNote}>own projects</span> : null}
+                {own ? <span className={styles.ownNote}>eigene Projekte</span> : null}
               </span>
             </td>
             <td {...td("hours", styles.num)}>
@@ -241,7 +241,7 @@ function ClientsTable({
                     min={lo}
                     max={hi}
                     width={88}
-                    label={r.marginPerHourCents === null ? "No hours" : `${money(r.marginPerHourCents)} margin per hour`}
+                    label={r.marginPerHourCents === null ? "Keine Stunden" : `${money(r.marginPerHourCents)} Deckungsbeitrag je Stunde`}
                   />
                 </td>
                 <td {...td("marginHour", styles.num)}>
@@ -261,47 +261,47 @@ function ClientsTable({
           </tr>
   );
   return (
-    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Clients">
+    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Kunden">
       <thead>
         <tr>
-          <HeadCell sizing={sizing} col="client" label="Client">
-            Client
+          <HeadCell sizing={sizing} col="client" label="Kunde">
+            Kunde
           </HeadCell>
-          <HeadCell sizing={sizing} col="hours" label="Hours" className={styles.num}>
-            Hours
+          <HeadCell sizing={sizing} col="hours" label="Stunden" className={styles.num}>
+            Stunden
           </HeadCell>
-          <HeadCell sizing={sizing} col="fees" label="Fees" className={styles.num}>
-            Fees
+          <HeadCell sizing={sizing} col="fees" label="Honorare" className={styles.num}>
+            Honorare
           </HeadCell>
           {seesCost ? (
             <>
-              <HeadCell sizing={sizing} col="cost" label="People cost" className={styles.num}>
-                People cost
+              <HeadCell sizing={sizing} col="cost" label="Personalkosten" className={styles.num}>
+                Personalkosten
               </HeadCell>
-              <HeadCell sizing={sizing} col="aiCost" label="AI cost" className={styles.num}>
-                AI cost
+              <HeadCell sizing={sizing} col="aiCost" label="KI-Kosten" className={styles.num}>
+                KI-Kosten
               </HeadCell>
-              <HeadCell sizing={sizing} col="margin" label="Margin" className={styles.num}>
-                Margin
+              <HeadCell sizing={sizing} col="margin" label="Deckungsbeitrag" className={styles.num}>
+                Deckungsbeitrag
               </HeadCell>
-              <HeadCell sizing={sizing} col="bar" label="Margin per hour bar">
-                <span className="visually-hidden">Margin per hour against zero</span>
+              <HeadCell sizing={sizing} col="bar" label="Deckungsbeitrag je Stunde">
+                <span className="visually-hidden">Deckungsbeitrag je Stunde gegenüber null</span>
               </HeadCell>
-              <HeadCell sizing={sizing} col="marginHour" label="Margin per hour" className={styles.num} aria-sort="ascending">
-                Margin per hour
+              <HeadCell sizing={sizing} col="marginHour" label="Deckungsbeitrag je Stunde" className={styles.num} aria-sort="ascending">
+                Deckungsbeitrag je Stunde
               </HeadCell>
             </>
           ) : null}
           {/* Without cost the rows sort by fee per hour, lowest first. */}
-          <HeadCell sizing={sizing} col="rate" label="Fee per hour" className={styles.num} aria-sort={seesCost ? undefined : "ascending"}>
-            Fee per hour
+          <HeadCell sizing={sizing} col="rate" label="Honorar je Stunde" className={styles.num} aria-sort={seesCost ? undefined : "ascending"}>
+            Honorar je Stunde
           </HeadCell>
-          <HeadCell sizing={sizing} col="over" label="Hours over allotment" className={styles.num}>
-            Hours over allotment
+          <HeadCell sizing={sizing} col="over" label="Stunden über Kontingent" className={styles.num}>
+            Stunden über Kontingent
           </HeadCell>
           {seesCost ? (
-            <HeadCell sizing={sizing} col="overCost" label="Over-allotment cost" className={styles.num}>
-              Over-allotment cost
+            <HeadCell sizing={sizing} col="overCost" label="Kosten über Kontingent" className={styles.num}>
+              Kosten über Kontingent
             </HeadCell>
           ) : null}
         </tr>
@@ -330,20 +330,20 @@ function InternalTable({ slug, rows }: { slug: string; rows: Report["internal"] 
   const sizing = useColumnSizing("reports.efficiency.internal", INTERNAL_COLUMNS);
   const td = sizing.cell;
   return (
-    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Internal projects">
+    <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Interne Projekte">
       <thead>
         <tr>
-          <HeadCell sizing={sizing} col="project" label="Project">
-            Project
+          <HeadCell sizing={sizing} col="project" label="Projekt">
+            Projekt
           </HeadCell>
-          <HeadCell sizing={sizing} col="client" label="Client">
-            Client
+          <HeadCell sizing={sizing} col="client" label="Kunde">
+            Kunde
           </HeadCell>
-          <HeadCell sizing={sizing} col="bar" label="Hours bar">
-            <span className="visually-hidden">Non-billable hours against the largest project</span>
+          <HeadCell sizing={sizing} col="bar" label="Stundenbalken">
+            <span className="visually-hidden">Nicht abrechenbare Stunden gegenüber dem größten Projekt</span>
           </HeadCell>
-          <HeadCell sizing={sizing} col="hours" label="Non-billable hours" className={styles.num}>
-            Non-billable hours
+          <HeadCell sizing={sizing} col="hours" label="Nicht abrechenbare Stunden" className={styles.num}>
+            Nicht abrechenbare Stunden
           </HeadCell>
         </tr>
       </thead>
@@ -357,7 +357,7 @@ function InternalTable({ slug, rows }: { slug: string; rows: Report["internal"] 
               <Truncate text={r.clientName} />
             </td>
             <td {...td("bar")}>
-              <SplitBar total={r.nonBillableMinutes} part={r.nonBillableMinutes} max={max} width={160} label={`${hours(r.nonBillableMinutes)} hours`} />
+              <SplitBar total={r.nonBillableMinutes} part={r.nonBillableMinutes} max={max} width={160} label={`${hours(r.nonBillableMinutes)} Stunden`} />
             </td>
             <td {...td("hours", styles.num)}>
               <Link className={styles.figureLink} href={entriesHref(slug, r.filter)}>
@@ -374,11 +374,11 @@ function InternalTable({ slug, rows }: { slug: string; rows: Report["internal"] 
 /** Where a client's fees came from, for the fees tooltip: "Billed $3,600, standing fees $9,000". */
 function feeSourceText(r: EfficiencyClientRow): string {
   const parts = [
-    r.feeSources.billed ? `billed ${money(r.feeSources.billed)}` : null,
-    r.feeSources.standing ? `standing fees ${money(r.feeSources.standing)}` : null,
-    r.feeSources.rate ? `hours at rate ${money(r.feeSources.rate)}` : null,
+    r.feeSources.billed ? `abgerechnet ${money(r.feeSources.billed)}` : null,
+    r.feeSources.standing ? `Grundgebühren ${money(r.feeSources.standing)}` : null,
+    r.feeSources.rate ? `Stunden zum Satz ${money(r.feeSources.rate)}` : null,
   ].filter(Boolean);
-  if (parts.length === 0) return "No fees in these months";
+  if (parts.length === 0) return "Keine Honorare in diesen Monaten";
   const text = parts.join(", ");
   return text[0].toUpperCase() + text.slice(1);
 }

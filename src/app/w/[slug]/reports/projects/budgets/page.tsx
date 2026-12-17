@@ -7,7 +7,7 @@ import { loadProjectsReport } from "@/server/reports/projects";
 import { ReportError } from "../../_parts/states";
 import { BudgetsTable } from "./BudgetsTable";
 
-export const metadata: Metadata = { title: "Set budgets" };
+export const metadata: Metadata = { title: "Budgets festlegen" };
 
 export const instant = false;
 
@@ -17,7 +17,7 @@ export default async function SetBudgetsPage({ params }: PageProps<"/w/[slug]/re
   const m = await requireMember(slug);
   if (!atLeast(m.role, "manager")) notFound();
   const [result, options] = await Promise.all([loadProjectsReport(slug), loadReportOptions(slug)]);
-  if (!result.ok) return <ReportError title="Set budgets" message={result.error} />;
+  if (!result.ok) return <ReportError title="Budgets festlegen" message={result.error} />;
   const logos = Object.fromEntries(options.clients.map((c) => [c.id, c.logoUrl]));
   const rows = [...result.report.rows].sort((a, b) => a.clientName.localeCompare(b.clientName) || a.projectName.localeCompare(b.projectName));
   return <BudgetsTable slug={slug} rows={rows} rates={result.rates} logos={logos} />;

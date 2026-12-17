@@ -1,9 +1,29 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
-/** Signs out and returns to /sign-in. POST only, so a link or prefetch cannot sign a person out. */
+/**
+ * Signs out and returns to /sign-in. POST only, so a link or prefetch cannot sign a person out.
+ * Cookies are written onto the redirect response itself (not via next/headers alone), so the
+ * session is actually cleared when the browser follows the 303.
+ */
 export async function POST(request: NextRequest) {
-  const supabase = await createServerSupabase();
-  await supabase.auth.signOut();
-  return NextResponse.redirect(new URL("/sign-in", request.url), { status: 303 });
+  const url = new URL("/sign-in", request.url);
+  const response = NextResponse.redirect(url, { status: 303 });
+
+  const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  await supabase.auth.signOut({ scope: "global" });
+  return response;
 }

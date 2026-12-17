@@ -41,7 +41,7 @@ type Props = {
   demoAvailable: boolean;
 };
 
-const day = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+const day = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { month: "short", day: "numeric", year: "numeric" });
 
 export function InstallScreen(props: Props) {
   return (
@@ -109,8 +109,8 @@ function Screen({ email, home, mode, creators, workspaces, invitationDays, invit
                   {workspaces.map((w) => (
                     <tr key={w.id}>
                       <td>{w.name}</td>
-                      <td className={styles.num}>{w.people.toLocaleString("en-US")}</td>
-                      <td className={styles.num}>{w.entries.toLocaleString("en-US")}</td>
+                      <td className={styles.num}>{w.people.toLocaleString("de-DE")}</td>
+                      <td className={styles.num}>{w.entries.toLocaleString("de-DE")}</td>
                       <td>{day(w.createdAt)}</td>
                       <td>{w.deletionDueAt ? `Scheduled for ${day(w.deletionDueAt)}` : "Not scheduled"}</td>
                       {demoAvailable ? (
@@ -131,7 +131,7 @@ function Screen({ email, home, mode, creators, workspaces, invitationDays, invit
               Invitation emails
             </h2>
             <p className={styles.note}>
-              Sent per workspace per day (UTC), last 14 days. At most {invitationLimit.toLocaleString("en-US")} a day for the installation, 20 per
+              Sent per workspace per day (UTC), last 14 days. At most {invitationLimit.toLocaleString("de-DE")} a day for the installation, 20 per
               workspace and 30 per inviting person.
             </p>
           </div>
@@ -155,7 +155,7 @@ function Screen({ email, home, mode, creators, workspaces, invitationDays, invit
                       <tr key={`${d.day}-${d.workspaceId}`}>
                         <td>{day(`${d.day}T12:00:00Z`)}</td>
                         <td>{d.workspaceName}</td>
-                        <td className={styles.num}>{d.emails.toLocaleString("en-US")}</td>
+                        <td className={styles.num}>{d.emails.toLocaleString("de-DE")}</td>
                       </tr>
                     ))}
                   </tbody>

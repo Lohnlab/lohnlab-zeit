@@ -258,10 +258,18 @@ export function TasksByGroup({
   );
 }
 
-const SEGMENT_FILLS = ["var(--lavender-700)", "var(--lavender-600)", "var(--lavender-400)", "var(--lavender-300)", "var(--lavender-200)", "var(--lavender-100)", "var(--stone-200)"];
+const SEGMENT_FILLS = [
+  "var(--ll-blue-hover)",
+  "var(--ll-blue)",
+  "var(--ll-blue-pastel)",
+  "var(--ll-blue-fg)",
+  "var(--accent-soft)",
+  "var(--accent-faint)",
+  "var(--gray-200)",
+];
 
 function monthLabel(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 function shiftMonth(month: string, by: number): string {

@@ -10,7 +10,7 @@ import { param, presetRange } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { CapacityReport } from "./CapacityReport";
 
-export const metadata: Metadata = { title: "Capacity" };
+export const metadata: Metadata = { title: "Kapazität" };
 
 export const instant = false;
 
@@ -32,7 +32,7 @@ export default async function CapacityPage({ params, searchParams }: PageProps<"
     loadReportOptions(slug),
     db.from("workspaces").select("billable_target_pct").eq("id", m.workspaceId).single(),
   ]);
-  if (!result.ok) return <ReportError title="Capacity" message={result.error} />;
+  if (!result.ok) return <ReportError title="Kapazität" message={result.error} />;
   return (
     <CapacityReport
       slug={slug}

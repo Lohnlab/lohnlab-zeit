@@ -20,7 +20,7 @@ export function ModulesSection({ slug, canEdit, modules }: { slug: string; canEd
     const before = state;
     run(() => setWorkspaceModules(slug, { [key]: on }), {
       optimistic: () => setState({ ...state, [key]: on }),
-      onOk: () => toast.show({ message: `${MODULES.find((m) => m.key === key)?.label} ${on ? "on" : "off"}.` }),
+      onOk: () => toast.show({ message: `${MODULES.find((m) => m.key === key)?.label} ${on ? "ein" : "aus"}.` }),
       onError: (error) => {
         setState(before);
         toast.show({ message: error, tone: "error" });
@@ -48,13 +48,13 @@ export function ModulesSection({ slug, canEdit, modules }: { slug: string; canEd
           {state.invoices || state.estimates ? (
             <Link href={`/w/${slug}/settings/billing`} className={manageStyles.actionLink}>
               <IconInvoices size={16} />
-              Invoice and estimate settings
+              Rechnungs- und Angebotseinstellungen
             </Link>
           ) : null}
           {state.expenses ? (
             <Link href={`/w/${slug}/settings/billing#expense-categories`} className={manageStyles.actionLink}>
               <IconExpenses size={16} />
-              Expense categories
+              Ausgabenkategorien
             </Link>
           ) : null}
         </div>

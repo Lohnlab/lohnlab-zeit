@@ -1,7 +1,7 @@
 /*
-  Buttons are pills, as on the website. Primary is warm black. Highlight is the
-  neon yellow action, one per screen at most. Quiet buttons carry icons in
-  toolbars and table rows.
+  macOS push buttons (Apple HIG / apple-design skill).
+  Rounded rect, not pills. Primary uses brand fill. Highlight is the one
+  neon/teal action per screen. Quiet buttons sit in toolbars and table rows.
 */
 
 .button {
@@ -11,8 +11,10 @@
   justify-content: center;
   gap: 6px;
   height: var(--control-height);
+  min-width: var(--control-height);
   padding: 0 var(--control-pad);
-  border-radius: var(--radius-pill);
+  border: 0;
+  border-radius: var(--radius-ui);
   font-size: var(--text-base);
   line-height: var(--text-base-lh);
   font-weight: var(--weight-medium);
@@ -21,7 +23,14 @@
   transition:
     background-color var(--duration-fast) var(--ease),
     color var(--duration-fast) var(--ease),
-    box-shadow var(--duration-fast) var(--ease);
+    box-shadow var(--duration-fast) var(--ease),
+    opacity var(--duration-fast) var(--ease),
+    transform var(--duration-fast) var(--ease);
+}
+
+.button:active:not(:disabled):not([aria-disabled="true"]) {
+  transform: scale(0.98);
+  opacity: 0.92;
 }
 
 .button svg {
@@ -30,6 +39,7 @@
 
 .sm {
   height: var(--control-height-sm);
+  min-width: var(--control-height-sm);
   padding: 0 var(--control-pad-sm);
   gap: var(--space-2);
 }
@@ -39,7 +49,7 @@
   padding-left: calc(var(--control-pad) - 2px);
 }
 
-/* Icon only: a circle the size of the control. */
+/* Icon only: rounded square the size of the control (macOS square button). */
 .iconOnly {
   width: var(--control-height);
   padding: 0;
@@ -60,26 +70,26 @@
 .highlight {
   background: var(--highlight);
   color: var(--highlight-text);
-  box-shadow: inset 0 0 0 1px rgba(31, 32, 27, 0.08);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 8%, transparent);
 }
 .highlight:hover:not(:disabled) {
   background: var(--highlight-hover);
 }
 
 .secondary {
-  background: var(--surface);
+  background: var(--control-fill);
   color: var(--text);
-  box-shadow: inset 0 0 0 1px var(--line-strong), 0 1px 2px rgba(31, 32, 27, 0.05);
+  box-shadow: inset 0 0 0 1px var(--line-field);
 }
 .secondary:hover:not(:disabled) {
-  background: var(--bg-hover);
+  background: var(--control-fill-hover);
 }
 
 .quiet {
   color: var(--text-muted);
 }
 .quiet:hover:not(:disabled) {
-  background: color-mix(in oklab, var(--text) 7%, transparent);
+  background: var(--control-fill);
   color: var(--text);
 }
 
@@ -111,7 +121,7 @@
 }
 
 .secondary[aria-disabled="true"]:hover {
-  background: var(--surface);
+  background: var(--control-fill);
   color: var(--text-faint);
 }
 
@@ -148,7 +158,7 @@
   height: 18px;
   margin-right: calc(-1 * var(--space-2));
   padding: 0 var(--space-2);
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-sm);
   background: color-mix(in oklab, currentColor 12%, transparent);
   font-family: var(--font-sans);
   font-size: var(--text-2xs);
@@ -168,5 +178,11 @@
 @keyframes spin {
   to {
     transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .button:active:not(:disabled):not([aria-disabled="true"]) {
+    transform: none;
   }
 }

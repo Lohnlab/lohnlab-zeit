@@ -35,7 +35,7 @@ const CONTACTS: [client: string, name: string, email: string, title: string][] =
 ];
 
 function monthLabel(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 export async function seedDemoBilling(

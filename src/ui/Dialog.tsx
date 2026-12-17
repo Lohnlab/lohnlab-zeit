@@ -113,7 +113,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
           {footer ? <footer className={styles.footer}>{footer}</footer> : null}
           {/* Last in the tab order, so the first field keeps the initial focus. */}
           <span className={styles.close}>
-            <IconButton label="Close" icon={<IconClose />} size="sm" onClick={onClose} tooltipSide="bottom" />
+            <IconButton label="Schließen" icon={<IconClose />} size="sm" onClick={onClose} tooltipSide="bottom" />
           </span>
         </div>
       ) : null}

@@ -41,7 +41,7 @@ const SCOPES: { scope: string; label: string; hint: string }[] = [
 
 function when(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString("de-DE", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function ApiTokensScreen({ slug, tokens, settings }: { slug: string; tokens: ApiTokenRow[]; settings: ApiSettings }) {

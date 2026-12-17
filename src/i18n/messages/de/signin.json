@@ -1,0 +1,22 @@
+{
+  "title": "Anmelden",
+  "lede": "Stunden auf Kunden und Projekte buchen, Woche für Woche.",
+  "microsoft": "Microsoft",
+  "password": "Mit Passwort anmelden",
+  "email": "E-Mail",
+  "passwordLabel": "Passwort",
+  "forgot": "Passwort vergessen?",
+  "forgotTitle": "Passwort zurücksetzen",
+  "forgotLede": "Wir schicken dir einen Link zum Zurücksetzen an deine E-Mail-Adresse.",
+  "resetSubmit": "Link senden",
+  "resetSending": "Wird gesendet …",
+  "resetSent": "Wenn zu dieser Adresse ein Konto gehört, ist der Link unterwegs. Schau auch im Spam-Ordner nach.",
+  "backToSignIn": "Zurück zur Anmeldung",
+  "errorCallback": "Die Anmeldung ist nicht durchgelaufen. Bitte erneut versuchen.",
+  "errorDenied": "Die Microsoft-Anmeldung wurde abgebrochen.",
+  "noticeReauth": "Melde dich erneut an, um die Löschung zu bestätigen. Danach kommst du zur vorherigen Seite zurück.",
+  "noticeScheduled": "Dein Konto ist in 7 Tagen zur Löschung vorgesehen. Melde dich bis dahin an, um sie abzubrechen.",
+  "noticeDeleted": "Dein Konto ist gelöscht.",
+  "shareTitle": "Anmelden bei {product}",
+  "shareDescription": "Die Seite, auf der sich Personen mit Konto bei {product} anmelden."
+}

@@ -7,7 +7,7 @@ import { param } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { ForecastReport } from "./ForecastReport";
 
-export const metadata: Metadata = { title: "Forecast" };
+export const metadata: Metadata = { title: "Prognose" };
 
 export const instant = false;
 
@@ -41,6 +41,6 @@ export default async function ForecastPage({ params, searchParams }: PageProps<"
   const { slug } = await params;
   const query = await searchParams;
   const result = await loadForecast(slug);
-  if (!result.ok) return <ReportError title="Forecast" message={result.error} />;
+  if (!result.ok) return <ReportError title="Prognose" message={result.error} />;
   return <ForecastReport slug={slug} result={result.result} list={listQuery(query)} />;
 }

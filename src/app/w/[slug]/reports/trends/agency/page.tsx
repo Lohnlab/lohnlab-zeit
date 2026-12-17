@@ -8,7 +8,7 @@ import { param } from "../../_parts/format";
 import { ReportError } from "../../_parts/states";
 import { AgencyHealth } from "./AgencyHealth";
 
-export const metadata: Metadata = { title: "Agency health" };
+export const metadata: Metadata = { title: "Agenturstatus" };
 
 export const instant = false;
 
@@ -22,6 +22,6 @@ export default async function AgencyHealthPage({ params, searchParams }: PagePro
     projectGroup: view === "health" ? param(query.pgroup) : "",
     compare: view === "compare",
   });
-  if (!result.ok) return <ReportError title="Agency health" message={result.error} />;
+  if (!result.ok) return <ReportError title="Agenturstatus" message={result.error} />;
   return <AgencyHealth slug={slug} role={m.role} trends={result.trends} view={view} />;
 }

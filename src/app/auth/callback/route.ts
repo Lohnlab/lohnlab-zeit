@@ -3,8 +3,8 @@ import { afterSignIn } from "@/lib/auth/after-sign-in";
 import { createServerSupabase } from "@/lib/supabase/server";
 
 /**
- * Google returns here through Supabase with ?code=. Exchanges the code for a session (PKCE;
- * the verifier is in a cookie set by the browser client), links memberships, and redirects
+ * Microsoft (Azure) returns here through Supabase with ?code=. Exchanges the code for a session
+ * (PKCE; the verifier is in a cookie set by the browser client), links memberships, and redirects
  * to `next`, the first workspace, or /start.
  */
 export async function GET(request: NextRequest) {

@@ -78,7 +78,7 @@ const PEOPLE: PersonRow[] = [
 ];
 
 const dollars = (cents: number) =>
-  (cents / 100).toLocaleString("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 
 export function Gallery() {
   const [role, setRole] = useState<ShellRole>("owner");
@@ -485,12 +485,12 @@ function Kit({ role, setRole }: { role: ShellRole; setRole: (r: ShellRole) => vo
 
       <Section title="Toasts">
         <div className={styles.stack}>
-          <ToastPreview message="Entry deleted." action={{ label: "Undo", onClick: () => {} }} />
-          <ToastPreview message="This month is closed." tone="error" />
+          <ToastPreview message="Eintrag gelöscht." action={{ label: "Rückgängig", onClick: () => {} }} />
+          <ToastPreview message="Dieser Monat ist geschlossen." tone="error" />
         </div>
         <div className={styles.row}>
-          <Button onClick={() => toast.show({ message: "Entry saved." })}>Show toast</Button>
-          <Button onClick={() => toast.show({ message: "This month is closed.", tone: "error" })}>Show error toast</Button>
+          <Button onClick={() => toast.show({ message: "Eintrag gespeichert." })}>Toast anzeigen</Button>
+          <Button onClick={() => toast.show({ message: "Dieser Monat ist geschlossen.", tone: "error" })}>Fehler-Toast anzeigen</Button>
         </div>
       </Section>
 

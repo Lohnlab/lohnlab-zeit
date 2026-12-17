@@ -79,14 +79,14 @@ const KIND_ICON: Record<SearchHit["kind"], ReactNode> = {
 };
 
 const GROUP_TITLE: Record<Item["kind"], string> = {
-  action: "Actions",
-  project: "Projects",
-  client: "Clients",
-  person: "People",
-  task: "Tasks",
+  action: "Aktionen",
+  project: "Projekte",
+  client: "Kunden",
+  person: "Personen",
+  task: "Aufgaben",
   team: "Teams",
-  group: "Project groups",
-  report: "Reports",
+  group: "Projektgruppen",
+  report: "Berichte",
 };
 
 function hitIcon(hit: SearchHit): ReactNode {
@@ -116,7 +116,7 @@ export function CommandButton() {
   if (!api) return null;
   return (
     <IconButton
-      label="Search and commands"
+      label="Suche und Befehle"
       icon={<IconSearch />}
       shortcut={shortcut}
       tooltipSide="bottom"
@@ -243,29 +243,29 @@ function CommandMenu({
   const timeOff = projects.find((p) => p.type === "time_off");
   const actions: Item[] = useMemo(() => {
     const list: Item[] = [
-      { key: "a:entry", kind: "action", id: "entry", label: "New entry", icon: <IconTime size={16} />, run: () => go(`${base}/time?new=1`) },
+      { key: "a:entry", kind: "action", id: "entry", label: "Neuer Eintrag", icon: <IconTime size={16} />, run: () => go(`${base}/time?new=1`) },
     ];
     if (manager) {
       list.push(
-        { key: "a:project", kind: "action", id: "project", label: "New project", icon: <IconAdd size={16} />, run: () => (onClose(), create?.openProject()) },
-        { key: "a:client", kind: "action", id: "client", label: "New client", icon: <IconClients size={16} />, run: () => (onClose(), create?.openClient()) },
+        { key: "a:project", kind: "action", id: "project", label: "Neues Projekt", icon: <IconAdd size={16} />, run: () => (onClose(), create?.openProject()) },
+        { key: "a:client", kind: "action", id: "client", label: "Neuer Kunde", icon: <IconClients size={16} />, run: () => (onClose(), create?.openClient()) },
       );
     }
-    if (admin) list.push({ key: "a:invite", kind: "action", id: "invite", label: "Invite person", icon: <IconInvite size={16} />, run: () => go(`${base}/team?invite=1`) });
+    if (admin) list.push({ key: "a:invite", kind: "action", id: "invite", label: "Person einladen", icon: <IconInvite size={16} />, run: () => go(`${base}/team?invite=1`) });
     list.push(
       {
         key: "a:timeoff",
         kind: "action",
         id: "timeoff",
-        label: "Log time off",
+        label: "Abwesenheit erfassen",
         icon: <IconTime size={16} />,
-        run: () => (timeOff ? go(`${base}/time?new=1&project=${timeOff.id}`) : (onClose(), assistant?.setOpen(true), assistant?.setDraft("Put in time off "))),
+        run: () => (timeOff ? go(`${base}/time?new=1&project=${timeOff.id}`) : (onClose(), assistant?.setOpen(true), assistant?.setDraft("Abwesenheit erfassen "))),
       },
       {
         key: "a:timer",
         kind: "action",
         id: "timer",
-        label: timer?.timer ? "Stop timer" : "Start timer",
+        label: timer?.timer ? "Timer stoppen" : "Timer starten",
         icon: <IconPlay size={16} />,
         run: () => {
           onClose();
@@ -276,13 +276,13 @@ function CommandMenu({
           else
             window.setTimeout(() => {
               // Nothing chosen yet: the top bar's timer takes focus on its project field, or opens on a narrow screen.
-              const field = document.querySelector<HTMLInputElement>('form[aria-label="Timer"] input[aria-label="Project"]');
+              const field = document.querySelector<HTMLInputElement>('form[aria-label="Timer"] input[aria-label="Projekt"]');
               if (field && field.offsetParent !== null) field.focus();
-              else document.querySelector<HTMLElement>('[aria-label="Start a timer"]')?.click();
+              else document.querySelector<HTMLElement>('[aria-label="Timer starten"]')?.click();
             }, 0);
         },
       },
-      { key: "a:assistant", kind: "action", id: "assistant", label: "Open assistant", icon: <IconAssistant size={16} />, run: () => (onClose(), assistant?.setOpen(true)) },
+      { key: "a:assistant", kind: "action", id: "assistant", label: "Assistent öffnen", icon: <IconAssistant size={16} />, run: () => (onClose(), assistant?.setOpen(true)) },
     );
     return list;
   }, [manager, admin, base, go, onClose, create, timeOff, timer, assistant]);
@@ -334,8 +334,8 @@ function CommandMenu({
     const matchedActions = actions.filter((a) => matchScore(q, a.label) > 0);
     const creates: Item[] = manager
       ? [
-          { key: "c:project", kind: "action", id: "create-project", label: `Create project "${q}"`, icon: <IconAdd size={16} />, run: () => (onClose(), create?.openProject({ name: q })) },
-          { key: "c:client", kind: "action", id: "create-client", label: `Create client "${q}"`, icon: <IconAdd size={16} />, run: () => (onClose(), create?.openClient({ name: q })) },
+          { key: "c:project", kind: "action", id: "create-project", label: `Projekt „${q}“ anlegen`, icon: <IconAdd size={16} />, run: () => (onClose(), create?.openProject({ name: q })) },
+          { key: "c:client", kind: "action", id: "create-client", label: `Kunde „${q}“ anlegen`, icon: <IconAdd size={16} />, run: () => (onClose(), create?.openClient({ name: q })) },
         ]
       : [];
     // Group by kind in the order of each kind's best result.
@@ -357,7 +357,7 @@ function CommandMenu({
   // Sections in list order: a heading where the kind changes; recent places and creates get their own.
   const sections: { title: string; items: { item: Item; index: number }[] }[] = [];
   items.forEach((item, index) => {
-    const title = item.key.startsWith("recent:") ? "Recent" : item.key.startsWith("c:") ? "Create" : GROUP_TITLE[item.kind];
+    const title = item.key.startsWith("recent:") ? "Zuletzt" : item.key.startsWith("c:") ? "Anlegen" : GROUP_TITLE[item.kind];
     const last = sections.at(-1);
     if (last && last.title === title) last.items.push({ item, index });
     else sections.push({ title, items: [{ item, index }] });
@@ -369,7 +369,7 @@ function CommandMenu({
     <dialog
       ref={dialogRef}
       className={`${styles.menu} glass-menu`}
-      aria-label="Search and commands"
+      aria-label="Suche und Befehle"
       onCancel={(e) => {
         e.preventDefault();
         onClose();
@@ -387,8 +387,8 @@ function CommandMenu({
           aria-expanded="true"
           aria-controls="command-list"
           aria-activedescendant={items[activeIndex] ? `command-${activeIndex}` : undefined}
-          aria-label="Search clients, projects, people, tasks and reports, or run a command"
-          placeholder={manager ? "Search clients, projects, people and reports" : "Search projects and reports"}
+          aria-label="Kunden, Projekte, Personen, Aufgaben und Berichte suchen oder einen Befehl ausführen"
+          placeholder={manager ? "Kunden, Projekte, Personen und Berichte suchen" : "Projekte und Berichte suchen"}
           value={query}
           autoComplete="off"
           spellCheck={false}
@@ -416,7 +416,7 @@ function CommandMenu({
           Esc
         </kbd>
       </div>
-      <div ref={listRef} id="command-list" role="listbox" aria-label="Results" className={styles.list}>
+      <div ref={listRef} id="command-list" role="listbox" aria-label="Ergebnisse" className={styles.list}>
         {sections.map((s) => (
           <div key={`${s.title}-${s.items[0].index}`} role="group" aria-label={s.title} className={styles.section}>
             <div className={styles.heading} aria-hidden="true">
@@ -437,12 +437,12 @@ function CommandMenu({
                 <span className={styles.optionIcon}>{item.icon}</span>
                 <span className={styles.optionLabel}>{item.label}</span>
                 {item.detail ? <span className={styles.optionDetail}>{item.detail}</span> : null}
-                {item.archived ? <span className={styles.optionDetail}>Archived</span> : null}
+                {item.archived ? <span className={styles.optionDetail}>Archiviert</span> : null}
               </div>
             ))}
           </div>
         ))}
-        {q && items.length === 0 ? <p className={styles.empty}>{searching ? "Searching" : `Nothing matches "${q}".`}</p> : null}
+        {q && items.length === 0 ? <p className={styles.empty}>{searching ? "Suche läuft" : `Nichts passt zu „${q}“.`}</p> : null}
       </div>
     </dialog>
   );

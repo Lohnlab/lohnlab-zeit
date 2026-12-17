@@ -96,8 +96,8 @@ export function TaskPicker({ project, value, onChange, placeholder, ...rest }: P
       details
       showGroup={false}
       disabled={!project}
-      placeholder={project ? (placeholder ?? "Task") : "Choose a project first"}
-      emptyText="No task matches. Try a word from the description."
+      placeholder={project ? (placeholder ?? "Aufgabe") : "Zuerst ein Projekt wählen"}
+      emptyText="Keine passende Aufgabe. Ein Wort aus der Beschreibung versuchen."
     />
   );
 }

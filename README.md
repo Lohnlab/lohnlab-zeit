@@ -49,7 +49,7 @@ pnpm dev                      # http://localhost:3000
 
 Sign in with the password user, create a workspace, and start logging time. Production sign-in uses Google; the password form exists only in development.
 
-The full setup, including Google sign-in, deployment, the daily notices job, email and the assistant, is in [docs/setup/HUMAN-SETUP.md](docs/setup/HUMAN-SETUP.md). To have an AI coding agent do it, give it this prompt:
+The full setup, including Microsoft sign-in, deployment, the daily notices job, email and the assistant, is in [docs/setup/HUMAN-SETUP.md](docs/setup/HUMAN-SETUP.md). To have an AI coding agent do it, give it this prompt:
 
 > Clone https://github.com/Lohnlab/lohnlab-zeit and follow AGENTS.md. Use docs/setup/AGENT-SETUP.md only for the technical install steps. Ask me only for the steps marked "Ask the human".
 

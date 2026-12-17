@@ -83,7 +83,7 @@ export function validateEntryInput(
 export function friendlyDbError(error: { message?: string; code?: string } | null, fallback: string): string {
   if (!error) return fallback;
   // The public demo (migration 0057) refuses every write with this message.
-  if (error.message === "The demo is read-only.") return error.message;
+  if (error.message === "Die Demo ist schreibgeschützt." || error.message === "The demo is read-only.") return error.message === "The demo is read-only." ? "Die Demo ist schreibgeschützt." : error.message;
   if (error.message === "month_locked") return "This month is closed.";
   if (error.message === "project_archived") return "This project is archived. Choose another project.";
   if (error.code === "42501" || /row-level security/i.test(error.message ?? "")) {

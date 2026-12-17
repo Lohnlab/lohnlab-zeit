@@ -13,7 +13,7 @@ import { FormError, useRun } from "../../_manage/shared";
 import styles from "../../_manage/manage.module.css";
 
 function monthLabel(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 /**

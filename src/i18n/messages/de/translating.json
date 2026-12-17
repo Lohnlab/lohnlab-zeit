@@ -1,0 +1,14 @@
+{
+  "title": "Wir übersetzen die Oberfläche auf {language}.",
+  "subtitle": "Das passiert nur einmal. Danach ist {language} für alle sofort bereit.",
+  "footer": "Von KI übersetzt",
+  "done": "Fertig",
+  "failedTitle": "Das hat leider nicht geklappt.",
+  "failedBody": "Wir bleiben vorerst bei Deutsch. Bitte versuch es später noch einmal.",
+  "failedAction": "Zurück zu Deutsch",
+  "area.nav": "Menü",
+  "area.common": "Allgemein",
+  "area.language": "Sprache",
+  "area.signin": "Anmeldung",
+  "area.auto-shared": "Oberfläche"
+}

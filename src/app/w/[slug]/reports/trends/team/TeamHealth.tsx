@@ -51,8 +51,8 @@ function Team({ slug, role, trends }: { slug: string; role: Role; trends: TeamTr
   const withSignals = rows.filter((r) => r.signals.length > 0);
   const meta =
     bucket === "week"
-      ? `The last 13 weeks, ${rangeName(from, today)}, by week. This week is to date.`
-      : `${monthName(from)} to ${monthName(today)} by month. Week counts use complete weeks.`;
+      ? `Die letzten 13 Wochen, ${rangeName(from, today)}, nach Woche. Diese Woche ist bis heute.`
+      : `${monthName(from)} bis ${monthName(today)} nach Monat. Wochenzählungen nutzen abgeschlossene Wochen.`;
 
   return (
     <section className={`${styles.report} ${styles.vizScope}`}>
@@ -60,29 +60,29 @@ function Team({ slug, role, trends }: { slug: string; role: Role; trends: TeamTr
         slug={slug}
         screen="team"
         role={role}
-        title={ownRowOnly ? "Your workload" : "Team health"}
+        title={ownRowOnly ? "Deine Auslastung" : "Teamstatus"}
         meta={meta}
         range={range}
         bucket={bucket}
         extra={ownRowOnly ? null : <GroupFilters teams={trends.teams} value={{ team: trends.team }} />}
       />
       {rows.length === 0 && trends.team ? (
-        <EmptyState title="No people on this team" description="No person on this team has capacity in this range. Add people on the Team screen, or clear the filter." />
+        <EmptyState title="Keine Personen in diesem Team" description="Keine Person in diesem Team hat in diesem Zeitraum Kapazität. Füge Personen auf dem Bildschirm Team hinzu oder setze den Filter zurück." />
       ) : rows.length === 0 ? (
-        <EmptyState title="No people in this range" description="Team health lists the people of the workspace with their capacity and logged time." />
+        <EmptyState title="Keine Personen in diesem Zeitraum" description="Der Teamstatus listet die Personen des Workspaces mit Kapazität und erfasster Zeit." />
       ) : (
         <>
           <p className={own.attention}>
             {withSignals.length === 0 ? (
-              <>{ownRowOnly ? "No workload or logging signal in this range." : `No workload or logging signal for the ${rows.length} people in this range.`}</>
+              <>{ownRowOnly ? "Kein Auslastungs- oder Erfassungssignal in diesem Zeitraum." : `Kein Auslastungs- oder Erfassungssignal für die ${rows.length} Personen in diesem Zeitraum.`}</>
             ) : ownRowOnly ? (
-              <>Signals to look at: {withSignals[0].signals.map((s) => s.text.charAt(0).toLowerCase() + s.text.slice(1)).join("; ")}.</>
+              <>Signale zum Prüfen: {withSignals[0].signals.map((s) => s.text.charAt(0).toLowerCase() + s.text.slice(1)).join("; ")}.</>
             ) : (
               <>
-                Signals to discuss with {withSignals.length === 1 ? "one person" : `${withSignals.length} people`}:{" "}
+                Signale zum Besprechen mit {withSignals.length === 1 ? "einer Person" : `${withSignals.length} Personen`}:{" "}
                 {withSignals.map((r, i) => (
                   <Fragment key={r.memberId}>
-                    {i > 0 ? (i === withSignals.length - 1 ? " and " : ", ") : null}
+                    {i > 0 ? (i === withSignals.length - 1 ? " und " : ", ") : null}
                     <span className={own.attentionName}>{r.name}</span> ({r.signals.map((s) => s.text.charAt(0).toLowerCase() + s.text.slice(1)).join("; ")})
                   </Fragment>
                 ))}
@@ -90,38 +90,38 @@ function Team({ slug, role, trends }: { slug: string; role: Role; trends: TeamTr
               </>
             )}
           </p>
-          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Team health">
+          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Teamstatus">
             <thead>
               <tr>
                 <HeadCell sizing={sizing} col="person" label="Person">
                   Person
                 </HeadCell>
-                <HeadCell sizing={sizing} col="signals" label="Signals">
-                  Signals to discuss
+                <HeadCell sizing={sizing} col="signals" label="Signale">
+                  Signale zum Besprechen
                 </HeadCell>
-                <HeadCell sizing={sizing} col="spark" label="Logged against capacity">
-                  {bucket === "week" ? "Hours by week" : "Hours by month"}
+                <HeadCell sizing={sizing} col="spark" label="Erfasst gegen Kapazität">
+                  {bucket === "week" ? "Stunden nach Woche" : "Stunden nach Monat"}
                 </HeadCell>
-                <HeadCell sizing={sizing} col="util" label="Utilization" className={styles.num}>
-                  Utilization
+                <HeadCell sizing={sizing} col="util" label="Auslastung" className={styles.num}>
+                  Auslastung
                 </HeadCell>
-                <HeadCell sizing={sizing} col="over" label="Weeks over capacity" className={styles.num}>
-                  Weeks over
+                <HeadCell sizing={sizing} col="over" label="Wochen über Kapazität" className={styles.num}>
+                  Wochen über
                 </HeadCell>
-                <HeadCell sizing={sizing} col="under" label="Weeks under half" className={styles.num}>
-                  Under half
+                <HeadCell sizing={sizing} col="under" label="Wochen unter der Hälfte" className={styles.num}>
+                  Unter der Hälfte
                 </HeadCell>
-                <HeadCell sizing={sizing} col="timeOff" label="Time off" className={styles.num}>
-                  Time off
+                <HeadCell sizing={sizing} col="timeOff" label="Abwesenheit" className={styles.num}>
+                  Abwesenheit
                 </HeadCell>
-                <HeadCell sizing={sizing} col="internal" label="Internal share" className={styles.num}>
-                  Internal
+                <HeadCell sizing={sizing} col="internal" label="Interner Anteil" className={styles.num}>
+                  Intern
                 </HeadCell>
-                <HeadCell sizing={sizing} col="clients" label="Clients a month" className={styles.num}>
-                  Clients a month
+                <HeadCell sizing={sizing} col="clients" label="Kunden pro Monat" className={styles.num}>
+                  Kunden pro Monat
                 </HeadCell>
-                <HeadCell sizing={sizing} col="logging" label="Logging delay" className={styles.num}>
-                  Logging delay
+                <HeadCell sizing={sizing} col="logging" label="Erfassungsverzögerung" className={styles.num}>
+                  Erfassungsverzögerung
                 </HeadCell>
               </tr>
             </thead>
@@ -132,10 +132,10 @@ function Team({ slug, role, trends }: { slug: string; role: Role; trends: TeamTr
             </tbody>
           </SizedTable>
           <p className={styles.note}>
-            These are signals to talk through with each person, not scores. Utilization is billable hours over available hours (weekly hours spread over
-            Monday to Friday, minus company holidays and time off), against the {health.targetPct}% target. Weeks over: complete weeks logged above 110% of available hours, with the
-            longest run. Under half: complete weeks under 50%. Internal: the share of logged hours on internal projects. Logging delay: the median days from an
-            entry&apos;s date to when it was written, and the share written more than 3 days late; imported entries are left out.
+            Das sind Signale zum Durchsprechen mit jeder Person, keine Bewertungen. Die Auslastung ist abrechenbare Stunden geteilt durch verfügbare Stunden (Wochenstunden auf
+            Montag bis Freitag verteilt, abzüglich Firmenfeiertage und Abwesenheit), gegen das Ziel von {health.targetPct} %. Wochen über: abgeschlossene Wochen mit mehr als 110 % der verfügbaren Stunden, mit der
+            längsten Serie. Unter der Hälfte: abgeschlossene Wochen unter 50 %. Intern: Anteil erfasster Stunden an internen Projekten. Erfassungsverzögerung: Median der Tage vom
+            Datum des Eintrags bis zur Erfassung sowie Anteil, der mehr als 3 Tage später geschrieben wurde; importierte Einträge sind ausgeschlossen.
           </p>
         </>
       )}
@@ -147,7 +147,7 @@ function PersonRow({ slug, row, avatar, sizing, bucket, target }: { slug: string
   const td = sizing.cell;
   // Someone who logged nothing (an owner who does not track time) has no figures to read.
   const none = row.loggedMinutes === 0 && row.timeOffMinutes === 0;
-  const label = (p: TeamRow["points"][number]) => (bucket === "week" ? `week of ${dayName(p.start)}` : monthShort(p.start));
+  const label = (p: TeamRow["points"][number]) => (bucket === "week" ? `Woche ab ${dayName(p.start)}` : monthShort(p.start));
   return (
     <tr>
       <td {...td("person")}>
@@ -170,7 +170,7 @@ function PersonRow({ slug, row, avatar, sizing, bucket, target }: { slug: string
             ))}
           </span>
         ) : none ? (
-          <span className={styles.faint}>No time logged in this range</span>
+          <span className={styles.faint}>Keine Zeit in diesem Zeitraum erfasst</span>
         ) : null}
       </td>
       <td {...td("spark")}>
@@ -179,14 +179,14 @@ function PersonRow({ slug, row, avatar, sizing, bucket, target }: { slug: string
           reference={row.points.map((p) => p.availableMinutes)}
           partialLast={row.points.at(-1)?.partial}
           width={128}
-          label={`${row.name}, hours logged against available hours: ${row.points
+          label={`${row.name}, Stunden erfasst gegen verfügbare Stunden: ${row.points
             .map((p) => `${label(p)} ${hoursWhole(p.loggedMinutes)} of ${hoursWhole(p.availableMinutes)}`)
             .join(", ")}`}
         />
       </td>
       <td {...td("util", styles.num)}>
         {row.utilization !== null && !none ? (
-          <Link className={styles.figureLink} href={entriesHref(slug, { ...row.filters.logged, billable: true })} title={`Target ${target}%`}>
+          <Link className={styles.figureLink} href={entriesHref(slug, { ...row.filters.logged, billable: true })} title={`Ziel ${target} %`}>
             {percent(row.utilization)}
           </Link>
         ) : null}
@@ -197,7 +197,7 @@ function PersonRow({ slug, row, avatar, sizing, bucket, target }: { slug: string
             <span>
               {row.weeksOver} of {row.completeWeeks}
             </span>
-            <span>longest run {row.longestOverRun}</span>
+            <span>längste Serie {row.longestOverRun}</span>
           </span>
         ) : null}
       </td>
@@ -221,9 +221,9 @@ function PersonRow({ slug, row, avatar, sizing, bucket, target }: { slug: string
         {row.medianDelayDays !== null ? (
           <span className={own.twoLine}>
             <span>
-              median {Math.round(row.medianDelayDays)} {Math.round(row.medianDelayDays) === 1 ? "day" : "days"}
+              Median {Math.round(row.medianDelayDays)} {Math.round(row.medianDelayDays) === 1 ? "Tag" : "Tage"}
             </span>
-            <span>{row.lateShare !== null ? `${percent(row.lateShare)} over 3 days` : ""}</span>
+            <span>{row.lateShare !== null ? `${percent(row.lateShare)} über 3 Tage` : ""}</span>
           </span>
         ) : null}
       </td>

@@ -38,7 +38,7 @@ export function scaled(value: number | string, places: number): bigint {
 /** A float as plain decimal text, without exponent and without binary noise past 10 places. */
 function numberText(n: number): string {
   if (!Number.isFinite(n)) throw new Error(`Not a finite number: ${n}`);
-  return Number(n.toFixed(10)).toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 10 });
+  return Number(n.toFixed(10)).toLocaleString("de-DE", { useGrouping: false, maximumFractionDigits: 10 });
 }
 
 /** round(quantity x unit price in cents), in cents. */
@@ -149,7 +149,7 @@ export function unitPriceText(cents: number | string): string {
   const dollars = abs / BigInt(10_000);
   let frac = String(abs % BigInt(10_000)).padStart(4, "0").replace(/0+$/, "");
   if (frac.length < 2) frac = frac.padEnd(2, "0");
-  return `${negative ? "-" : ""}${dollars.toLocaleString("en-US")}.${frac}`;
+  return `${negative ? "-" : ""}${dollars.toLocaleString("de-DE")}.${frac}`;
 }
 
 /** A quantity as text without trailing zeros: "1.5", "10", "0.6667". */
@@ -159,5 +159,5 @@ export function quantityText(q: number | string): string {
   const abs = negative ? -v : v;
   const whole = abs / BigInt(10_000);
   const frac = String(abs % BigInt(10_000)).padStart(4, "0").replace(/0+$/, "");
-  return `${negative ? "-" : ""}${whole.toLocaleString("en-US")}${frac ? `.${frac}` : ""}`;
+  return `${negative ? "-" : ""}${whole.toLocaleString("de-DE")}${frac ? `.${frac}` : ""}`;
 }

@@ -103,7 +103,7 @@ export async function saveBillingSettings(c: BillingCtx, patch: Partial<BillingS
     if (!(k in DEFAULT_SETTINGS)) return { ok: false, error: "That setting does not exist." };
     const limit = TEXT_LIMITS[k];
     if (limit !== undefined) {
-      if (typeof v !== "string" || v.length > limit) return { ok: false, error: `Keep it under ${limit.toLocaleString("en-US")} characters.` };
+      if (typeof v !== "string" || v.length > limit) return { ok: false, error: `Keep it under ${limit.toLocaleString("de-DE")} characters.` };
       if (REQUIRED.has(k) && v.trim() === "") return { ok: false, error: "This field cannot be empty." };
       if (/_email_/.test(k)) {
         const unknown = unknownPlaceholders(v);

@@ -33,7 +33,7 @@ export function ReminderSetting({ slug, className, initialOn, when }: { slug: st
       <span className={styles.settingCheck} aria-hidden="true">
         {on ? <IconCheck size={12} strokeWidth={2.5} /> : null}
       </span>
-      <span className={styles.settingLabel}>Timesheet reminder, {when}</span>
+      <span className={styles.settingLabel}>Zeiterfassungserinnerung, {when}</span>
     </button>
   );
 }

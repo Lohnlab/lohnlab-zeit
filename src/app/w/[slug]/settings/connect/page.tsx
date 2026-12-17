@@ -3,7 +3,7 @@ import { listApiTokens, loadApiSettings } from "@/server/usage/actions";
 import { pageAccess, readFailed } from "../../_manage/access";
 import { ConnectScreen } from "./ConnectScreen";
 
-export const metadata: Metadata = { title: "Connect an AI assistant" };
+export const metadata: Metadata = { title: "KI-Assistent verbinden" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

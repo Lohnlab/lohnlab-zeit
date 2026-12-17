@@ -19,7 +19,7 @@ export const EMPTY_BUDGET: BudgetValues = { fee: "", hours: "", source: "set", s
 /** Values from a stored project. */
 export function budgetValues(p: { budgetCents: number | null; budgetMinutes: number | null; budgetSource?: "set" | "estimated" | null; startsOn: string | null; endsOn: string | null }): BudgetValues {
   return {
-    fee: p.budgetCents === null ? "" : (p.budgetCents / 100).toLocaleString("en-US", { minimumFractionDigits: p.budgetCents % 100 ? 2 : 0, maximumFractionDigits: 2 }),
+    fee: p.budgetCents === null ? "" : (p.budgetCents / 100).toLocaleString("de-DE", { minimumFractionDigits: p.budgetCents % 100 ? 2 : 0, maximumFractionDigits: 2 }),
     hours: p.budgetMinutes === null ? "" : formatHours(p.budgetMinutes).replace(/,/g, ""),
     source: p.budgetSource === "estimated" ? "estimated" : "set",
     startsOn: p.startsOn ?? "",
@@ -27,8 +27,8 @@ export function budgetValues(p: { budgetCents: number | null; budgetMinutes: num
   };
 }
 
-function dollars(cents: number): string {
-  return `$${(cents / 100).toLocaleString("en-US", { maximumFractionDigits: cents % 100 === 0 ? 0 : 2, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 })}`;
+function euros(cents: number): string {
+  return `${(cents / 100).toLocaleString("de-DE", { maximumFractionDigits: cents % 100 === 0 ? 0 : 2, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 })} €`;
 }
 
 /** The line under the hours budget: the estimate with "Use N hours", or the rate the typed hours imply. */
@@ -53,24 +53,24 @@ export function EstimateHint({
     if (implied === null) return null;
     return (
       <span className={styles.hint}>
-        {dollars(implied)} per hour{values.source === "estimated" ? ", estimated from the fee" : ""}
+        {euros(implied)} pro Stunde{values.source === "estimated" ? ", geschätzt aus der Gebühr" : ""}
       </span>
     );
   }
-  if (feeCents === null || feeCents <= 0) return <span className={styles.hint}>Enter the {feeWord(type).toLowerCase()} to get an estimate.</span>;
+  if (feeCents === null || feeCents <= 0) return <span className={styles.hint}>Gib die {feeWord(type).toLowerCase()} ein, um eine Schätzung zu erhalten.</span>;
   if (rate === undefined) return null;
   const estimate = budgetEstimate(feeCents, rate);
   if (!estimate) {
-    return <span className={styles.hint}>No rate to estimate from. Set a project rate, or a standard hourly rate in Settings.</span>;
+    return <span className={styles.hint}>Kein Satz für die Schätzung. Projektsatz setzen oder Standard-Stundensatz in den Einstellungen.</span>;
   }
   const h = formatHours(estimate.minutes);
   return (
     <span className={styles.estimate}>
       <span>
-        About {h} hours at {dollars(estimate.rate.rateCents)} an hour ({estimateRateLabel(estimate.rate)})
+        Etwa {h} Stunden zu {euros(estimate.rate.rateCents)} pro Stunde ({estimateRateLabel(estimate.rate)})
       </span>
       <button type="button" className={styles.use} onClick={() => onUse(h.replace(/,/g, ""))}>
-        Use {h} hours
+        {h} Stunden übernehmen
       </button>
     </span>
   );
@@ -93,17 +93,17 @@ export function BudgetFields({
   return (
     <>
       <div className={manage.formRow}>
-        <Field label={word} hint={type === "hourly" ? "Optional. The most the client pays." : "Optional."}>
+        <Field label={word} hint={type === "hourly" ? "Optional. Das Maximum, das der Kunde zahlt." : "Optional."}>
           <Input
             id={`${idPrefix}-fee`}
             value={values.fee}
             onChange={(e) => onChange({ ...values, fee: e.target.value })}
             inputMode="decimal"
-            placeholder={type === "hourly" ? "$8,000" : "$12,000"}
+            placeholder={type === "hourly" ? "8.000 €" : "12.000 €"}
             autoComplete="off"
           />
         </Field>
-        <Field label="Hours budget" hint={<EstimateHint type={type} values={values} rate={rate} onUse={(h) => onChange({ ...values, hours: h, source: "estimated" })} />}>
+        <Field label="Stundenbudget" hint={<EstimateHint type={type} values={values} rate={rate} onUse={(h) => onChange({ ...values, hours: h, source: "estimated" })} />}>
           <Input
             id={`${idPrefix}-hours`}
             value={values.hours}
@@ -114,10 +114,10 @@ export function BudgetFields({
         </Field>
       </div>
       <div className={manage.formRow}>
-        <Field label="Start date" hint="Optional.">
+        <Field label="Startdatum" hint="Optional.">
           <Input id={`${idPrefix}-start`} type="date" value={values.startsOn} onChange={(e) => onChange({ ...values, startsOn: e.target.value })} />
         </Field>
-        <Field label="End date" hint="Optional.">
+        <Field label="Enddatum" hint="Optional.">
           <Input id={`${idPrefix}-end`} type="date" value={values.endsOn} onChange={(e) => onChange({ ...values, endsOn: e.target.value })} />
         </Field>
       </div>

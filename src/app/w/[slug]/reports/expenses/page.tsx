@@ -9,7 +9,7 @@ import { param, presetRange } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { ExpensesReport, type ExpenseReportGroup } from "./ExpensesReport";
 
-export const metadata: Metadata = { title: "Expenses report" };
+export const metadata: Metadata = { title: "Ausgabenbericht" };
 
 export const instant = false;
 
@@ -30,7 +30,7 @@ export default async function ExpensesReportPage({ params, searchParams }: PageP
   const groupBy = (GROUP_BYS as string[]).includes(param(query.group)) ? (param(query.group) as ExpenseGroupBy) : "project";
 
   const list = await listExpenses(ctx, { from, to });
-  if (!list.ok) return <ReportError title="Expenses" message={list.error} />;
+  if (!list.ok) return <ReportError title="Ausgaben" message={list.error} />;
 
   const groups: ExpenseReportGroup[] = groupExpenses(list.expenses, groupBy).map(({ logoPath, ...g }) => ({ ...g, logoUrl: logoUrl(logoPath) }));
   const rows = list.expenses.map(({ client_logo_path, ...r }) => ({ ...r, client_logo_url: logoUrl(client_logo_path) }));

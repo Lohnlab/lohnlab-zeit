@@ -59,20 +59,20 @@ function Capacity({ slug, report, options, targetPct, weekStartsOn, team }: Prop
     <section className={`${styles.report} ${styles.capacityLayout}`}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Capacity</h1>
+          <h1 className={styles.title}>Kapazität</h1>
           <p className={styles.meta}>
-            {rangeName(report.from, report.to)}, billable target {targetPct}%
+            {rangeName(report.from, report.to)}, abrechenbares Ziel {targetPct}%
           </p>
         </div>
         <div className={styles.controls}>
           <Tabs
             size="sm"
-            aria-label="Period"
+            aria-label="Zeitraum"
             value={report.period}
             onChange={(v) => go({ period: v === "month" ? "month" : null })}
             items={[
-              { value: "week", label: "Weeks" },
-              { value: "month", label: "Months" },
+              { value: "week", label: "Wochen" },
+              { value: "month", label: "Monate" },
             ]}
           />
           {ownRowOnly ? null : <GroupFilters teams={options.groups.teams} value={{ team }} />}
@@ -81,31 +81,31 @@ function Capacity({ slug, report, options, targetPct, weekStartsOn, team }: Prop
       </header>
 
       {people.length === 0 && team ? (
-        <EmptyState title="No people on this team" description="No active person on this team has capacity in this range. Add people on the Team screen, or clear the filter." />
+        <EmptyState title="Keine Personen in diesem Team" description="Keine aktive Person in diesem Team hat Kapazität in diesem Zeitraum. Füge Personen unter Team hinzu oder setze den Filter zurück." />
       ) : people.length === 0 ? (
-        <EmptyState title="No people in this range" description="Capacity counts active people. Invite people on the Team screen, or choose another range." />
+        <EmptyState title="Keine Personen in diesem Zeitraum" description="Kapazität zählt aktive Personen. Lade Personen unter Team ein oder wähle einen anderen Zeitraum." />
       ) : (
         <>
           <p className={styles.summary}>
             {below.length === 0 ? (
               <>
-                {ownRowOnly ? "You are" : `All ${counted.length} people are`} at or above the {targetPct}% billable target.
+                {ownRowOnly ? "Du bist" : `Alle ${counted.length} Personen sind`} bei oder über dem abrechenbaren Ziel von {targetPct}%.
               </>
             ) : ownRowOnly ? (
               <>
-                <span className={styles.mark}>You are below the {targetPct}% billable target</span> in this range.
+                <span className={styles.mark}>Du liegst unter dem abrechenbaren Ziel von {targetPct}%</span> in diesem Zeitraum.
               </>
             ) : (
               <>
                 <span className={styles.mark}>
-                  {below.length} of {counted.length} people below the {targetPct}% billable target
+                  {below.length} von {counted.length} Personen unter dem abrechenbaren Ziel von {targetPct}%
                 </span>
-                {below.length < counted.length ? ", listed first." : "."}
+                {below.length < counted.length ? ", zuerst aufgeführt." : "."}
               </>
             )}
           </p>
 
-          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Capacity by person">
+          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Kapazität nach Person">
             <thead>
               <tr>
                 <HeadCell sizing={sizing} col="expand" label="Details">
@@ -114,24 +114,24 @@ function Capacity({ slug, report, options, targetPct, weekStartsOn, team }: Prop
                 <HeadCell sizing={sizing} col="person" label="Person">
                   Person
                 </HeadCell>
-                <HeadCell sizing={sizing} col="available" label="Available hours" className={styles.num}>
-                  Available hours
+                <HeadCell sizing={sizing} col="available" label="Verfügbare Stunden" className={styles.num}>
+                  Verfügbare Stunden
                 </HeadCell>
-                <HeadCell sizing={sizing} col="timeOff" label="Time off hours" className={styles.num}>
-                  Time off hours
+                <HeadCell sizing={sizing} col="timeOff" label="Abwesenheitsstunden" className={styles.num}>
+                  Abwesenheitsstunden
                 </HeadCell>
-                <HeadCell sizing={sizing} col="logged" label="Logged hours" className={styles.num}>
-                  <span className={styles.hidePhone}>Logged hours</span>
-                  <span className={styles.phoneOnly}>Logged</span>
+                <HeadCell sizing={sizing} col="logged" label="Erfasste Stunden" className={styles.num}>
+                  <span className={styles.hidePhone}>Erfasste Stunden</span>
+                  <span className={styles.phoneOnly}>Erfasst</span>
                 </HeadCell>
-                <HeadCell sizing={sizing} col="billable" label="Billable hours" className={styles.num}>
-                  Billable hours
+                <HeadCell sizing={sizing} col="billable" label="Abrechenbare Stunden" className={styles.num}>
+                  Abrechenbare Stunden
                 </HeadCell>
-                <HeadCell sizing={sizing} col="bar" label="Utilization bar">
-                  <span className="visually-hidden">Utilization against the target</span>
+                <HeadCell sizing={sizing} col="bar" label="Auslastungsbalken">
+                  <span className="visually-hidden">Auslastung gegenüber dem Ziel</span>
                 </HeadCell>
-                <HeadCell sizing={sizing} col="utilization" label="Utilization" className={styles.num}>
-                  Utilization
+                <HeadCell sizing={sizing} col="utilization" label="Auslastung" className={styles.num}>
+                  Auslastung
                 </HeadCell>
               </tr>
             </thead>
@@ -144,15 +144,15 @@ function Capacity({ slug, report, options, targetPct, weekStartsOn, team }: Prop
               <tfoot>
                 <tr>
                   <td {...sizing.cell("expand")} />
-                  <td {...sizing.cell("person")}>{team ? "Everyone on the team" : "All people"}</td>
+                  <td {...sizing.cell("person")}>{team ? "Alle im Team" : "Alle Personen"}</td>
                   <Figures slug={slug} f={report.totals.total} target={target} sizing={sizing} />
                 </tr>
               </tfoot>
             ) : null}
           </SizedTable>
           <p className={styles.note}>
-            Utilization is billable hours divided by available hours. Available hours are each person&apos;s weekly hours spread over Monday to
-            Friday, minus company holidays and time off. The ink line on each bar is the {targetPct}% target.
+            Auslastung ist abrechenbare Stunden geteilt durch verfügbare Stunden. Verfügbare Stunden sind die Wochenstunden je Person von Montag bis
+            Freitag verteilt, abzüglich Firmenfeiertage und Abwesenheit. Die Linie auf jedem Balken ist das Ziel von {targetPct}%.
           </p>
         </>
       )}
@@ -204,7 +204,7 @@ function Figures({ slug, f, target, bar = true, sizing }: { slug: string; f: Cap
             share={f.utilization}
             target={target}
             width={152}
-            label={f.utilization === null ? "No available hours" : `${percent(f.utilization)} utilization against a ${percent(target)} target`}
+            label={f.utilization === null ? "Keine verfügbaren Stunden" : `${percent(f.utilization)} Auslastung gegenüber einem Ziel von ${percent(target)}`}
           />
         ) : null}
       </td>
@@ -217,7 +217,7 @@ function Figures({ slug, f, target, bar = true, sizing }: { slug: string; f: Cap
 
 function periodLabel(cell: CapacityCell, period: "week" | "month") {
   if (period === "month") return monthName(cell.start, true);
-  return `Week of ${dayName(cell.start)}`;
+  return `Woche vom ${dayName(cell.start)}`;
 }
 
 function PersonRow({
@@ -260,10 +260,10 @@ function PersonRow({
           <span className={styles.nameCell}>
             <Avatar name={person.name} src={avatar} size={20} />
             <span className={styles.nameStack}>
-              <Truncate text={`${person.name}, ${person.tracksTime ? `${hoursShort(person.weeklyCapacityMinutes)} h a week` : "does not track time"}`}>
+              <Truncate text={`${person.name}, ${person.tracksTime ? `${hoursShort(person.weeklyCapacityMinutes)} Std. pro Woche` : "erfasst keine Zeiten"}`}>
                 {person.name}{" "}
                 <span className={`${styles.faint} ${styles.hidePhone}`}>
-                  {person.tracksTime ? `${hoursShort(person.weeklyCapacityMinutes)} h a week` : "Does not track time"}
+                  {person.tracksTime ? `${hoursShort(person.weeklyCapacityMinutes)} Std. pro Woche` : "Erfasst keine Zeiten"}
                 </span>
               </Truncate>
               <span className={styles.phoneOnly}>
@@ -271,7 +271,7 @@ function PersonRow({
                   share={person.total.utilization}
                   target={target}
                   width={120}
-                  label={person.total.utilization === null ? "No available hours" : `${percent(person.total.utilization)} utilization against a ${percent(target)} target`}
+                  label={person.total.utilization === null ? "Keine verfügbaren Stunden" : `${percent(person.total.utilization)} Auslastung gegenüber einem Ziel von ${percent(target)}`}
                 />
               </span>
             </span>
@@ -294,8 +294,8 @@ function PersonRow({
 
 function differenceWords(m: SoldMonth): string {
   const whole = Math.round(Math.abs(m.differenceMinutes) / 60);
-  if (m.differenceMinutes >= 0) return `${whole.toLocaleString("en-US")} ${whole === 1 ? "hour" : "hours"} left to sell`;
-  return `${whole.toLocaleString("en-US")} ${whole === 1 ? "hour" : "hours"} oversold`;
+  if (m.differenceMinutes >= 0) return `Noch ${whole.toLocaleString("de-DE")} ${whole === 1 ? "Stunde" : "Stunden"} zu verkaufen`;
+  return `${whole.toLocaleString("de-DE")} ${whole === 1 ? "Stunde" : "Stunden"} überverkauft`;
 }
 
 function SoldSection({
@@ -318,11 +318,11 @@ function SoldSection({
     <section className={`${styles.section} ${styles.soldAside}`} aria-labelledby="sold-title">
       <div className={styles.sectionHead}>
         <h2 id="sold-title" className={styles.sectionTitle}>
-          Sold and deliverable hours
+          Verkaufte und lieferbare Stunden
         </h2>
         <p className={styles.sectionNote}>
-          Deliverable is available hours at the {targetPct}% billable target. Sold is retainer hours plus the remaining budget of dated projects spread
-          over their months.{wholeWorkspace ? " These figures are for the whole workspace, not the team." : ""}
+          Lieferbar sind verfügbare Stunden beim abrechenbaren Ziel von {targetPct}%. Verkauft sind Retainer-Stunden plus das verbleibende Budget datierter Projekte verteilt
+          auf ihre Monate.{wholeWorkspace ? " Diese Zahlen gelten für den gesamten Workspace, nicht für das Team." : ""}
         </p>
       </div>
       <div className={styles.card}>
@@ -335,18 +335,18 @@ function SoldSection({
                 deliverable={m.deliverableMinutes}
                 max={max}
                 width={600}
-                label={`${hours(m.soldMinutes)} hours sold of ${hours(m.deliverableMinutes)} deliverable`}
+                label={`${hours(m.soldMinutes)} Stunden verkauft von ${hours(m.deliverableMinutes)} lieferbar`}
               />
               <span className={styles.soldFigures}>
                 <span className={`${styles.soldWords} ${m.differenceMinutes < 0 ? styles.negative : ""}`}>{differenceWords(m)}</span>
                 <span className={styles.soldDetail}>
-                  {hours(m.soldMinutes)} sold of {hours(m.deliverableMinutes)} deliverable
+                  {hours(m.soldMinutes)} verkauft von {hours(m.deliverableMinutes)} lieferbar
                 </span>
               </span>
               <details className={styles.soldLines}>
                 <summary className={styles.textButton}>
                   <IconNext size={14} className={styles.summaryChevron} />
-                  {m.lines.length} sold {m.lines.length === 1 ? "project" : "projects"}: {hours(m.retainerMinutes)} retainer and {hours(m.budgetMinutes)} budget hours
+                  {m.lines.length} verkaufte {m.lines.length === 1 ? "Projekt" : "Projekte"}: {hours(m.retainerMinutes)} Retainer und {hours(m.budgetMinutes)} Budgetstunden
                 </summary>
                 <ul className={styles.lines}>
                   {[...m.lines]
@@ -360,7 +360,7 @@ function SoldSection({
                           </span>
                         </span>
                         <span className={styles.soldDetail}>
-                          {l.kind === "retainer" ? "Retainer" : `${hours(l.remainingMinutes ?? 0)} of ${hours(l.budgetMinutes ?? 0)} budget left`}
+                          {l.kind === "retainer" ? "Retainer" : `${hours(l.remainingMinutes ?? 0)} von ${hours(l.budgetMinutes ?? 0)} Budget übrig`}
                         </span>
                         {l.kind === "budget" && l.loggedFilter ? (
                           <Link className={`${styles.figureLink} ${styles.lineFigure}`} href={entriesHref(slug, l.loggedFilter)}>

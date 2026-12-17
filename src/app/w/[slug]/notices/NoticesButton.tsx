@@ -21,11 +21,11 @@ function apply(list: InboxNotice[], change: Change): InboxNotice[] {
 
 function ago(iso: string): string {
   const minutes = Math.max(0, Math.round((Date.now() - new Date(iso).getTime()) / 60_000));
-  if (minutes < 60) return minutes <= 1 ? "Just now" : `${minutes} minutes ago`;
+  if (minutes < 60) return minutes <= 1 ? "Gerade eben" : `vor ${minutes} Minuten`;
   const hours = Math.round(minutes / 60);
-  if (hours < 24) return `${hours} ${hours === 1 ? "hour" : "hours"} ago`;
+  if (hours < 24) return hours === 1 ? "vor 1 Stunde" : `vor ${hours} Stunden`;
   const days = Math.round(hours / 24);
-  return days === 1 ? "Yesterday" : `${days} days ago`;
+  return days === 1 ? "Gestern" : `vor ${days} Tagen`;
 }
 
 /** The bell in the top bar: the person's notices, newest first, each linking to its contract. */
@@ -44,17 +44,17 @@ export function NoticesButton({ slug, inbox }: { slug: string; inbox: Inbox }) {
     start(async () => {
       change(c);
       const r = await action();
-      if (!r.ok) toast.show({ message: r.error ?? "Could not save the change. Try again.", tone: "error" });
+      if (!r.ok) toast.show({ message: r.error ?? "Die Änderung konnte nicht gespeichert werden. Bitte erneut versuchen.", tone: "error" });
     });
   }
 
-  const label = shownUnread > 0 ? `Notices, ${shownUnread} unread` : "Notices";
+  const label = shownUnread > 0 ? `Hinweise, ${shownUnread} ungelesen` : "Hinweise";
 
   return (
     <Popover
       open={open}
       onClose={() => setOpen(false)}
-      label="Notices"
+      label="Hinweise"
       align="end"
       className={styles.panel}
       anchor={
@@ -77,18 +77,18 @@ export function NoticesButton({ slug, inbox }: { slug: string; inbox: Inbox }) {
       }
     >
       <div className={styles.head}>
-        <h2 className={styles.title}>Notices</h2>
+        <h2 className={styles.title}>Hinweise</h2>
         {unread > 0 ? (
           <IconButton
             size="sm"
-            label="Mark all read"
+            label="Alle als gelesen markieren"
             icon={<IconMarkAllRead size={16} />}
             onClick={() => act({ type: "allRead" }, () => markAllNoticesRead(slug))}
           />
         ) : null}
       </div>
       {notices.length === 0 ? (
-        <p className={styles.empty}>No notices. Contract deadlines appear here.</p>
+        <p className={styles.empty}>Keine Hinweise. Vertragsfristen erscheinen hier.</p>
       ) : (
         <ul className={styles.list}>
           {notices.map((n) => (
@@ -121,14 +121,14 @@ export function NoticesButton({ slug, inbox }: { slug: string; inbox: Inbox }) {
                 {!n.read ? (
                   <IconButton
                     size="sm"
-                    label="Mark read"
+                    label="Als gelesen markieren"
                     icon={<IconCheck size={16} />}
                     onClick={() => act({ type: "read", id: n.id }, () => markNoticesRead(slug, [n.id]))}
                   />
                 ) : null}
                 <IconButton
                   size="sm"
-                  label="Dismiss notice"
+                  label="Hinweis verwerfen"
                   icon={<IconClose size={16} />}
                   onClick={() => act({ type: "dismiss", id: n.id }, () => dismissNotice(slug, n.id))}
                 />

@@ -32,7 +32,7 @@ function tasksFor(slug: string, projectId: string) {
 }
 
 function shortDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric" });
 }
 
 /**

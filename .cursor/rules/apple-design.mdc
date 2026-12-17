@@ -1,0 +1,52 @@
+---
+description: Apple Design Skill und macOS-Steuerungen. Pflicht bei Buttons, Eingabefeldern und Formular-UI.
+globs: "src/ui/**/*.{tsx,ts,css},src/app/**/*.{tsx,css}"
+alwaysApply: false
+---
+
+# Apple-Design in LohnLab Zeit
+
+## Pflicht: Skill zuerst lesen
+
+Bei neuer oder geänderter UI an Buttons, Eingabefeldern, Selects, Dialogen, Tabs und Menüs den Skill lesen:
+
+1. `.agents/skills/apple-design/SKILL.md` (Fallback: `~/.cursor/skills/apple-design/SKILL.md`)
+2. Platform-Fokus = **Desktop / macOS**: `references/hig/designing-for-macos.md`
+3. Je nach Fläche nachladen:
+
+| Fläche | HIG unter `.agents/skills/apple-design/references/hig/` |
+| --- | --- |
+| Buttons, Aktionen | `buttons.md`, `menus.md`, `toolbars.md` |
+| Eingaben, Formulare | `entering-data.md`, `text-fields.md`, `combo-boxes.md`, `toggles.md` |
+| Dialoge, Sheets | `modality.md`, `sheets.md`, `alerts.md`, `windows.md` |
+| Layout, Typo, Farbe, Dark | `layout.md`, `typography.md`, `color.md`, `dark-mode.md`, `accessibility.md` |
+
+Zusätzlich `references/cross-platform.md` und `references/tokens.md` (React/Web).
+
+## Umsetzung in dieser App
+
+Der Skill liefert HIG und macOS-Prinzipien. Die Bausteine bleiben unter `src/ui/`:
+
+- Buttons: `Button.tsx` / `Button.module.css` (Push-Buttons, kein Pill-Radius)
+- Felder: `Field.tsx` / `Field.module.css`, plus `Select` und `Combobox` mit demselben Control-Look
+- Marke und Farben: bestehende Tokens in `src/ui/tokens.css` (LohnLab Blau/Teal), nicht Apples Systemblau hardcoden
+- Texte: Deutsch, keine Gedankenstriche, keine Emoji, Lucide
+
+Kein zweites Button- oder Feld-System daneben bauen.
+
+## Layout, Radius, Rand (macOS)
+
+Skill-Vorschlag: Radii 10 / 14 / 22 (`tokens.md`). Für Steuerungen in Zeit:
+
+- Controls (Buttons, Inputs, Selects): `--radius-ui` (10px), nicht `--radius-pill`
+- Icon-only Buttons: abgerundetes Quadrat mit `--radius-ui`, kein Kreis
+- Segmented Tabs: äußere Spur `--radius-ui`, innere Segmente etwas enger (konzentrisch)
+- Eingabefelder: Füllfläche (`--control-fill`), dünner Rand über `--line-field`, Fokusring mit `--focus` / `--accent-soft`
+- Secondary-Buttons: leichte Fläche und dünner Rand, kein schwerer Schatten
+- Switch-Track bleibt pillförmig (Toggle-Form)
+
+Höhen bleiben die bestehenden Control-Höhen (32 Desktop, 40 unter 768px), macOS-Hit-Region mindestens 28pt.
+
+## Quelle
+
+Vorbild: Apple HIG für macOS Push Buttons und Text Fields, übersetzt auf `src/ui`. Cockpit `components/apple-ui/` nur als Referenz für Prinzipien, nicht 1:1 kopieren.

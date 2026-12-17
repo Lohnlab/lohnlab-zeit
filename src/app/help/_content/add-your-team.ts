@@ -200,11 +200,11 @@ export const addYourTeam: Guide = {
           do: "Open the web address of the time tracker.",
         },
         {
-          do: "Press **Continue with Google**.",
-          image: { src: "add-your-team/11-sign-in.webp", alt: "The sign-in page with the Continue with Google button outlined." },
+          do: "Press **Microsoft**.",
+          image: { src: "add-your-team/11-sign-in.webp", alt: "The sign-in page with the Microsoft button outlined." },
         },
         {
-          do: "Choose the Google account with your work email address.",
+          do: "Choose the Microsoft account with your work email address.",
           see: "The Time screen opens with this week's calendar.",
         },
         {

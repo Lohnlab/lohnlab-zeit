@@ -36,7 +36,7 @@ beforeEach(() => {
 describe("decideEstimate", () => {
   it("refuses an estimate of the public demo without writing", async () => {
     const { decideEstimate } = await import("./public-actions");
-    expect(await decideEstimate(token, "accepted", "A visitor")).toEqual({ ok: false, error: "The demo is read-only." });
+    expect(await decideEstimate(token, "accepted", "A visitor")).toEqual({ ok: false, error: "Die Demo ist schreibgeschützt." });
     expect(rpcCalls).toEqual([]);
   });
 

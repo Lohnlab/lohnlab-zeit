@@ -11,7 +11,7 @@ import { listExpenseCategories } from "@/server/invoicing/settings";
 import { monthGrid } from "./format";
 import { TimeScreen, type View } from "./TimeScreen";
 
-export const metadata: Metadata = { title: "Time" };
+export const metadata: Metadata = { title: "Zeit" };
 
 // Reads the session, the workspace slug and the query string, so the page renders per request.
 export const instant = false;

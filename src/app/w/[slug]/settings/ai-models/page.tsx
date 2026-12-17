@@ -3,7 +3,7 @@ import { loadModelPrices } from "@/server/usage/actions";
 import { pageAccess, readFailed } from "../../_manage/access";
 import { AiModelsScreen } from "./AiModelsScreen";
 
-export const metadata: Metadata = { title: "AI models" };
+export const metadata: Metadata = { title: "KI-Modelle" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

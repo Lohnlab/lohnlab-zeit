@@ -16,6 +16,7 @@ import { installAdminEmails } from "@/server/install/admins";
 import { moduleSections } from "@/server/invoicing/nav";
 import { DemoBanner } from "./_demo/DemoBanner";
 import { DemoProvider } from "./_demo/DemoContext";
+import { ExtensionNudge } from "@/ui/ExtensionNudge";
 
 // Reads the session and the workspace slug, so the workspace frame renders per request and an
 // unknown workspace answers with a real 404.
@@ -114,7 +115,7 @@ export default async function WorkspaceLayout({
     : null;
 
   return (
-    <ToastProvider errorMessage={demo ? "The demo is read-only." : undefined}>
+    <ToastProvider errorMessage={demo ? "Die Demo ist schreibgeschützt." : undefined}>
       <TablePrefsProvider slug={slug} memberId={membership.memberId} initial={initialPrefs}>
       <TimerProvider
         slug={slug}
@@ -141,14 +142,19 @@ export default async function WorkspaceLayout({
             workspace={{ name: membership.name, slug: membership.slug, logoUrl: membership.logoUrl }}
             workspaces={[...(session?.memberships ?? []), ...(account?.memberships ?? [])].map((m) => ({ name: m.name, slug: m.slug, logoUrl: m.logoUrl }))}
             workspaceLinks={demo ? undefined : { create: mayCreate === true, manage: true }}
-            user={demo ? { name: "Demo visitor", email: "Sample data, read-only", avatarUrl: null } : { name: me?.name || email, email, avatarUrl: membership.avatarUrl }}
+            user={demo ? { name: "Demo-Besucher", email: "Beispieldaten, schreibgeschützt", avatarUrl: null } : { name: me?.name || email, email, avatarUrl: membership.avatarUrl }}
             role={membership.role}
             inbox={inbox}
             timezone={workspace.timezone}
             timerWindowAuto={prefs?.timer_window_auto === true}
             reminder={demo ? null : reminderFor(me, prefs?.reminder_off === true)}
             calendarEnabled={!demo && calendarEnabled()}
-            banner={banner}
+            banner={
+              <>
+                {banner}
+                {!demo ? <ExtensionNudge /> : null}
+              </>
+            }
             memberId={membership.memberId}
             installAdmin={!demo && installAdminEmails().includes(email.toLowerCase())}
             modules={modules}

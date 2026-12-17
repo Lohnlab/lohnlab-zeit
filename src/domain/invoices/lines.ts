@@ -69,11 +69,11 @@ export type DraftLine = {
 const monthKey = (d: string) => `${d.slice(0, 7)}-01`;
 
 function monthLabel(month: string): string {
-  return new Date(`${month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  return new Date(`${month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
 }
 
 function dayLabel(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric" });
 }
 
 /** Minutes as hours with at most two decimals, as text: 90 is "1.5", 37 is "0.62". */

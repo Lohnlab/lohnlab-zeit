@@ -7,18 +7,18 @@ import { addDays } from "@/domain/zoned";
 
 /** Minutes as hours with two decimals: 450 is "7.50", 72000 is "1,200.00". */
 export function hours(minutes: number): string {
-  return (minutes / 60).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (minutes / 60).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** Minutes as hours without trailing zeros, for sentences: 450 is "7.5", 2520 is "42". */
 export function hoursShort(minutes: number): string {
-  return (Math.round((minutes / 60) * 100) / 100).toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return (Math.round((minutes / 60) * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
 }
 
 /** Cents as whole dollars: 450000 is "$4,500", -1250 is "-$13". */
 export function money(cents: number): string {
   const rounded = Math.round(cents / 100);
-  const text = `$${Math.abs(rounded).toLocaleString("en-US")}`;
+  const text = `$${Math.abs(rounded).toLocaleString("de-DE")}`;
   return rounded < 0 ? `-${text}` : text;
 }
 
@@ -33,22 +33,22 @@ function utc(date: string): Date {
 
 /** "2026-11-01" as "November 2026", or "Nov 2026" when short. */
 export function monthName(date: string, short = false): string {
-  return utc(monthOf(date)).toLocaleDateString("en-US", { timeZone: "UTC", month: short ? "short" : "long", year: "numeric" });
+  return utc(monthOf(date)).toLocaleDateString("de-DE", { timeZone: "UTC", month: short ? "short" : "long", year: "numeric" });
 }
 
 /** "2026-11-01" as "Nov", the month alone. */
 export function monthShort(date: string): string {
-  return utc(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "short" });
+  return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short" });
 }
 
 /** "2026-11-04" as "Nov 4". */
 export function dayName(date: string): string {
-  return utc(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric" });
 }
 
 /** "2026-11-04" as "Wed". */
 export function weekdayName(date: string): string {
-  return utc(date).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short" });
+  return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", weekday: "short" });
 }
 
 /** A date range as "Nov 1 to 30, 2026", "Nov 30 to Dec 6, 2026" or "Dec 28, 2026 to Jan 3, 2027". */
@@ -56,21 +56,21 @@ export function rangeName(from: string, to: string): string {
   if (from === to) return `${dayName(from)}, ${from.slice(0, 4)}`;
   const sameYear = from.slice(0, 4) === to.slice(0, 4);
   const sameMonth = sameYear && from.slice(0, 7) === to.slice(0, 7);
-  if (sameMonth) return `${dayName(from)} to ${Number(to.slice(8))}, ${to.slice(0, 4)}`;
-  if (sameYear) return `${dayName(from)} to ${dayName(to)}, ${to.slice(0, 4)}`;
-  return `${dayName(from)}, ${from.slice(0, 4)} to ${dayName(to)}, ${to.slice(0, 4)}`;
+  if (sameMonth) return `${dayName(from)} bis ${Number(to.slice(8))}. ${to.slice(0, 4)}`;
+  if (sameYear) return `${dayName(from)} bis ${dayName(to)}, ${to.slice(0, 4)}`;
+  return `${dayName(from)}, ${from.slice(0, 4)} bis ${dayName(to)}, ${to.slice(0, 4)}`;
 }
 
 export type RangePreset = "this-week" | "last-week" | "this-month" | "last-month" | "this-quarter" | "this-year" | "custom";
 
 export const RANGE_PRESETS: { value: RangePreset; label: string }[] = [
-  { value: "this-week", label: "This week" },
-  { value: "last-week", label: "Last week" },
-  { value: "this-month", label: "This month" },
-  { value: "last-month", label: "Last month" },
-  { value: "this-quarter", label: "This quarter" },
-  { value: "this-year", label: "This year" },
-  { value: "custom", label: "Custom" },
+  { value: "this-week", label: "Diese Woche" },
+  { value: "last-week", label: "Letzte Woche" },
+  { value: "this-month", label: "Dieser Monat" },
+  { value: "last-month", label: "Letzter Monat" },
+  { value: "this-quarter", label: "Dieses Quartal" },
+  { value: "this-year", label: "Dieses Jahr" },
+  { value: "custom", label: "Benutzerdefiniert" },
 ];
 
 /** The dates of a preset on today. */
@@ -132,7 +132,7 @@ export function toSearchParams(query: Record<string, string | string[] | undefin
 
 /** Minutes as whole hours for charts and sentences: 29,130 is "486". */
 export function hoursWhole(minutes: number): string {
-  return Math.round(minutes / 60).toLocaleString("en-US");
+  return Math.round(minutes / 60).toLocaleString("de-DE");
 }
 
 /** Cents as short dollars for chart labels: "$950", "$4.5k", "$43k", "$1.2m". */

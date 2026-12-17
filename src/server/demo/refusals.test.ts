@@ -86,14 +86,14 @@ describe("refusals in the public demo", () => {
       await requestWorkspaceDeletion("demo", "Demo"),
       await requestAccountDeletion("delete my account"),
     ];
-    for (const r of results) expect(r).toEqual({ ok: false, error: "The demo is read-only." });
+    for (const r of results) expect(r).toEqual({ ok: false, error: "Die Demo ist schreibgeschützt." });
     expect(touched).toEqual([]);
   });
 
   it("storing a logo file throws in the demo", async () => {
     const { storeLogo } = await import("@/server/logos/store");
     await expect(storeLogo("00000000-0000-4000-8000-000000000001", { bytes: new Uint8Array([1]), contentType: "image/png", ext: "png" })).rejects.toThrow(
-      "The demo is read-only.",
+      "Die Demo ist schreibgeschützt.",
     );
     expect(touched).toEqual([]);
   });

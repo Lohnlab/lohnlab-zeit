@@ -30,7 +30,7 @@ export function AgencyHealth(props: { slug: string; role: Role; trends: AgencyTr
 const yearOf = (month: string, i: number) => (i === 0 || month.slice(5, 7) === "01" ? month.slice(0, 4) : undefined);
 
 function monthColumn(slug: string, m: { month: string; partial: boolean }, i: number, href: string, aria: string, lines: string[]): Column {
-  const title = `${monthName(m.month)}${m.partial ? ", to date" : ""}`;
+  const title = `${monthName(m.month)}${m.partial ? ", bis heute" : ""}`;
   return { key: m.month, label: monthShort(m.month), year: yearOf(m.month, i), partial: m.partial, href, aria: `${title}: ${aria}`, tooltip: { title, lines } };
 }
 
@@ -45,7 +45,7 @@ function Agency({ slug, role, trends, view }: { slug: string; role: Role; trends
   const imported = health.importedMonths.some((m) => m < TERMS_HISTORY_FROM);
   const hasData = months.some((m) => m.loggedMinutes > 0);
 
-  const meta = `${monthName(first.month)} to ${monthName(current.month)} by month. ${monthName(current.month, true).split(" ")[0]} is to date.`;
+  const meta = `${monthName(first.month)} bis ${monthName(current.month)} nach Monat. ${monthName(current.month, true).split(" ")[0]} ist bis heute.`;
 
   return (
     <section className={`${styles.report} ${styles.vizScope}`}>
@@ -53,7 +53,7 @@ function Agency({ slug, role, trends, view }: { slug: string; role: Role; trends
         slug={slug}
         screen="agency"
         role={role}
-        title="Agency health"
+        title="Agenturstatus"
         meta={meta}
         range={range}
         extra={
@@ -61,12 +61,12 @@ function Agency({ slug, role, trends, view }: { slug: string; role: Role; trends
             <>
               <Tabs
                 size="sm"
-                aria-label="View"
+                aria-label="Ansicht"
                 value={view}
                 onChange={(v) => go({ view: v === "compare" ? "compare" : null, pgroup: null })}
                 items={[
-                  { value: "health", label: "Overview" },
-                  { value: "compare", label: "Compare groups" },
+                  { value: "health", label: "Überblick" },
+                  { value: "compare", label: "Gruppen vergleichen" },
                 ]}
               />
               {view === "health" ? <GroupFilters projectGroups={trends.groups} value={{ pgroup: trends.projectGroup }} /> : null}
@@ -76,12 +76,12 @@ function Agency({ slug, role, trends, view }: { slug: string; role: Role; trends
       />
       {view === "compare" && trends.compare ? (
         trends.compare.length === 0 ? (
-          <EmptyState title="No project groups" description="Create project groups on the Projects screen to compare them here." />
+          <EmptyState title="Keine Projektgruppen" description="Lege Projektgruppen auf dem Bildschirm Projekte an, um sie hier zu vergleichen." />
         ) : (
           <CompareGroups slug={slug} series={trends.compare} showFees />
         )
       ) : !hasData ? (
-        <EmptyState title="No time in this range" description="Agency health shows hours, fees and retainers by month once time is logged. Choose a longer range." />
+        <EmptyState title="Keine Zeit in diesem Zeitraum" description="Der Agenturstatus zeigt Stunden, Gebühren und Retainer nach Monat, sobald Zeit erfasst ist. Wähle einen längeren Zeitraum." />
       ) : (
         <>
           <WhatChanged slug={slug} trends={trends} />
@@ -105,15 +105,15 @@ function WhatChanged({ slug, trends }: { slug: string; trends: AgencyTrends }) {
   return (
     <section className={own.changes} aria-labelledby="what-changed">
       <h2 id="what-changed" className={own.changesTitle}>
-        What changed
+        Was hat sich geändert
       </h2>
       {changes.length === 0 ? (
-        <p className={own.change}>No measure moved by 10% or 3 points between the last two complete months.</p>
+        <p className={own.change}>Keine Kennzahl hat sich zwischen den letzten zwei abgeschlossenen Monaten um 10 % oder 3 Punkte bewegt.</p>
       ) : (
         <ul className={own.changeList}>
           {changes.map((c) => (
             <li key={c.measure} className={own.change}>
-              {c.direction === "up" ? <IconProjectedOver size={16} aria-label="Rose" /> : <IconUnder size={16} aria-label="Fell" />}
+              {c.direction === "up" ? <IconProjectedOver size={16} aria-label="Gestiegen" /> : <IconUnder size={16} aria-label="Gefallen" />}
               {c.filter ? (
                 <Link className={own.changeLink} href={entriesHref(slug, c.filter)}>
                   {c.text}
@@ -148,24 +148,24 @@ function HoursPanel({ slug, months, lastComplete }: { slug: string; months: Agen
       m,
       i,
       entriesHref(slug, m.filters.logged),
-      `${hoursWhole(m.loggedMinutes)} hours logged, ${m.billableShare === null ? "none" : percent(m.billableShare)} billable`,
-      [`${hoursWhole(m.loggedMinutes)} hours logged`, `${hoursWhole(m.billableMinutes)} billable, ${m.billableShare === null ? "0%" : percent(m.billableShare)}`, `${hoursWhole(m.nonBillableMinutes)} non-billable`],
+      `${hoursWhole(m.loggedMinutes)} Stunden erfasst, ${m.billableShare === null ? "none" : percent(m.billableShare)} abrechenbar`,
+      [`${hoursWhole(m.loggedMinutes)} Stunden erfasst`, `${hoursWhole(m.billableMinutes)} abrechenbar, ${m.billableShare === null ? "0%" : percent(m.billableShare)}`, `${hoursWhole(m.nonBillableMinutes)} nicht abrechenbar`],
     ),
   );
   return (
     <Panel
-      title="Hours logged"
+      title="Erfasste Stunden"
       figure={
         lastComplete ? (
           <>
-            {monthName(lastComplete.month)}: <strong>{hoursWhole(lastComplete.loggedMinutes)} hours</strong>,{" "}
-            <strong>{lastComplete.billableShare === null ? "0%" : percent(lastComplete.billableShare)}</strong> billable. Time off is left out.
+            {monthName(lastComplete.month)}: <strong>{hoursWhole(lastComplete.loggedMinutes)} Stunden</strong>,{" "}
+            <strong>{lastComplete.billableShare === null ? "0%" : percent(lastComplete.billableShare)}</strong> abrechenbar. Abwesenheit ist ausgeschlossen.
           </>
         ) : null
       }
     >
       <ColumnChart
-        label="Hours logged by month, billable and non-billable, with the billable share above each month"
+        label="Erfasste Stunden nach Monat, abrechenbar und nicht abrechenbar, mit dem abrechenbaren Anteil über jedem Monat"
         columns={columns}
         stacks={months.map((m) => [
           { value: m.billableMinutes, tone: "billable" },
@@ -175,11 +175,11 @@ function HoursPanel({ slug, months, lastComplete }: { slug: string; months: Agen
       />
       <Legend
         items={[
-          { label: "Billable hours", swatch: "billable" },
-          { label: "Non-billable hours", swatch: "other" },
+          { label: "Abrechenbare Stunden", swatch: "billable" },
+          { label: "Nicht abrechenbare Stunden", swatch: "other" },
         ]}
       />
-      <p className={own.caveat}>The percent above each month is its billable share. Open a month for its entries.</p>
+      <p className={own.caveat}>Der Prozentwert über jedem Monat ist der abrechenbare Anteil. Öffne einen Monat für die Einträge.</p>
     </Panel>
   );
 }
@@ -191,11 +191,11 @@ function UtilizationPanel({ slug, months, lastComplete, targetPct }: { slug: str
       m,
       i,
       `/w/${slug}/reports/capacity?period=month&from=${m.month}&to=${m.filters.logged.to}`,
-      `${m.utilization === null ? "no available hours" : `${percent(m.utilization)} utilization`}`,
+      `${m.utilization === null ? "keine verfügbaren Stunden" : `${percent(m.utilization)} Auslastung`}`,
       [
-        `${m.utilization === null ? "No available hours" : `${percent(m.utilization)} of available hours billable`}`,
-        `${hoursWhole(m.availableMinutes ?? 0)} hours available${m.partial ? " to date" : ""}`,
-        `Target ${targetPct}%`,
+        `${m.utilization === null ? "Keine verfügbaren Stunden" : `${percent(m.utilization)} Auslastung`}`,
+        `${hoursWhole(m.availableMinutes ?? 0)} hours available${m.partial ? " bis heute" : ""}`,
+        `Ziel ${targetPct} %`,
       ],
     ),
   );
@@ -203,24 +203,24 @@ function UtilizationPanel({ slug, months, lastComplete, targetPct }: { slug: str
   const max = Math.max(targetPct / 100, ...months.map((m) => m.utilization ?? 0));
   return (
     <Panel
-      title="Team utilization"
+      title="Teamauslastung"
       figure={
         lastComplete && lastComplete.utilization !== null ? (
           <>
-            {monthName(lastComplete.month)}: <strong>{percent(lastComplete.utilization)}</strong> of available hours were billable, against a {targetPct}% target.
+            {monthName(lastComplete.month)}: <strong>{percent(lastComplete.utilization)}</strong> der verfügbaren Stunden waren abrechenbar, gegen ein Ziel von {targetPct} %.
           </>
         ) : null
       }
     >
       <LineChart
-        label={`Team utilization by month against the ${targetPct}% target`}
+        label={`Teamauslastung nach Monat gegen das Ziel von ${targetPct} %`}
         columns={columns}
         series={[{ key: "u", values: months.map((m) => m.utilization) }]}
         yMax={Math.ceil(max * 10 + 0.5) / 10}
         format={(v) => percent(v)}
-        reference={{ value: targetPct / 100, label: `Target ${targetPct}%` }}
+        reference={{ value: targetPct / 100, label: `Ziel ${targetPct} %` }}
       />
-      <p className={own.caveat}>Billable hours over available hours: weekly hours spread over Monday to Friday, minus company holidays and time off. Open a month for the Capacity report.</p>
+      <p className={own.caveat}>Abrechenbare Stunden geteilt durch verfügbare Stunden: Wochenstunden auf Montag bis Freitag verteilt, abzüglich Firmenfeiertage und Abwesenheit. Öffne einen Monat für den Kapazitätsbericht.</p>
     </Panel>
   );
 }
@@ -232,26 +232,26 @@ function FeesPanel({ slug, months, lastComplete, costVisible }: { slug: string; 
       m,
       i,
       `/w/${slug}/reports/efficiency?from=${m.month.slice(0, 7)}&to=${m.month.slice(0, 7)}`,
-      `${money(m.feeCents)} in fees${m.feePerHourCents !== null ? `, ${money(m.feePerHourCents)} per hour worked` : ""}`,
+      `${money(m.feeCents)} Gebühren${m.feePerHourCents !== null ? `, ${money(m.feePerHourCents)} pro geleisteter Stunde` : ""}`,
       [
-        `${money(m.feeCents)} in fees`,
-        `${money(m.retainerFeeCents)} retainer fees, ${money(m.hourlyFeeCents)} hourly`,
-        m.feePerHourCents !== null ? `${money(m.feePerHourCents)} per hour worked` : "Fee per hour after the month ends",
-        ...(costVisible && m.costCents !== null ? [`${money(m.costCents)} cost${m.marginCents !== null ? `, ${money(m.marginCents)} margin` : ""}`] : []),
+        `${money(m.feeCents)} Gebühren`,
+        `${money(m.retainerFeeCents)} Retainer-Gebühren, ${money(m.hourlyFeeCents)} stundenbasiert`,
+        m.feePerHourCents !== null ? `${money(m.feePerHourCents)} per hour worked` : "Gebühr pro Stunde nach Monatsende",
+        ...(costVisible && m.costCents !== null ? [`${money(m.costCents)} Kosten${m.marginCents !== null ? `, ${money(m.marginCents)} Marge` : ""}`] : []),
       ],
     ),
   );
   return (
     <Panel
-      title="Fees and fee per hour worked"
+      title="Gebühren und Gebühr pro geleisteter Stunde"
       figure={
         lastComplete ? (
           <>
-            {monthName(lastComplete.month)}: <strong>{money(lastComplete.feeCents)}</strong> in fees,{" "}
-            <strong>{lastComplete.feePerHourCents !== null ? money(lastComplete.feePerHourCents) : "no hours"}</strong> per hour on client work
+            {monthName(lastComplete.month)}: <strong>{money(lastComplete.feeCents)}</strong> Gebühren,{" "}
+            <strong>{lastComplete.feePerHourCents !== null ? money(lastComplete.feePerHourCents) : "keine Stunden"}</strong> pro Stunde an Kundenarbeit
             {costVisible && lastComplete.marginCents !== null ? (
               <>
-                , <strong>{money(lastComplete.marginCents)}</strong> margin
+                , <strong>{money(lastComplete.marginCents)}</strong> Marge
               </>
             ) : null}
             .
@@ -260,7 +260,7 @@ function FeesPanel({ slug, months, lastComplete, costVisible }: { slug: string; 
       }
     >
       <ColumnChart
-        label="Fees by month: retainer fees and hourly billable amounts"
+        label="Gebühren nach Monat: Retainer-Gebühren und stundenbasierte Beträge"
         columns={columns}
         stacks={months.map((m) => [
           { value: m.retainerFeeCents, tone: "billable" },
@@ -269,17 +269,17 @@ function FeesPanel({ slug, months, lastComplete, costVisible }: { slug: string; 
         tops={months.map((m) => (m.feeCents > 0 ? moneyShort(m.feeCents) : null))}
         height={120}
       />
-      <FigureRow label="Fee per hour worked" values={months.map((m) => (m.feePerHourCents === null ? null : moneyShort(m.feePerHourCents)))} />
+      <FigureRow label="Gebühr pro geleisteter Stunde" values={months.map((m) => (m.feePerHourCents === null ? null : moneyShort(m.feePerHourCents)))} />
       {costVisible ? (
         <>
-          <FigureRow label="Cost" values={months.map((m) => (m.costCents === null || m.partial ? null : moneyShort(m.costCents)))} muted={months.map(() => true)} />
-          <FigureRow label="Margin" values={months.map((m) => (m.marginCents === null ? null : moneyShort(m.marginCents)))} />
+          <FigureRow label="Kosten" values={months.map((m) => (m.costCents === null || m.partial ? null : moneyShort(m.costCents)))} muted={months.map(() => true)} />
+          <FigureRow label="Marge" values={months.map((m) => (m.marginCents === null ? null : moneyShort(m.marginCents)))} />
         </>
       ) : null}
       <Legend
         items={[
-          { label: "Retainer fees", swatch: "billable" },
-          { label: "Hourly billable amount", swatch: "other" },
+          { label: "Retainer-Gebühren", swatch: "billable" },
+          { label: "Stundenbasierter Betrag", swatch: "other" },
         ]}
       />
     </Panel>
@@ -290,17 +290,17 @@ function FeesPanel({ slug, months, lastComplete, costVisible }: { slug: string; 
 function AiUsagePanel({ slug, months, lastComplete, costVisible }: { slug: string; months: AgencyMonth[]; lastComplete: AgencyMonth | null; costVisible: boolean }) {
   const href = (m: AgencyMonth) => usageHref(slug, { from: m.month, to: monthEndOf(m.month) });
   const value = (m: AgencyMonth) => (costVisible ? (m.aiCostCents ?? 0) : m.aiRequests);
-  const text = (m: AgencyMonth) => (costVisible ? aiMoney(m.aiCostCents ?? 0) : `${m.aiRequests.toLocaleString("en-US")} requests`);
+  const text = (m: AgencyMonth) => (costVisible ? aiMoney(m.aiCostCents ?? 0) : `${m.aiRequests.toLocaleString("de-DE")} Anfragen`);
   const columns = months.map((m, i) =>
-    monthColumn(slug, m, i, href(m), `${text(m)} of AI usage`, [
-      costVisible ? `${aiMoney(m.aiCostCents ?? 0)} AI cost` : `${m.aiRequests.toLocaleString("en-US")} requests`,
-      ...(costVisible && m.aiCostShare !== null ? [`${percent(m.aiCostShare)} of cost on client work`] : []),
-      `${formatTokens(m.aiTokensIn)} tokens in, ${formatTokens(m.aiTokensOut)} out`,
+    monthColumn(slug, m, i, href(m), `${text(m)} KI-Nutzung`, [
+      costVisible ? `${aiMoney(m.aiCostCents ?? 0)} KI-Kosten` : `${m.aiRequests.toLocaleString("de-DE")} Anfragen`,
+      ...(costVisible && m.aiCostShare !== null ? [`${percent(m.aiCostShare)} der Kosten an Kundenarbeit`] : []),
+      `${formatTokens(m.aiTokensIn)} Token rein, ${formatTokens(m.aiTokensOut)} raus`,
     ]),
   );
   return (
     <Panel
-      title={costVisible ? "AI cost by month" : "AI requests by month"}
+      title={costVisible ? "KI-Kosten nach Monat" : "KI-Anfragen nach Monat"}
       figure={
         lastComplete ? (
           <>
@@ -310,7 +310,7 @@ function AiUsagePanel({ slug, months, lastComplete, costVisible }: { slug: strin
             </Link>
             {costVisible && lastComplete.aiCostShare !== null ? (
               <>
-                , <strong>{percent(lastComplete.aiCostShare)}</strong> of the cost of client work
+                , <strong>{percent(lastComplete.aiCostShare)}</strong> der Kosten an Kundenarbeit
               </>
             ) : null}
             .
@@ -319,16 +319,16 @@ function AiUsagePanel({ slug, months, lastComplete, costVisible }: { slug: strin
       }
     >
       <ColumnChart
-        label={costVisible ? "AI cost by month" : "AI requests by month"}
+        label={costVisible ? "KI-Kosten nach Monat" : "KI-Anfragen nach Monat"}
         columns={columns}
         stacks={months.map((m) => [{ value: value(m), tone: "other" }])}
-        tops={months.map((m) => (value(m) > 0 ? (costVisible ? moneyShort(m.aiCostCents ?? 0) : m.aiRequests.toLocaleString("en-US")) : null))}
+        tops={months.map((m) => (value(m) > 0 ? (costVisible ? moneyShort(m.aiCostCents ?? 0) : m.aiRequests.toLocaleString("de-DE")) : null))}
         height={96}
       />
       {costVisible ? (
-        <FigureRow label="Share of cost" values={months.map((m) => (m.aiCostShare === null || m.aiRequests === 0 ? null : percent(m.aiCostShare)))} />
+        <FigureRow label="Anteil der Kosten" values={months.map((m) => (m.aiCostShare === null || m.aiRequests === 0 ? null : percent(m.aiCostShare)))} />
       ) : (
-        <FigureRow label="Tokens in" values={months.map((m) => (m.aiTokensIn > 0 ? formatTokens(m.aiTokensIn) : null))} />
+        <FigureRow label="Token rein" values={months.map((m) => (m.aiTokensIn > 0 ? formatTokens(m.aiTokensIn) : null))} />
       )}
     </Panel>
   );
@@ -347,26 +347,26 @@ function DeliveryPanel({ slug, trends, imported }: { slug: string; trends: Agenc
       label: monthShort(m.month),
       year: yearOf(m.month, i),
       href: `/w/${slug}/reports/retainers?month=${m.month.slice(0, 7)}${m.over ? "&status=over" : ""}`,
-      aria: `${title}: ${m.over} over, ${m.onTrack} on track, ${m.under} under, ${hoursWhole(m.overMinutes)} hours over allotment`,
+      aria: `${title}: ${m.over} über, ${m.onTrack} im Plan, ${m.under} unter, ${hoursWhole(m.overMinutes)} Stunden über Kontingent`,
       tooltip: {
         title,
-        lines: [`${m.over} over, ${m.onTrack} on track, ${m.under} under`, `${hoursWhole(m.overMinutes)} hours over allotment`, ...(m.noHours ? [`${m.noHours} with no hours set`] : [])],
+        lines: [`${m.over} über, ${m.onTrack} im Plan, ${m.under} unter`, `${hoursWhole(m.overMinutes)} Stunden über Kontingent`, ...(m.noHours ? [`${m.noHours} ohne gesetzte Stunden`] : [])],
       },
     };
   });
   return (
     <Panel
-      title="Retainer delivery"
+      title="Retainer-Erfüllung"
       figure={
         <>
-          {monthName(last.month)}: <strong>{last.over}</strong> of {last.over + last.onTrack + last.under} retainers over their hours by{" "}
+          {monthName(last.month)}: <strong>{last.over}</strong> von {last.over + last.onTrack + last.under} Retainern über ihrem Kontingent um{" "}
           <strong>{hoursWhole(last.overMinutes)} hours</strong>
           {overNames.length ? <>: {overNames.join(", ")}</> : null}.
         </>
       }
     >
       <ColumnChart
-        label="Retainers over, on track and under their hours by complete month"
+        label="Retainer über, im Plan und unter ihrem Kontingent nach abgeschlossenem Monat"
         columns={columns}
         stacks={d.map((m) => [
           { value: m.over, tone: "over" },
@@ -375,17 +375,17 @@ function DeliveryPanel({ slug, trends, imported }: { slug: string; trends: Agenc
         ])}
         height={120}
       />
-      <FigureRow label="Hours over allotment" values={d.map((m) => (m.overMinutes > 0 ? `+${hoursWhole(m.overMinutes)}` : null))} />
+      <FigureRow label="Stunden über Kontingent" values={d.map((m) => (m.overMinutes > 0 ? `+${hoursWhole(m.overMinutes)}` : null))} />
       <Legend
         items={[
-          { label: "Over", swatch: "over" },
-          { label: "On track", swatch: "billable" },
-          { label: "Under half", swatch: "under" },
+          { label: "Über", swatch: "over" },
+          { label: "Im Plan", swatch: "billable" },
+          { label: "Unter der Hälfte", swatch: "under" },
         ]}
       />
       {imported ? (
         <p className={own.caveat}>
-          Months before {monthName(TERMS_HISTORY_FROM)} use each retainer&apos;s current allotment: the previous system kept no history of terms.
+          Monate vor {monthName(TERMS_HISTORY_FROM)} nutzen das jeweils aktuelle Kontingent jedes Retainers: das frühere System hat keinen Verlauf der Konditionen gespeichert.
         </p>
       ) : null}
     </Panel>
@@ -397,7 +397,7 @@ function ConcentrationPanel({ slug, trends }: { slug: string; trends: AgencyTren
   if (q.length === 0) return null;
   const lastFull = [...q].reverse().find((x) => !x.partial) ?? q.at(-1)!;
   const columns: Column[] = q.map((x, i) => {
-    const title = `${quarterLabel(x.quarter)}${x.partial ? ", to date" : ""}`;
+    const title = `${quarterLabel(x.quarter)}${x.partial ? ", bis heute" : ""}`;
     const to = quarterEnd(x.quarter) < trends.today ? quarterEnd(x.quarter) : trends.today;
     return {
       key: x.quarter,
@@ -405,47 +405,47 @@ function ConcentrationPanel({ slug, trends }: { slug: string; trends: AgencyTren
       year: i === 0 || x.quarter.slice(5, 7) === "01" ? x.quarter.slice(0, 4) : undefined,
       partial: x.partial,
       href: groupsHref(slug, { from: x.quarter < trends.health.months[0].month ? trends.health.months[0].month : x.quarter, to, billable: true, projectTypes: ["retainer", "fixed_fee", "hourly"] }, "client"),
-      aria: `${title}: largest client ${x.topShare === null ? "none" : percent(x.topShare)}, largest five ${x.topFiveShare === null ? "none" : percent(x.topFiveShare)} of billable hours`,
+      aria: `${title}: größter Kunde ${x.topShare === null ? "keiner" : percent(x.topShare)}, größte fünf ${x.topFiveShare === null ? "keine" : percent(x.topFiveShare)} abrechenbarer Stunden`,
       tooltip: {
         title,
         lines: [
-          x.topClient ? `Largest: ${x.topClient.clientName}, ${percent(x.topShare ?? 0)}` : "No billable hours",
-          `Largest five: ${x.topFiveShare === null ? "none" : percent(x.topFiveShare)}`,
-          `${x.clientCount} clients with billable hours`,
-          ...(x.topFeeShare !== null ? [`Fees: largest ${percent(x.topFeeShare)}, five ${percent(x.topFiveFeeShare ?? 0)}`] : []),
+          x.topClient ? `Größter: ${x.topClient.clientName}, ${percent(x.topShare ?? 0)}` : "Keine abrechenbaren Stunden",
+          `Größte fünf: ${x.topFiveShare === null ? "keine" : percent(x.topFiveShare)}`,
+          `${x.clientCount} Kunden mit abrechenbaren Stunden`,
+          ...(x.topFeeShare !== null ? [`Gebühren: größter ${percent(x.topFeeShare)}, fünf ${percent(x.topFiveFeeShare ?? 0)}`] : []),
         ],
       },
     };
   });
   return (
     <Panel
-      title="Client concentration"
+      title="Kundenkonzentration"
       figure={
         lastFull.topClient && lastFull.topShare !== null ? (
           <>
-            {quarterLabel(lastFull.quarter)}: <strong>{lastFull.topClient.clientName}</strong> held <strong>{percent(lastFull.topShare)}</strong> of billable hours; the
-            largest five held <strong>{percent(lastFull.topFiveShare ?? 0)}</strong>.
+            {quarterLabel(lastFull.quarter)}: <strong>{lastFull.topClient.clientName}</strong> hielt <strong>{percent(lastFull.topShare)}</strong> abrechenbarer Stunden; die
+            größten fünf hielten <strong>{percent(lastFull.topFiveShare ?? 0)}</strong>.
           </>
         ) : null
       }
     >
       <LineChart
-        label="Share of billable hours held by the largest client and the largest five, by quarter"
+        label="Anteil abrechenbarer Stunden des größten Kunden und der größten fünf, nach Quartal"
         columns={columns}
         series={[
-          { key: "five", ink: true, values: q.map((x) => x.topFiveShare), label: "Five" },
-          { key: "top", values: q.map((x) => x.topShare), label: "Largest" },
+          { key: "five", ink: true, values: q.map((x) => x.topFiveShare), label: "Fünf" },
+          { key: "top", values: q.map((x) => x.topShare), label: "Größter" },
         ]}
         yMax={1}
         format={(v) => percent(v)}
       />
       {q.some((x) => x.topFeeShare !== null) ? (
-        <FigureRow label="Share of fees, largest client" values={q.map((x) => (x.topFeeShare === null ? null : percent(x.topFeeShare)))} />
+        <FigureRow label="Anteil der Gebühren, größter Kunde" values={q.map((x) => (x.topFeeShare === null ? null : percent(x.topFeeShare)))} />
       ) : null}
       <Legend
         items={[
-          { label: "Largest client", swatch: "line" },
-          { label: "Largest five clients", swatch: "ink" },
+          { label: "Größter Kunde", swatch: "line" },
+          { label: "Größte fünf Kunden", swatch: "ink" },
         ]}
       />
     </Panel>
@@ -458,15 +458,15 @@ function InternalPanel({ slug, trends }: { slug: string; trends: AgencyTrends })
   const total = rows.reduce((s, r) => s + r.totalMinutes, 0);
   return (
     <Panel
-      title="Non-billable time by internal project"
+      title="Nicht abrechenbare Zeit nach internem Projekt"
       figure={
         <>
-          <strong>{hoursWhole(total)} hours</strong> from {monthName(months[0].month)} to {monthName(months.at(-1)!.month)}, largest first.
+          <strong>{hoursWhole(total)} hours</strong> von {monthName(months[0].month)} bis {monthName(months.at(-1)!.month)}, größte zuerst.
         </>
       }
     >
       {rows.length === 0 ? (
-        <p className={own.caveat}>No non-billable time on internal projects in this range.</p>
+        <p className={own.caveat}>Keine nicht abrechenbare Zeit an internen Projekten in diesem Zeitraum.</p>
       ) : (
         <ul className={own.rankList}>
           {rows.slice(0, 8).map((r) => (
@@ -475,7 +475,7 @@ function InternalPanel({ slug, trends }: { slug: string; trends: AgencyTrends })
                 <span className={styles.nameText}>{r.projectName}</span>
                 <span className={own.rankSub}>{r.clientName}</span>
               </span>
-              <Sparkline values={r.months} partialLast tone="other" width={128} label={`${r.projectName} non-billable hours by month: ${r.months.map((m) => hoursWhole(m)).join(", ")}`} />
+              <Sparkline values={r.months} partialLast tone="other" width={128} label={`${r.projectName} nicht abrechenbare Stunden nach Monat: ${r.months.map((m) => hoursWhole(m)).join(", ")}`} />
               <Link className={`${styles.figureLink} ${own.rankFigure}`} href={entriesHref(slug, r.filter)}>
                 {hoursWhole(r.totalMinutes)}
               </Link>

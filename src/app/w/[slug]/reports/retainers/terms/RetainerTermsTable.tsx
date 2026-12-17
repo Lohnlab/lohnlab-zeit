@@ -37,38 +37,42 @@ export function RetainerTermsTable({ slug, table }: { slug: string; table: Table
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Retainer terms</h1>
+          <h1 className={styles.title}>Retainer-Konditionen</h1>
           <p className={styles.meta}>
-            {table.rows.length} active {table.rows.length === 1 ? "retainer" : "retainers"}, {withoutFee} without a monthly fee
+            {table.rows.length} aktive {table.rows.length === 1 ? "Retainer" : "Retainer"}, {withoutFee} ohne Monatsgebühr
           </p>
         </div>
         <div className={styles.controls}>
           <Select
             size="sm"
-            aria-label="Retainers shown"
+            aria-label="Angezeigte Retainer"
             className={styles.filter}
             value={view.show}
             onChange={(e) => setView({ show: e.target.value })}
             options={[
-              { value: "", label: "All retainers" },
-              { value: "no_fee", label: "Without a monthly fee" },
+              { value: "", label: "Alle Retainer" },
+              { value: "no_fee", label: "Ohne Monatsgebühr" },
             ]}
           />
         </div>
       </header>
       <p className={styles.note}>
-        Each row edits the terms that apply from its start month on. A field saves when you leave it. To change terms from a later month and keep the
-        earlier months as they were, use Change terms on the project&apos;s Terms tab.
+        Jede Zeile bearbeitet die Konditionen ab dem Startmonat. Ein Feld wird gespeichert, wenn du es verlässt. Um Konditionen ab einem späteren Monat zu
+        ändern und die früheren Monate unverändert zu lassen, nutze „Konditionen ändern“ auf dem Reiter Konditionen des Projekts.
       </p>
 
       {rows.length === 0 ? (
         <EmptyState
-          title={table.rows.length === 0 ? "No active retainers" : "Every retainer has a monthly fee"}
-          description={table.rows.length === 0 ? "Retainers appear here when a project of the retainer type is active." : "Show all retainers to edit their terms."}
+          title={table.rows.length === 0 ? "Keine aktiven Retainer" : "Jeder Retainer hat eine Monatsgebühr"}
+          description={
+            table.rows.length === 0
+              ? "Retainer erscheinen hier, sobald ein Projekt vom Typ Retainer aktiv ist."
+              : "Alle Retainer anzeigen, um die Konditionen zu bearbeiten."
+          }
         />
       ) : (
         <div className={styles.card}>
-          <table className={`${styles.table} ${own.table}`} aria-label="Retainer terms">
+          <table className={`${styles.table} ${own.table}`} aria-label="Retainer-Konditionen">
             <colgroup>
               <col />
               <col className={own.hoursCol} />
@@ -77,14 +81,14 @@ export function RetainerTermsTable({ slug, table }: { slug: string; table: Table
             </colgroup>
             <thead>
               <tr>
-                <th scope="col">Client and project</th>
+                <th scope="col">Kunde und Projekt</th>
                 <th scope="col" className={styles.num}>
-                  Monthly hours
+                  Monatsstunden
                 </th>
                 <th scope="col" className={styles.num}>
-                  Monthly fee
+                  Monatsgebühr
                 </th>
-                <th scope="col">Start month</th>
+                <th scope="col">Startmonat</th>
               </tr>
             </thead>
             <tbody>
@@ -111,13 +115,13 @@ function TermsRow({ slug, row, currentMonth }: { slug: string; row: RetainerTerm
     if (next.hours === saved.hours && next.fee === saved.fee && next.start === saved.start) return;
     if (next.hours.trim() === "") {
       setInvalid("hours");
-      toast.show({ message: `Enter monthly hours for ${name}.`, tone: "error" });
+      toast.show({ message: `Trag Monatsstunden für ${name} ein.`, tone: "error" });
       return;
     }
     start(async () => {
       const r = await saveRetainerTerms(slug, row.projectId, { monthlyHours: next.hours, monthlyFee: next.fee, startMonth: next.start }).catch(() => ({
         ok: false as const,
-        error: "Could not reach the server. Try again.",
+        error: "Der Server war nicht erreichbar. Versuch es erneut.",
       }));
       if (!r.ok) {
         setInvalid(r.error.startsWith("Monthly fee") ? "fee" : r.error.startsWith("Monthly hours") ? "hours" : "start");
@@ -126,7 +130,7 @@ function TermsRow({ slug, row, currentMonth }: { slug: string; row: RetainerTerm
       }
       setInvalid(null);
       setSaved(next);
-      toast.show({ message: `Saved terms for ${name}.` });
+      toast.show({ message: `Konditionen für ${name} gespeichert.` });
     });
   }
 
@@ -163,16 +167,16 @@ function TermsRow({ slug, row, currentMonth }: { slug: string; row: RetainerTerm
       {row.canEdit ? (
         <>
           <td className={own.cell}>
-            <Input {...field("hours")} aria-label={`Monthly hours, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
+            <Input {...field("hours")} aria-label={`Monatsstunden, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
           </td>
           <td className={own.cell}>
-            <Input {...field("fee")} aria-label={`Monthly fee, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
+            <Input {...field("fee")} aria-label={`Monatsgebühr, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
           </td>
           <td className={own.cell}>
             <Input
               {...field("start")}
               type="month"
-              aria-label={`Start month, ${name}`}
+              aria-label={`Startmonat, ${name}`}
               min={row.earliestStart?.slice(0, 7)}
             />
           </td>

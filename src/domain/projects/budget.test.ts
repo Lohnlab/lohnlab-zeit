@@ -85,9 +85,11 @@ describe("budgetEstimate and its label", () => {
     expect(budgetEstimate(1_200_000, rate)).toEqual({ minutes: 4800, rate: { rateCents: 15_000, source: "project" } });
     expect(budgetEstimate(null, rate)).toBeNull();
     expect(budgetEstimate(1_200_000, null)).toBeNull();
-    expect(estimateRateLabel({ rateCents: 1, source: "project" })).toBe("project rate");
-    expect(estimateRateLabel({ rateCents: 1, source: "workspace" })).toBe("standard rate");
-    expect(estimateRateLabel({ rateCents: 1, source: "people", people: 1 })).toBe("the assigned person's rate");
-    expect(estimateRateLabel({ rateCents: 1, source: "people", people: 3, weightedByTime: true })).toBe("the assigned people's rates, by hours logged");
+    expect(estimateRateLabel({ rateCents: 1, source: "project" })).toBe("Projektsatz");
+    expect(estimateRateLabel({ rateCents: 1, source: "workspace" })).toBe("Standardsatz");
+    expect(estimateRateLabel({ rateCents: 1, source: "people", people: 1 })).toBe("Satz der zugewiesenen Person");
+    expect(estimateRateLabel({ rateCents: 1, source: "people", people: 3, weightedByTime: true })).toBe(
+      "Sätze der zugewiesenen Personen, nach erfassten Stunden",
+    );
   });
 });

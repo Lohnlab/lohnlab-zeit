@@ -542,8 +542,8 @@ async function addYourTeam(page: Page, projectUrl: string, shots: boolean) {
   await sp.addStyleTag({ content: `form[aria-label="Development sign-in"] { display: none !important; }` });
   await settle(sp);
   if (shots) {
-    const google = sp.getByRole("button", { name: "Continue with Google" });
-    await capture(sp, `${g}/11-sign-in.webp`, [sp.getByRole("heading", { name: "Sign in" }), google], { outline: google, pad: 32 });
+    const microsoft = sp.getByRole("button", { name: "Microsoft" });
+    await capture(sp, `${g}/11-sign-in.webp`, [sp.getByRole("heading", { name: "Anmelden" }), microsoft], { outline: microsoft, pad: 32 });
   }
   await out.close();
 

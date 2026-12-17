@@ -65,12 +65,12 @@ export function DeleteAccountDialog({ returnTo, onClose }: { returnTo: string; o
       onClose={onClose}
       width="md"
       scroll
-      title="Delete account"
-      description={`Deleting signs you out everywhere. Your sign-in and account are deleted after ${GRACE_DAYS} days; signing in again before then lets you cancel.`}
+      title="Konto löschen"
+      description={`Das Löschen meldet dich überall ab. Anmeldung und Konto werden nach ${GRACE_DAYS} Tagen gelöscht; eine Anmeldung davor bricht ab.`}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Keep account
+            Konto behalten
           </Button>
           {blocked ? null : <Button
             variant="danger"
@@ -82,12 +82,12 @@ export function DeleteAccountDialog({ returnTo, onClose }: { returnTo: string; o
                 onOk: () => router.push("/sign-in?account=scheduled"),
                 onError: (e) => {
                   setError(e);
-                  if (/^Sign in again/.test(e)) setReauth(true);
+                  if (/^Sign in again|^Bitte erneut anmelden/.test(e)) setReauth(true);
                 },
               });
             }}
           >
-            Delete account
+            Konto löschen
           </Button>}
         </>
       }
@@ -96,7 +96,7 @@ export function DeleteAccountDialog({ returnTo, onClose }: { returnTo: string; o
         {plan ? (
           plan.workspaces.length ? (
             <>
-              <h3 className={styles.heading}>What happens in each workspace</h3>
+              <h3 className={styles.heading}>Was in jedem Workspace passiert</h3>
               <ul className={styles.places}>
                 {plan.workspaces.map((w) => {
                   const o = outcome(w);

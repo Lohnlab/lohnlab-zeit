@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => undefined }));
-vi.mock("@/lib/demo/request", () => ({ isDemoRequest: async () => true, DEMO_READ_ONLY: "The demo is read-only." }));
+vi.mock("@/lib/demo/request", () => ({ isDemoRequest: async () => true, DEMO_READ_ONLY: "Die Demo ist schreibgeschützt." }));
 const touched: string[] = [];
 vi.mock("@/lib/session", () => ({
   requireMember: async () => {
@@ -55,7 +55,7 @@ describe("public demo", () => {
     ];
     for (const [name, call] of calls) {
       const r = await call();
-      expect(r, name).toEqual({ ok: false, error: "The demo is read-only." });
+      expect(r, name).toEqual({ ok: false, error: "Die Demo ist schreibgeschützt." });
     }
     expect(touched).toEqual([]);
   });

@@ -29,7 +29,7 @@ const MIN_SCORE = 0.1;
 
 export function monthLabel(month: string, withYear: boolean): string {
   const d = new Date(`${month.slice(0, 10)}T00:00:00Z`);
-  return d.toLocaleDateString("en-US", { timeZone: "UTC", month: "long", ...(withYear ? { year: "numeric" } : {}) });
+  return d.toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", ...(withYear ? { year: "numeric" } : {}) });
 }
 
 export function quarterLabel(quarter: string): string {
@@ -37,8 +37,8 @@ export function quarterLabel(quarter: string): string {
 }
 
 const pct = (share: number) => `${Math.round(share * 100)}%`;
-const hrs = (minutes: number) => Math.round(minutes / 60).toLocaleString("en-US");
-const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString("en-US")}`;
+const hrs = (minutes: number) => Math.round(minutes / 60).toLocaleString("de-DE");
+const usd = (cents: number) => `$${Math.round(cents / 100).toLocaleString("de-DE")}`;
 
 function verb(later: number, earlier: number) {
   return later > earlier ? "rose" : "fell";

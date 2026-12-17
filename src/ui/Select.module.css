@@ -18,22 +18,26 @@
   padding: 0 var(--space-8) 0 var(--space-3);
   border: 0;
   border-radius: var(--radius-ui);
-  background: var(--surface);
+  background: var(--control-fill);
   box-shadow: inset 0 0 0 1px var(--line-field);
   font-size: var(--text-base);
   line-height: var(--text-base-lh);
   color: var(--text);
   cursor: pointer;
   text-overflow: ellipsis;
-  transition: box-shadow var(--duration-fast) var(--ease);
+  transition:
+    box-shadow var(--duration-fast) var(--ease),
+    background-color var(--duration-fast) var(--ease);
 }
 
 .select:hover:not(:disabled) {
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 40%, transparent);
+  background: var(--control-fill-hover);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--text) 28%, transparent);
 }
 
 .select:focus {
   outline: none;
+  background: var(--surface);
   box-shadow: inset 0 0 0 1.5px var(--focus), 0 0 0 3px var(--accent-soft);
 }
 
@@ -52,12 +56,12 @@
   box-shadow: inset 0 0 0 1.5px var(--danger);
 }
 
-/* Small selects are filter pills, as in the Atlas filter row. */
+/* Compact filter selects: same macOS radius as full fields. */
 .sm .select {
   height: var(--control-height-sm);
   padding-left: var(--control-pad);
   padding-right: 28px;
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-ui);
   font-weight: var(--weight-medium);
 }
 

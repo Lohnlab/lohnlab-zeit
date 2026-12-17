@@ -117,7 +117,7 @@ export function renewalGroup(c: ContractDates, today: string): RenewalGroup {
 
 /** "March 2, 2027" */
 export function longDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", {
     timeZone: "UTC",
     month: "long",
     day: "numeric",
@@ -125,40 +125,41 @@ export function longDate(date: string): string {
   });
 }
 
-function dayWord(n: number): string {
-  return `${n} ${n === 1 ? "day" : "days"}`;
+function daysIn(n: number): string {
+  return n === 1 ? "1 Tag" : `${n} Tagen`;
 }
 
-/** The notice deadline in words, relative to today: "Notice due by March 2, 2027, in 92 days". */
+/** The notice deadline in words, relative to today. */
 export function deadlineText(c: ContractDates, today: string): string {
   const deadline = noticeDeadline(c);
-  if (!deadline) return "No end date";
+  if (!deadline) return "Kein Enddatum";
   const days = daysUntil(today, deadline);
-  if (days === 0) return `Notice due today, ${longDate(deadline)}`;
-  if (days === 1) return `Notice due by ${longDate(deadline)}, tomorrow`;
-  if (days > 1) return `Notice due by ${longDate(deadline)}, in ${dayWord(days)}`;
-  return `Notice was due ${longDate(deadline)}, ${dayWord(-days)} ago`;
+  if (days === 0) return `Kündigung fällig heute, ${longDate(deadline)}`;
+  if (days === 1) return `Kündigung fällig bis ${longDate(deadline)}, morgen`;
+  if (days > 1) return `Kündigung fällig bis ${longDate(deadline)}, in ${daysIn(days)}`;
+  const ago = -days;
+  return `Kündigung war fällig am ${longDate(deadline)}, vor ${ago === 1 ? "1 Tag" : `${ago} Tagen`}`;
 }
 
 export const RENEWAL_LABELS: Record<Renewal, string> = {
-  auto: "Renews automatically",
-  manual: "Renewed by agreement",
-  none: "Does not renew",
+  auto: "Verlängert sich automatisch",
+  manual: "Verlängerung nach Vereinbarung",
+  none: "Verlängert sich nicht",
 };
 
 export const RENEWAL_SHORT: Record<Renewal, string> = {
-  auto: "Automatic",
-  manual: "By agreement",
-  none: "None",
+  auto: "Automatisch",
+  manual: "Nach Vereinbarung",
+  none: "Keine",
 };
 
 export const STATUS_WORDS: Record<ContractStatus, string> = {
-  active: "Active",
-  notice_due_soon: "Notice soon",
-  notice_overdue: "Notice overdue",
-  ending_soon: "Ending",
-  expired: "Ended",
-  auto_renews: "Renews",
+  active: "Aktiv",
+  notice_due_soon: "Kündigung bald fällig",
+  notice_overdue: "Kündigung überfällig",
+  ending_soon: "Endet bald",
+  expired: "Beendet",
+  auto_renews: "Verlängert sich",
 };
 
 /** The current contract of a project: the row with the latest start date. */

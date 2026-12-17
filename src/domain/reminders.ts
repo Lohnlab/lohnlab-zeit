@@ -20,7 +20,7 @@ const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 /** The local date, weekday (0 Sunday) and hour of an instant in a time zone. */
 export function localClock(now: Date, timezone: string): { date: string; weekday: number; hour: number } {
-  const parts = new Intl.DateTimeFormat("en-US", {
+  const parts = new Intl.DateTimeFormat("de-DE", {
     timeZone: timezone,
     year: "numeric",
     month: "2-digit",

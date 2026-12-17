@@ -28,6 +28,10 @@ export async function afterSignIn(
   const { error } = await supabase.rpc("claim_memberships");
   if (error) throw new Error(`Could not link memberships: ${error.message}`);
 
+  // Password recovery: set a new password before entering the app.
+  const target = safeNext(next);
+  if (target === "/auth/update-password") return target;
+
   // An account scheduled for deletion: signing in again is how the person cancels it.
   const { data: due } = await supabase.rpc("account_deletion_status");
   if (typeof due === "string") return "/account";
@@ -46,7 +50,6 @@ export async function afterSignIn(
   // A person with no workspace can only create one, whatever page they started from.
   if (!first) return "/start";
 
-  const target = safeNext(next);
   if (target && target !== "/" && !target.startsWith("/sign-in")) return target;
   return `/w/${first.slug}/time`;
 }

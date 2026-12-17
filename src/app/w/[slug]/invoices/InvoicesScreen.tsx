@@ -258,7 +258,7 @@ function Figure({ label, value, note, tone }: { label: string; value: string; no
 }
 
 function Uninvoiced({ slug, rows, money, expensesOn, today }: { slug: string; rows: UninvoicedItem[]; money: (c: number) => string; expensesOn: boolean; today: string }) {
-  const hours = (m: number) => (m ? (m / 60).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
+  const hours = (m: number) => (m ? (m / 60).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) : "");
   const amountOf = (r: UninvoicedItem) => (r.timeCents ?? 0) + (r.retainerCents ?? 0) + (r.feeLeftCents ?? 0) + r.expenseCents;
   const hrefOf = (r: UninvoicedItem) => {
     const p = new URLSearchParams({ client: r.clientId, project: r.projectId });

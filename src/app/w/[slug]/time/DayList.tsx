@@ -25,7 +25,7 @@ export function WeekStrip({
   onSelect: (date: string) => void;
 }) {
   return (
-    <div className={styles.strip} role="group" aria-label="Day">
+    <div className={styles.strip} role="group" aria-label="Tag">
       {days.map((day, i) => {
         const total = totals[day] ?? 0;
         const cap = capacities[i];
@@ -41,7 +41,7 @@ export function WeekStrip({
             <span className={styles.stripName}>{weekdayShort(day)}</span>
             <span className={styles.stripDate}>{dayOfMonth(day)}</span>
             <span className={styles.stripTotal}>
-              {total || cap ? formatDuration(total) : "Off"}
+              {total || cap ? formatDuration(total) : "Frei"}
               {cap ? <span className={styles.stripCap}> / {formatDuration(cap)}</span> : null}
             </span>
           </button>
@@ -70,11 +70,11 @@ export function DayList({
     .sort((a, b) => (a.start ?? -1) - (b.start ?? -1));
 
   if (rows.length === 0) {
-    return <p className={styles.dayEmpty}>Nothing logged on {weekdayLong(date)}.</p>;
+    return <p className={styles.dayEmpty}>Am {weekdayLong(date)} nichts erfasst.</p>;
   }
 
   return (
-    <ul className={styles.dayList} aria-label={`Entries on ${weekdayLong(date)}`}>
+    <ul className={styles.dayList} aria-label={`Einträge am ${weekdayLong(date)}`}>
       {rows.map((e) => {
         const label = labels.projects[e.projectId];
         const task = labels.tasks[e.taskId] ?? "";
@@ -91,7 +91,7 @@ export function DayList({
               <span className={styles.dayRowSwatch} aria-hidden="true" />
               <span className={styles.dayRowMain}>
                 <span className={styles.dayRowTitle}>
-                  <span className={styles.dayRowProject}>{label?.name ?? "Project"}</span>
+                  <span className={styles.dayRowProject}>{label?.name ?? "Projekt"}</span>
                   <span className={styles.dayRowMeta}>
                     {label?.clientName ? <Logo name={label.clientName} src={label.clientLogoUrl} size={16} /> : null}
                     <span className={styles.dayRowMetaText} title={labels.taskDescriptions?.[e.taskId] ? `${task}: ${labels.taskDescriptions[e.taskId]}` : undefined}>
@@ -103,7 +103,7 @@ export function DayList({
                 {e.note ? <span className={styles.dayRowNote}>{e.note}</span> : null}
               </span>
               <span className={styles.dayRowTime}>
-                {e.start !== null && e.end !== null ? `${clock(e.start)} to ${clock(e.end)}` : null}
+                {e.start !== null && e.end !== null ? `${clock(e.start)} bis ${clock(e.end)}` : null}
               </span>
               <span className={styles.dayRowDuration}>{formatDuration(e.minutes)}</span>
             </button>
@@ -112,7 +112,7 @@ export function DayList({
         );
       })}
       <li className={styles.dayTotalRow}>
-        <span>Total</span>
+        <span>Gesamt</span>
         <span className={styles.dayRowDuration}>
           {formatDuration(rows.reduce((sum, e) => sum + e.minutes, 0))}
           {capacity ? <span className={styles.stripCap}> / {formatDuration(capacity)}</span> : null}

@@ -45,7 +45,7 @@ export function useNewProject({
   const canCreate = open !== undefined || Boolean(create?.canCreate);
   const action = canCreate
     ? {
-        label: () => "New project",
+        label: () => "Neues Projekt",
         onSelect: () => (open ? open(onCreated) : create!.openProject({ onCreated })),
       }
     : undefined;

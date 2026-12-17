@@ -7,7 +7,7 @@ import { ReportError } from "../_parts/states";
 import { BillingGrid } from "./BillingGrid";
 import { modulesForSlug } from "@/server/invoicing/context";
 
-export const metadata: Metadata = { title: "Billing" };
+export const metadata: Metadata = { title: "Abrechnung" };
 
 export const instant = false;
 
@@ -17,7 +17,7 @@ export default async function BillingPage({ params }: PageProps<"/w/[slug]/repor
   const m = await requireMember(slug);
   if (!atLeast(m.role, "admin")) notFound();
   const result = await loadBillingGrid(slug);
-  if (!result.ok) return <ReportError title="Billing" message={result.error} />;
+  if (!result.ok) return <ReportError title="Abrechnung" message={result.error} />;
   const modules = await modulesForSlug(slug);
   return <BillingGrid slug={slug} grid={result.grid} invoicesOn={modules.invoices} />;
 }

@@ -31,7 +31,7 @@ export function useRun() {
         try {
           result = await action();
         } catch {
-          const error = "Could not reach the server. Try again.";
+          const error = "Der Server war nicht erreichbar. Bitte versuch es erneut.";
           if (opts.onError) opts.onError(error);
           else toast.show({ message: error, tone: "error" });
           return;
@@ -105,7 +105,7 @@ export function useEditing<T>() {
 
 /** "2026-11-01" as "Nov 1, 2026". */
 export function formatDate(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", {
     timeZone: "UTC",
     month: "short",
     day: "numeric",
@@ -115,7 +115,7 @@ export function formatDate(date: string): string {
 
 /** "2026-11-01" as "November 2026", or "Nov 2026" when short. */
 export function formatMonth(date: string, short = false): string {
-  return new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("en-US", {
+  return new Date(`${date.slice(0, 7)}-01T00:00:00Z`).toLocaleDateString("de-DE", {
     timeZone: "UTC",
     month: short ? "short" : "long",
     year: "numeric",
@@ -123,20 +123,20 @@ export function formatMonth(date: string, short = false): string {
 }
 
 export function rolloverText(months: number): string {
-  return months === 0 ? "None" : `${months} ${months === 1 ? "month" : "months"}`;
+  return months === 0 ? "Keine" : `${months} ${months === 1 ? "Monat" : "Monate"}`;
 }
 
 export const TYPE_LABELS: Record<string, string> = {
   retainer: "Retainer",
-  fixed_fee: "Fixed fee",
-  hourly: "Hourly",
-  internal: "Internal",
-  time_off: "Time off",
+  fixed_fee: "Festpreis",
+  hourly: "Stundensatz",
+  internal: "Intern",
+  time_off: "Abwesenheit",
 };
 
 export const ROLE_LABELS: Record<string, string> = {
-  owner: "Owner",
-  admin: "Admin",
+  owner: "Inhaber",
+  admin: "Administrator",
   manager: "Manager",
-  member: "Member",
+  member: "Mitglied",
 };

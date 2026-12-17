@@ -55,6 +55,39 @@
   letter-spacing: var(--tracking-tight);
 }
 
+/* Sign-in: centered column, wordmark above the form card. */
+.signIn {
+  justify-items: center;
+  padding-left: var(--gutter);
+  padding-right: var(--gutter);
+  grid-template-rows: 1fr auto;
+}
+
+.signIn .main {
+  justify-self: center;
+  justify-items: stretch;
+  width: 100%;
+  max-width: 400px;
+}
+
+.signIn .brand {
+  justify-content: center;
+  margin-bottom: var(--space-2);
+}
+
+.signIn .intro {
+  text-align: center;
+}
+
+.signIn .footer {
+  justify-content: center;
+  width: 100%;
+}
+
+.signIn .demo {
+  text-align: center;
+}
+
 /* The product name as a link home, on the demo page. */
 .brandLink {
   justify-self: start;
@@ -111,6 +144,95 @@
   height: var(--control-height-lg);
 }
 
+/* Outline-OAuth wie Cockpit/Mails: Fläche, Rand, Markenlogo links. */
+.oauth {
+  border: 1px solid var(--line-field);
+  background: var(--surface);
+  color: var(--text);
+  font-weight: var(--weight-medium);
+}
+
+.oauth:hover:not(:disabled) {
+  background: var(--bg-hover);
+}
+
+.divider {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  color: var(--text-faint);
+  font-size: var(--text-xs);
+  line-height: var(--text-xs-lh);
+}
+
+.divider::before,
+.divider::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: var(--line);
+}
+
+.dividerLabel {
+  text-transform: lowercase;
+}
+
+.passwordForm {
+  display: grid;
+  gap: var(--space-4);
+}
+
+.passwordToggle {
+  position: absolute;
+  top: 50%;
+  right: 4px;
+  translate: 0 -50%;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border: 0;
+  border-radius: var(--radius-ui);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.passwordToggle:hover {
+  color: var(--text);
+  background: var(--bg-hover);
+}
+
+.textLink {
+  justify-self: start;
+  border: 0;
+  padding: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+  font-weight: var(--weight-medium);
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.textLink:hover {
+  color: var(--text);
+}
+
+.resetLede {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+}
+
+.resetNotice {
+  color: var(--text);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+}
+
 .alert {
   padding: var(--space-3) var(--space-4);
   border-radius: var(--radius-ui);
@@ -131,13 +253,6 @@
   box-shadow: inset 0 1px 0 var(--line);
 }
 
-.sectionTitle {
-  font-size: var(--text-xs);
-  line-height: var(--text-xs-lh);
-  color: var(--text-muted);
-  font-weight: var(--weight-medium);
-}
-
 .form {
   display: grid;
   gap: var(--space-4);
@@ -156,7 +271,7 @@
   height: var(--row-height);
   padding: 0 var(--space-4);
   margin: 0 calc(-1 * var(--space-4));
-  border-radius: var(--radius-pill);
+  border-radius: var(--radius-ui);
   font-weight: var(--weight-medium);
 }
 

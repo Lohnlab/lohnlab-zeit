@@ -32,7 +32,7 @@ export function useToast(): ToastApi {
 
 /**
  * errorMessage replaces the text of every error toast: the public demo, where every error is a
- * refused write, says "The demo is read-only." whatever the screen's own wording.
+ * refused write, says "Die Demo ist schreibgeschützt." whatever the screen's own wording.
  */
 export function ToastProvider({ children, errorMessage }: { children: ReactNode; errorMessage?: string }) {
   const [toasts, setToasts] = useState<ToastItem[]>([]);
@@ -54,7 +54,7 @@ export function ToastProvider({ children, errorMessage }: { children: ReactNode;
   return (
     <ToastContext.Provider value={api}>
       {children}
-      <div className={styles.region} role="region" aria-label="Notifications">
+      <div className={styles.region} role="region" aria-label="Benachrichtigungen">
         {toasts.map((t) => (
           <ToastView key={t.id} toast={t} onDismiss={() => dismiss(t.id)} />
         ))}
@@ -95,7 +95,7 @@ function ToastView({ toast, onDismiss }: { toast: ToastItem; onDismiss: () => vo
           {toast.action.label}
         </button>
       ) : null}
-      <button type="button" className={styles.close} onClick={onDismiss} aria-label="Close">
+      <button type="button" className={styles.close} onClick={onDismiss} aria-label="Schließen">
         <IconClose size={16} />
       </button>
     </div>
@@ -112,7 +112,7 @@ export function ToastPreview({ message, tone, action }: ToastInput) {
           {action.label}
         </button>
       ) : null}
-      <button type="button" className={styles.close} aria-label="Close">
+      <button type="button" className={styles.close} aria-label="Schließen">
         <IconClose size={16} />
       </button>
     </div>

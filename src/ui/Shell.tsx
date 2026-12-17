@@ -6,6 +6,8 @@ import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { LOHNLAB_IMPRINT_URL, LOHNLAB_PRIVACY_URL } from "@/brand/links";
 import { SourceCodeLink } from "@/brand/source";
 import { Wordmark } from "@/brand/wordmark";
+import { useT } from "@/i18n/client/i18n-provider";
+import type { MessageKey } from "@/i18n/catalog";
 import {
   IconAdd,
   IconCheck,
@@ -29,6 +31,7 @@ import {
 } from "./icons";
 import { brand } from "@/brand/config";
 import { Avatar } from "./Avatar";
+import { ColorModeSwitch } from "./ColorModeSwitch";
 import { Logo } from "./Logo";
 import { Tooltip } from "./Tooltip";
 import styles from "./Shell.module.css";
@@ -85,35 +88,35 @@ export type ShellProps = {
 };
 
 /** The documentation the Docs menu opens, in a new tab. */
-export const DOCS_LINKS: { label: string; href: string }[] = [
-  { label: "Guides", href: "/docs" },
-  { label: "API reference", href: "/docs/api" },
+export const DOCS_LINKS: { labelKey: MessageKey; href: string }[] = [
+  { labelKey: "nav.guides", href: "/docs" },
+  { labelKey: "nav.apiReference", href: "/docs/api" },
 ];
 
-type NavItem = { section: ShellSection; label: string; icon: ReactNode; minRole: ShellRole; module?: true };
+type NavItem = { section: ShellSection; labelKey: MessageKey; icon: ReactNode; minRole: ShellRole; module?: true };
 
 const RANK: Record<ShellRole, number> = { member: 0, manager: 1, admin: 2, owner: 3 };
 
 const NAV: NavItem[] = [
-  { section: "time", label: "Time", icon: <IconTime className={styles.icon} />, minRole: "member" },
-  { section: "reports", label: "Reports", icon: <IconReports className={styles.icon} />, minRole: "member" },
-  { section: "projects", label: "Projects", icon: <IconProjects className={styles.icon} />, minRole: "member" },
-  { section: "clients", label: "Clients", icon: <IconClients className={styles.icon} />, minRole: "manager" },
-  { section: "tasks", label: "Tasks", icon: <IconTasks className={styles.icon} />, minRole: "manager" },
-  { section: "team", label: "Team", icon: <IconTeam className={styles.icon} />, minRole: "manager" },
+  { section: "time", labelKey: "nav.time", icon: <IconTime className={styles.icon} />, minRole: "member" },
+  { section: "reports", labelKey: "nav.reports", icon: <IconReports className={styles.icon} />, minRole: "member" },
+  { section: "projects", labelKey: "nav.projects", icon: <IconProjects className={styles.icon} />, minRole: "member" },
+  { section: "clients", labelKey: "nav.clients", icon: <IconClients className={styles.icon} />, minRole: "manager" },
+  { section: "tasks", labelKey: "nav.tasks", icon: <IconTasks className={styles.icon} />, minRole: "manager" },
+  { section: "team", labelKey: "nav.team", icon: <IconTeam className={styles.icon} />, minRole: "manager" },
   // Optional modules, grouped under "Other Features" after Team.
-  { section: "expenses", label: "Expenses", icon: <IconExpenses className={styles.icon} />, minRole: "member", module: true },
-  { section: "invoices", label: "Invoices", icon: <IconInvoices className={styles.icon} />, minRole: "member", module: true },
-  { section: "estimates", label: "Estimates", icon: <IconEstimates className={styles.icon} />, minRole: "member", module: true },
-  { section: "settings", label: "Settings", icon: <IconSettings className={styles.icon} />, minRole: "manager" },
+  { section: "expenses", labelKey: "nav.expenses", icon: <IconExpenses className={styles.icon} />, minRole: "member", module: true },
+  { section: "invoices", labelKey: "nav.invoices", icon: <IconInvoices className={styles.icon} />, minRole: "member", module: true },
+  { section: "estimates", labelKey: "nav.estimates", icon: <IconEstimates className={styles.icon} />, minRole: "member", module: true },
+  { section: "settings", labelKey: "nav.settings", icon: <IconSettings className={styles.icon} />, minRole: "manager" },
 ];
 
 export function navItemsFor(role: ShellRole, modules: ModuleSection[] = []): ShellSection[] {
   return NAV.filter((i) => RANK[role] >= RANK[i.minRole] && (!i.module || modules.includes(i.section as ModuleSection))).map((i) => i.section);
 }
 
-/** The label of the group that holds the optional modules' sections. */
-export const FEATURES_LABEL = "Other Features";
+/** The label of the group that holds the optional modules' sections (German source). */
+export const FEATURES_LABEL = "Weitere Funktionen";
 
 /**
  * The entries of the "Other Features" group: the modules this person sees and, for owners and
@@ -155,6 +158,7 @@ export function Shell({
   hideSignOut = false,
   children,
 }: ShellProps) {
+  const t = useT();
   const pathname = usePathname();
   const base = `/w/${workspace.slug}`;
   const visible = navItemsFor(role, modules);
@@ -169,6 +173,7 @@ export function Shell({
   const [featuresOpen, setFeaturesOpen] = useState(false);
   const featuresId = useId();
   const featuresShown = featuresOpen || activeIsFeature;
+  const labelOf = (item: NavItem) => t(item.labelKey);
   const group = features.length ? (
     <li key="features">
       <button
@@ -180,7 +185,7 @@ export function Shell({
         onClick={() => setFeaturesOpen(!featuresShown)}
       >
         <IconFeatures className={styles.icon} />
-        <span>{FEATURES_LABEL}</span>
+        <span>{t("nav.otherFeatures")}</span>
         <IconChevronDown className={styles.groupChevron} />
       </button>
       <ul id={featuresId} className={styles.navSub} hidden={!featuresShown}>
@@ -192,11 +197,11 @@ export function Shell({
                 href={f.on ? `${base}/${f.section}` : `${base}/settings#modules`}
                 className={styles.navLink}
                 aria-current={f.on && active === f.section ? "page" : undefined}
-                aria-label={f.on ? undefined : `${item.label}, off. Turn on in Settings`}
+                aria-label={f.on ? undefined : `${labelOf(item)}, aus. In den Einstellungen einschalten`}
               >
                 {item.icon}
-                <span>{item.label}</span>
-                {f.on ? null : <span className={styles.offTag}>Off</span>}
+                <span>{labelOf(item)}</span>
+                {f.on ? null : <span className={styles.offTag}>Aus</span>}
               </Link>
             </li>
           );
@@ -214,13 +219,13 @@ export function Shell({
 
       <header className={styles.topBar}>
         <div className={styles.topStart}>
-          <Link href={`${base}/time`} className={styles.brand} aria-label={`${brand.name}, Time`}>
+          <Link href={`${base}/time`} className={styles.brand} aria-label={`${brand.name}, ${t("nav.time")}`}>
             <Wordmark height={32} label={false} />
           </Link>
           <span className={styles.divider} aria-hidden="true" />
           <Menu
             align="start"
-            label="Switch workspace"
+            label={t("nav.switchWorkspace")}
             triggerClass={styles.switcher}
             trigger={
               <>
@@ -230,7 +235,7 @@ export function Shell({
               </>
             }
           >
-            <div className={styles.menuHeading}>Workspaces</div>
+            <div className={styles.menuHeading}>Arbeitsbereiche</div>
             {workspaces.map((w) => (
               <Link
                 key={w.slug}
@@ -248,13 +253,13 @@ export function Shell({
             {workspaceLinks?.create ? (
               <Link href={NEW_WORKSPACE_PATH} role="menuitem" className={styles.menuItem}>
                 <IconAdd size={16} className={styles.menuIcon} />
-                <span className={styles.menuLabel}>New workspace</span>
+                <span className={styles.menuLabel}>{t("nav.newWorkspace")}</span>
               </Link>
             ) : null}
             {workspaceLinks?.manage ? (
               <Link href={WORKSPACES_PATH} role="menuitem" className={styles.menuItem}>
                 <IconSettings size={16} className={styles.menuIcon} />
-                <span className={styles.menuLabel}>Manage workspaces</span>
+                <span className={styles.menuLabel}>{t("nav.manageWorkspaces")}</span>
               </Link>
             ) : null}
           </Menu>
@@ -269,7 +274,7 @@ export function Shell({
           </div>
           <Menu
             align="end"
-            label="Account"
+            label="Konto"
             triggerClass={styles.accountButton}
             trigger={<Avatar name={user.name} src={user.avatarUrl} size={24} className={styles.avatar} />}
           >
@@ -280,17 +285,18 @@ export function Shell({
                 <span className={styles.menuEmail}>{user.email}</span>
               </span>
             </div>
+            <ColorModeSwitch />
             {accountItems ? accountItems(styles.menuItem) : null}
             {hideSignOut ? null : (
               <form action={signOutAction} method={typeof signOutAction === "string" ? "post" : undefined} onSubmit={() => beforeSignOut?.()}>
                 <button type="submit" role="menuitem" className={styles.menuItem}>
                   <IconSignOut size={16} className={styles.menuIcon} />
-                  <span className={styles.menuLabel}>Sign out</span>
+                  <span className={styles.menuLabel}>{t("nav.signOut")}</span>
                 </button>
               </form>
             )}
             <div className={styles.menuDivider} role="separator" />
-            <nav className={styles.menuLegal} aria-label="Legal">
+            <nav className={styles.menuLegal} aria-label="Rechtliches">
               <a href={LOHNLAB_PRIVACY_URL} target="_blank" rel="noopener noreferrer">
                 Datenschutz
               </a>
@@ -303,7 +309,7 @@ export function Shell({
         </div>
       </header>
 
-      <nav className={styles.nav} aria-label="Main">
+      <nav className={styles.nav} aria-label={t("nav.mainNavigation")}>
         <ul className={styles.navList}>
           {mainItems.flatMap((item) => [
             <li key={item.section}>
@@ -313,7 +319,7 @@ export function Shell({
                 aria-current={active === item.section ? "page" : undefined}
               >
                 {item.icon}
-                <span>{item.label}</span>
+                <span>{labelOf(item)}</span>
               </Link>
             </li>,
             item.section === featureAfter ? group : null,
@@ -333,7 +339,7 @@ export function Shell({
 
       {aside && asideOpen ? <div className={styles.aside}>{aside}</div> : null}
 
-      <nav className={styles.bottomBar} aria-label="Main">
+      <nav className={styles.bottomBar} aria-label={t("nav.mainNavigation")}>
         {items.filter((i) => bottom.bar.includes(i.section)).map((item) => (
           <Link
             key={item.section}
@@ -342,19 +348,19 @@ export function Shell({
             aria-current={active === item.section ? "page" : undefined}
           >
             {item.icon}
-            <span>{item.label}</span>
+            <span>{labelOf(item)}</span>
           </Link>
         ))}
         {bottom.more.length ? (
           <Menu
             align="end"
             up
-            label="More"
+            label="Mehr"
             triggerClass={styles.bottomLink}
             trigger={
               <>
                 <IconMore className={styles.icon} />
-                <span>More</span>
+                <span>Mehr</span>
               </>
             }
           >
@@ -363,7 +369,7 @@ export function Shell({
               .flatMap((item, index, list) => [
                 item.module && !list[index - 1]?.module ? (
                   <div key="features-heading" className={styles.menuHeading}>
-                    {FEATURES_LABEL}
+                    {t("nav.otherFeatures")}
                   </div>
                 ) : null,
                 <Link
@@ -374,7 +380,7 @@ export function Shell({
                   aria-current={active === item.section ? "page" : undefined}
                 >
                   {item.icon}
-                  <span className={styles.menuLabel}>{item.label}</span>
+                  <span className={styles.menuLabel}>{labelOf(item)}</span>
                 </Link>,
               ])}
           </Menu>
@@ -387,23 +393,24 @@ export function Shell({
 
 /** Docs: the guides and the API docs, at the foot of the navigation and, on phones, in the top bar. */
 function DocsMenu({ align, up = false, iconOnly = false }: { align: "start" | "end"; up?: boolean; iconOnly?: boolean }) {
+  const t = useT();
   return (
     <Menu
       align={align}
       up={up}
-      label="Docs"
+      label={t("nav.docs")}
       tooltip={iconOnly}
       triggerClass={iconOnly ? styles.docsIconButton : styles.navLink}
       trigger={
         <>
           <IconDocs className={styles.icon} />
-          {iconOnly ? null : <span>Docs</span>}
+          {iconOnly ? null : <span>{t("nav.docs")}</span>}
         </>
       }
     >
       {DOCS_LINKS.map((d) => (
-        <a key={d.href} href={d.href} target="_blank" rel="noopener" role="menuitem" className={styles.menuItem} aria-label={`${d.label}, opens in a new tab`}>
-          <span className={styles.menuLabel}>{d.label}</span>
+        <a key={d.href} href={d.href} target="_blank" rel="noopener" role="menuitem" className={styles.menuItem} aria-label={`${t(d.labelKey)}, öffnet in neuem Tab`}>
+          <span className={styles.menuLabel}>{t(d.labelKey)}</span>
           <IconOpenExternal className={styles.menuIcon} />
         </a>
       ))}
@@ -493,7 +500,10 @@ function Menu({
           aria-label={label}
           className={`${styles.menu} ${align === "end" ? styles.menuEnd : ""} ${up ? styles.menuUp : ""} glass-menu`}
           onClick={(e) => {
-            if ((e.target as HTMLElement).closest('[role^="menuitem"]')) setOpen(false);
+            const target = e.target as HTMLElement;
+            // Submit-Buttons müssen im Formular bleiben, sonst bricht Abmelden ab.
+            if (target.closest("form")) return;
+            if (target.closest('[role^="menuitem"]')) setOpen(false);
           }}
         >
           {children}

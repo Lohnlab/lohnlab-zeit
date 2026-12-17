@@ -36,6 +36,7 @@ import { Check, FormError, formatMonth, useRun } from "../_manage/shared";
 import styles from "../_manage/manage.module.css";
 import type { Modules as ModuleState } from "@/domain/modules";
 import { ModulesSection } from "./Modules";
+import { LanguageSettings } from "@/ui/locale/LanguageSettings";
 
 type Workspace = {
   name: string;
@@ -112,12 +113,13 @@ export function SettingsScreen({
     <div className={styles.page}>
       <div className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Settings</h1>
-          {canEdit ? null : <p className={styles.subtitle}>Only an owner or admin can change these settings.</p>}
+          <h1 className={styles.title}>Einstellungen</h1>
+          {canEdit ? null : <p className={styles.subtitle}>Nur Inhaber oder Admins können diese Einstellungen ändern.</p>}
         </div>
         <HelpButton topic="setUp" />
       </div>
       <div className={styles.sections}>
+        <LanguageSettings />
         <Section title="Workspace">
           <div className={styles.stackLoose}>
             <WorkspaceLogo slug={slug} canEdit={canEdit} logo={logo} domain={domains[0] ?? null} />
@@ -125,51 +127,51 @@ export function SettingsScreen({
           </div>
         </Section>
         {modules ? (
-          <Section title="Modules" id="modules" note="Optional parts of the app. Each is off until an owner or admin turns it on.">
+          <Section title="Module" id="modules" note="Optionale Teile der App. Jedes Modul ist aus, bis ein Inhaber oder Administrator es einschaltet.">
             <ModulesSection slug={slug} canEdit={canEdit} modules={modules} />
           </Section>
         ) : null}
         <Section
-          title="Automatic joining"
-          note="People who sign in with Google at these domains join as members without an invitation."
+          title="Automatischer Beitritt"
+          note="Personen, die sich mit Google unter diesen Domains anmelden, treten ohne Einladung als Mitglieder bei."
         >
           <Domains slug={slug} canEdit={canEdit} domains={domains} myDomain={myDomain} />
         </Section>
-        <Section title="Closed months" note="Entries in a closed month cannot be added, changed or deleted.">
+        <Section title="Geschlossene Monate" note="In einem geschlossenen Monat können Einträge nicht hinzugefügt, geändert oder gelöscht werden.">
           <Months slug={slug} canEdit={canEdit} months={months} />
         </Section>
-        <Section title="Holidays" note="Days the company is closed. Owners and admins add them one at a time or a year of federal holidays at once.">
+        <Section title="Feiertage" note="Tage, an denen das Unternehmen geschlossen ist. Inhaber und Administratoren tragen sie einzeln oder ein ganzes Jahr gesetzlicher Feiertage auf einmal ein.">
           <Holidays slug={slug} canEdit={canEdit} holidays={holidays} thisYear={thisYear} />
         </Section>
         <Section
-          title="Notices"
-          note="Contract notices go to the owners, admins and each contract's responsible person, in the bell in the top bar."
+          title="Hinweise"
+          note="Vertragshinweise gehen an Inhaber, Administratoren und die verantwortliche Person je Vertrag, in der Glocke in der Kopfzeile."
         >
           <NoticesForm slug={slug} canEdit={canEdit} settings={notices} noticeTeamId={noticeTeamId} teams={teams} emailFrom={emailFrom} unconfirmed={unconfirmedEmails} />
         </Section>
         {canEdit ? (
           <Section
-            title="Estimates"
-            note="The hours budget a fixed-fee or hourly project is offered from its fee uses the project rate, else the assigned people's rates, else this rate."
+            title="Schätzungen"
+            note="Das Stundenbudget, das ein Festpreis- oder Stundenprojekt aus seinem Honorar ableitet, nutzt den Projektsatz, sonst die Sätze der zugewiesenen Personen, sonst diesen Satz."
           >
             <StandardRate slug={slug} cents={standardRateCents} />
           </Section>
         ) : null}
         {reminders ? (
-          <Section title="Timesheet reminder" note="A weekly email to each person who logged less than their capacity for the week.">
+          <Section title="Zeiterfassungserinnerung" note="Wöchentliche E-Mail an jede Person, die in der Woche weniger als ihre Kapazität gebucht hat.">
             <ReminderSettings slug={slug} canEdit={canEdit} value={reminders} emailOn={emailFrom !== null} timezone={workspace.timezone} />
           </Section>
         ) : null}
         {assistant ? (
           <Section
-            title="Assistant"
-            note="The assistant stops answering for the rest of the calendar month when its spend reaches this limit."
+            title="Assistent"
+            note="Der Assistent antwortet im restlichen Kalendermonat nicht mehr, wenn seine Ausgaben dieses Limit erreichen."
           >
             <AssistantLimit slug={slug} assistant={assistant} />
           </Section>
         ) : null}
         {canEdit ? (
-          <Section title="Integrations and AI usage" note="Asana tasks on entries and in the forecast, the prices of AI models, API tokens, and connections for AI assistants.">
+          <Section title="Integrationen und KI-Nutzung" note="Asana-Aufgaben auf Einträgen und in der Prognose, Preise von KI-Modellen, API-Token und Verbindungen für KI-Assistenten.">
             <div className={styles.stack}>
               <Link href={`/w/${slug}/settings/integrations`} className={styles.actionLink}>
                 <AsanaMark size={16} />
@@ -177,62 +179,62 @@ export function SettingsScreen({
               </Link>
               <Link href={`/w/${slug}/settings/ai-models`} className={styles.actionLink}>
                 <IconAiUsage size={16} />
-                AI models
+                KI-Modelle
               </Link>
               <Link href={`/w/${slug}/settings/api-tokens`} className={styles.actionLink}>
                 <IconApiToken size={16} />
-                API tokens
+                API-Token
               </Link>
               <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
                 <IconConnect size={16} />
-                Connect an AI assistant
+                KI-Assistent verbinden
               </Link>
             </div>
           </Section>
         ) : null}
         {!canEdit ? (
-          <Section title="API tokens and AI assistants" note="Tokens for scripts and Harvest API clients, and connections for AI assistants. Each acts as you, with your access.">
+          <Section title="API-Token und KI-Assistenten" note="Token für Skripte und Harvest-API-Clients sowie Verbindungen für KI-Assistenten. Jede Verbindung handelt in deinem Namen mit deinen Rechten.">
             <div className={styles.stack}>
               <Link href={`/w/${slug}/settings/api-tokens`} className={styles.actionLink}>
                 <IconApiToken size={16} />
-                API tokens
+                API-Token
               </Link>
               <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
                 <IconConnect size={16} />
-                Connect an AI assistant
+                KI-Assistent verbinden
               </Link>
             </div>
           </Section>
         ) : null}
         {canImport ? (
           <Section title="Import">
-            <p className={styles.note}>Bring clients, projects, tasks, people, rates and time entries over from Harvest.</p>
+            <p className={styles.note}>Übernimm Kunden, Projekte, Aufgaben, Personen, Sätze und Zeiteinträge aus Harvest.</p>
             <div>
               <Link href={`/w/${slug}/settings/import`} className={styles.actionLink}>
                 <IconImport size={16} />
-                Import from Harvest
+                Import aus Harvest
               </Link>
             </div>
           </Section>
         ) : null}
         {canEdit ? (
-          <Section title="Data export" note="One ZIP of CSV files, for a backup or before a deletion.">
+          <Section title="Datenexport" note="Ein ZIP mit CSV-Dateien, für ein Backup oder vor einer Löschung.">
             <p className={styles.note}>
-              Clients, projects, tasks, people, rates, time entries, retainer terms, contracts, billed amounts, teams, project groups and holidays.
-              Google Calendar data is personal and not included.
+              Kunden, Projekte, Aufgaben, Personen, Sätze, Zeiteinträge, Retainer-Konditionen, Verträge, abgerechnete Beträge, Teams, Projektgruppen und Feiertage.
+              Google-Kalenderdaten sind persönlich und nicht enthalten.
             </p>
             <div>
               <a href={`/api/w/${slug}/export`} download className={styles.actionLink}>
                 <IconExport size={16} />
-                Download all data
+                Alle Daten herunterladen
               </a>
             </div>
-            {isOwner ? null : <p className={styles.note}>Cost rates are included for owners only.</p>}
+            {isOwner ? null : <p className={styles.note}>Kostensätze sind nur für Inhaber enthalten.</p>}
           </Section>
         ) : null}
         {isOwner ? (
           <div className={deletionStyles.dangerSection}>
-            <Section title="Delete workspace">
+            <Section title="Workspace löschen">
               <DeleteWorkspace slug={slug} workspaceName={workspace.name} pending={pendingDeletion} />
             </Section>
           </div>
@@ -243,7 +245,7 @@ export function SettingsScreen({
 }
 
 function deadlineLabel(d: number): string {
-  return d === 0 ? "On the notice deadline" : `${d} days before the notice deadline`;
+  return d === 0 ? "Am Kündigungstermin" : `${d} Tage vor dem Kündigungstermin`;
 }
 
 /** Which contract milestones create notices, whether managers receive them, and email delivery. */
@@ -282,13 +284,13 @@ function NoticesForm({
             if (!r.ok || team === (noticeTeamId ?? "")) return r;
             return setNoticeTeam(slug, team || null);
           },
-          { success: "Notice settings saved.", onError: setError },
+          { success: "Hinweis-Einstellungen gespeichert.", onError: setError },
         );
       }}
     >
       <fieldset className={styles.stack} disabled={!canEdit || pending} style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className={styles.sectionTitle} style={{ fontSize: "var(--text-sm)", marginBottom: "var(--space-2)" }}>
-          Send a notice
+          Hinweis senden
         </legend>
         {DEADLINE_MILESTONES.map((d) => (
           <Check key={`d${d}`} label={deadlineLabel(d)} checked={s.deadlineDays.includes(d)} onChange={(on) => toggle("deadlineDays", d, on)} />
@@ -296,70 +298,70 @@ function NoticesForm({
         {END_MILESTONES.map((d) => (
           <Check
             key={`e${d}`}
-            label={`${d} days before the end date`}
-            hint="Contracts that do not renew automatically."
+            label={`${d} Tage vor dem Enddatum`}
+            hint="Verträge ohne automatische Verlängerung."
             checked={s.endDays.includes(d)}
             onChange={(on) => toggle("endDays", d, on)}
           />
         ))}
-        <Check label="The day after a contract ends" hint="When no later contract is recorded." checked={s.onExpiry} onChange={(on) => setS({ ...s, onExpiry: on })} />
-        <Check label="The day a contract renews automatically" checked={s.onRenewal} onChange={(on) => setS({ ...s, onRenewal: on })} />
+        <Check label="Am Tag nach Vertragsende" hint="Wenn kein späterer Vertrag erfasst ist." checked={s.onExpiry} onChange={(on) => setS({ ...s, onExpiry: on })} />
+        <Check label="Am Tag der automatischen Verlängerung" checked={s.onRenewal} onChange={(on) => setS({ ...s, onRenewal: on })} />
       </fieldset>
       <Switch
-        label="Managers also receive notices for projects they manage"
-        text="Managers also receive notices for projects they manage"
+        label="Manager erhalten auch Hinweise zu Projekten, die sie leiten"
+        text="Manager erhalten auch Hinweise zu Projekten, die sie leiten"
         checked={s.managers}
         disabled={!canEdit || pending}
         onChange={(on) => setS({ ...s, managers: on })}
       />
       {teams.length ? (
         <Field
-          label="Also send to a team"
-          hint="Its members who manage the project receive the project's notices. Notices go only to people who may see the contract: owners, admins, the responsible person and the project's managers."
+          label="Zusätzlich an ein Team senden"
+          hint="Mitglieder, die das Projekt leiten, erhalten die Projekthinweise. Hinweise gehen nur an Personen, die den Vertrag sehen dürfen: Inhaber, Administratoren, die verantwortliche Person und die Manager des Projekts."
         >
           <Select
             value={team}
             disabled={!canEdit || pending}
             onChange={(e) => setTeam(e.target.value)}
-            options={[{ value: "", label: "No team" }, ...teams.map((t) => ({ value: t.id, label: t.name }))]}
+            options={[{ value: "", label: "Kein Team" }, ...teams.map((t) => ({ value: t.id, label: t.name }))]}
           />
         </Field>
       ) : null}
       <fieldset className={styles.stack} disabled={!canEdit || pending} style={{ border: 0, padding: 0, margin: 0 }}>
         <legend className={styles.sectionTitle} style={{ fontSize: "var(--text-sm)", marginBottom: "var(--space-2)" }}>
-          Project budgets
+          Projektbudgets
         </legend>
         <p className={styles.note}>
-          A fixed-fee or hourly project gives a notice when it passes 80% of its hours budget, when it passes the budget, and 7 days before its end
-          date, to the owners, admins and the project&apos;s managers, in the bell.
+          Ein Festpreis- oder Stundenprojekt löst einen Hinweis aus bei 80 Prozent des Stundenbudgets, beim Überschreiten des Budgets und 7 Tage vor dem Enddatum,
+          für Inhaber, Administratoren und die Manager des Projekts, in der Glocke.
         </p>
         <Check
-          label="Also email project budget notices"
-          hint={emailFrom ? undefined : "Email delivery is not set up."}
+          label="Budgethinweise auch per E-Mail"
+          hint={emailFrom ? undefined : "E-Mail-Versand ist nicht eingerichtet."}
           checked={s.budgetEmail === true}
           onChange={(on) => setS({ ...s, budgetEmail: on })}
         />
       </fieldset>
       {canEdit ? (
         <p className={styles.note}>
-          <strong>Email delivery: {emailFrom ? "on" : "not set up"}.</strong>{" "}
-          {emailFrom ? `Each notice is also emailed to its recipients from ${emailFrom}.` : "Notices appear in the app until email delivery is set up."}
+          <strong>E-Mail-Versand: {emailFrom ? "ein" : "nicht eingerichtet"}.</strong>{" "}
+          {emailFrom ? `Jeder Hinweis wird zusätzlich von ${emailFrom} an die Empfänger gesendet.` : "Hinweise erscheinen in der App, bis der E-Mail-Versand eingerichtet ist."}
         </p>
       ) : null}
       {canEdit && unconfirmed > 0 ? (
         <p className={styles.note} role="status">
           <strong>
-            {unconfirmed} notice {unconfirmed === 1 ? "email is" : "emails are"} unconfirmed.
+            {unconfirmed === 1 ? "1 Hinweis-E-Mail ist unbestätigt" : `${unconfirmed} Hinweis-E-Mails sind unbestätigt`}.
           </strong>{" "}
-          {unconfirmed === 1 ? "Its send started" : "Each send started"} but the result was not recorded, so it was not sent again. Check the
-          email provider&apos;s log to see whether {unconfirmed === 1 ? "it" : "they"} arrived.
+          {unconfirmed === 1 ? "Der Versand wurde gestartet" : "Jeder Versand wurde gestartet"}, aber das Ergebnis wurde nicht gespeichert, daher wurde nicht erneut gesendet. Prüf das
+          Log des E-Mail-Anbieters, ob {unconfirmed === 1 ? "sie angekommen ist" : "sie angekommen sind"}.
         </p>
       ) : null}
       <FormError error={error} />
       {canEdit ? (
         <div>
           <Button type="submit" loading={pending}>
-            Save notices
+            Hinweise speichern
           </Button>
         </div>
       ) : null}
@@ -378,16 +380,16 @@ function StandardRate({ slug, cents }: { slug: string; cents: number | null }) {
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
-        run(() => saveStandardRate(slug, value), { success: "Standard rate saved.", onError: setError });
+        run(() => saveStandardRate(slug, value), { success: "Standardsatz gespeichert.", onError: setError });
       }}
     >
-      <Field label="Standard hourly rate for estimates" hint="Optional. In dollars, such as 150.">
+      <Field label="Standard-Stundensatz für Schätzungen" hint="Optional. In Euro, zum Beispiel 150.">
         <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" autoComplete="off" />
       </Field>
       <FormError error={error} />
       <div>
         <Button type="submit" loading={pending}>
-          Save rate
+          Satz speichern
         </Button>
       </div>
     </form>
@@ -395,7 +397,7 @@ function StandardRate({ slug, cents }: { slug: string; cents: number | null }) {
 }
 
 function dollarsText(cents: number): string {
-  return (cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return (cents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 }
 
 /** The monthly spend limit, with this month's spend beside it. */
@@ -410,23 +412,23 @@ function AssistantLimit({ slug, assistant }: { slug: string; assistant: { spentC
       onSubmit={(e) => {
         e.preventDefault();
         setError(null);
-        run(() => updateAssistantLimit(slug, limit), { success: "Assistant limit saved.", onError: setError });
+        run(() => updateAssistantLimit(slug, limit), { success: "Assistenten-Limit gespeichert.", onError: setError });
       }}
     >
       <div className={styles.formRow}>
-        <Field label="Monthly limit" hint="In US dollars.">
+        <Field label="Monatliches Limit" hint="In US-Dollar.">
           <Input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" style={{ maxWidth: 120 }} />
         </Field>
-        <Field label="Assistant spend this month">
+        <Field label="Assistent-Ausgaben diesen Monat">
           <p className={styles.readout}>
-            ${dollarsText(assistant.spentCents)} of ${dollarsText(assistant.limitCents)}
+            ${dollarsText(assistant.spentCents)} von ${dollarsText(assistant.limitCents)}
           </p>
         </Field>
       </div>
       <FormError error={error} />
       <div>
         <Button variant="primary" type="submit" loading={pending} disabled={limit.trim() === saved}>
-          Save limit
+          Limit speichern
         </Button>
       </div>
     </form>
@@ -460,14 +462,14 @@ function WorkspaceLogo({
   const { run, pending } = useRun();
   const [error, setError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
-  const source = logo.url ? (logo.source === "fetched" && domain ? `From ${domain}` : "Uploaded image") : "No logo";
+  const source = logo.url ? (logo.source === "fetched" && domain ? `Von ${domain}` : "Hochgeladenes Bild") : "Kein Logo";
 
   return (
     <div className={styles.stack}>
       <div className={styles.logoRow}>
         <Logo name={logo.name} colorKey={logo.slug} src={logo.url} size={32} />
         <span className={styles.logoText}>
-          <span className={styles.logoLabel}>Workspace logo</span>
+          <span className={styles.logoLabel}>Workspace-Logo</span>
           <span className={styles.logoSource}>{source}</span>
         </span>
         {canEdit ? (
@@ -484,34 +486,34 @@ function WorkspaceLogo({
                 setError(null);
                 const data = new FormData();
                 data.set("file", file);
-                run(() => uploadWorkspaceLogo(slug, data), { success: "Logo uploaded.", onError: setError });
+                run(() => uploadWorkspaceLogo(slug, data), { success: "Logo hochgeladen.", onError: setError });
               }}
             />
             <IconButton
               size="sm"
-              label={domain ? `Fetch logo from ${domain}` : "Fetch logo from the workspace domain"}
+              label={domain ? `Logo von ${domain} laden` : "Logo von der Workspace-Domain laden"}
               icon={<IconFetch size={16} />}
               disabled={pending}
               onClick={() => {
                 setError(null);
-                run(() => refreshWorkspaceLogo(slug), { success: "Logo fetched.", onError: setError });
+                run(() => refreshWorkspaceLogo(slug), { success: "Logo geladen.", onError: setError });
               }}
             />
             <IconButton
               size="sm"
-              label="Upload logo"
+              label="Logo hochladen"
               icon={<IconUploadImage size={16} />}
               disabled={pending}
               onClick={() => fileRef.current?.click()}
             />
             <IconButton
               size="sm"
-              label="Remove logo"
+              label="Logo entfernen"
               icon={<IconDelete size={16} />}
               disabled={pending || !logo.url}
               onClick={() => {
                 setError(null);
-                run(() => removeWorkspaceLogo(slug), { success: "Logo removed.", onError: setError });
+                run(() => removeWorkspaceLogo(slug), { success: "Logo entfernt.", onError: setError });
               }}
             />
           </>
@@ -562,15 +564,15 @@ function WorkspaceForm({
               notesRequired,
               billableTargetPct: target,
             }),
-          { success: "Settings saved.", onError: setError },
+          { success: "Einstellungen gespeichert.", onError: setError },
         );
       }}
     >
-      <Field label="Workspace name">
+      <Field label="Name des Workspace">
         <Input value={name} onChange={(e) => setName(e.target.value)} disabled={!canEdit} />
       </Field>
       <div className={styles.formRow}>
-        <Field label="Time zone" hint="Entry dates and month locks follow this time zone.">
+        <Field label="Zeitzone" hint="Eintragsdaten und Monatssperren folgen dieser Zeitzone.">
           <Select
             value={timezone}
             onChange={(e) => setTimezone(e.target.value)}
@@ -578,19 +580,19 @@ function WorkspaceForm({
             options={timezones.map((tz) => ({ value: tz, label: tz.replace(/_/g, " ") }))}
           />
         </Field>
-        <Field label="Week starts on">
+        <Field label="Woche beginnt am">
           <Select
             value={weekStartsOn}
             onChange={(e) => setWeekStartsOn(e.target.value)}
             disabled={!canEdit}
             options={[
-              { value: "1", label: "Monday" },
-              { value: "0", label: "Sunday" },
+              { value: "1", label: "Montag" },
+              { value: "0", label: "Sonntag" },
             ]}
           />
         </Field>
       </div>
-      <Field label="Billable target" hint="The share of available hours people should bill, from 0 to 100 percent.">
+      <Field label="Abrechenbarkeitsziel" hint="Anteil der verfügbaren Stunden, die abgerechnet werden sollen, von 0 bis 100 Prozent.">
         <Input
           value={target}
           onChange={(e) => setTarget(e.target.value)}
@@ -600,8 +602,8 @@ function WorkspaceForm({
         />
       </Field>
       <Check
-        label="Notes required"
-        hint="Every time entry needs a note."
+        label="Notiz Pflicht"
+        hint="Jeder Zeiteintrag braucht eine Notiz."
         checked={notesRequired}
         onChange={setNotesRequired}
         disabled={!canEdit}
@@ -610,7 +612,7 @@ function WorkspaceForm({
       {canEdit ? (
         <div>
           <Button variant="primary" type="submit" loading={pending} disabled={!dirty}>
-            Save settings
+            Einstellungen speichern
           </Button>
         </div>
       ) : null}
@@ -633,12 +635,12 @@ function Domains({ slug, canEdit, domains, myDomain }: { slug: string; canEdit: 
               {canEdit ? (
                 <IconButton
                   size="sm"
-                  label={`Remove ${d}`}
+                  label={`${d} entfernen`}
                   icon={<IconClose size={16} />}
                   disabled={pending}
                   onClick={() => {
                     setError(null);
-                    run(() => removeWorkspaceDomain(slug, d), { success: `Removed ${d}.`, onError: setError });
+                    run(() => removeWorkspaceDomain(slug, d), { success: `${d} entfernt.`, onError: setError });
                   }}
                 />
               ) : null}
@@ -646,7 +648,7 @@ function Domains({ slug, canEdit, domains, myDomain }: { slug: string; canEdit: 
           ))}
         </ul>
       ) : (
-        <p className={styles.note}>No domains. People join by invitation only.</p>
+        <p className={styles.note}>Keine Domains. Beitritt nur per Einladung.</p>
       )}
       {canEdit && myDomain && !hasMine ? (
         <div>
@@ -654,10 +656,10 @@ function Domains({ slug, canEdit, domains, myDomain }: { slug: string; canEdit: 
             disabled={pending}
             onClick={() => {
               setError(null);
-              run(() => addWorkspaceDomain(slug), { success: `People at ${myDomain} can now join.`, onError: setError });
+              run(() => addWorkspaceDomain(slug), { success: `Personen unter ${myDomain} können jetzt beitreten.`, onError: setError });
             }}
           >
-            Let people at {myDomain} join automatically
+            Personen unter {myDomain} automatisch beitreten lassen
           </Button>
         </div>
       ) : null}
@@ -677,13 +679,13 @@ function Months({ slug, canEdit, months }: { slug: string; canEdit: boolean; mon
           <li key={month} className={styles.listRow}>
             <span className={styles.listMain}>
               <span>{formatMonth(month)}</span>
-              {lock ? <span className={styles.tag}>Closed{lock.by ? ` by ${lock.by}` : ""}</span> : null}
+              {lock ? <span className={styles.tag}>Geschlossen{lock.by ? ` von ${lock.by}` : ""}</span> : null}
             </span>
             {canEdit ? (
               lock ? (
                 <IconButton
                   size="sm"
-                  label={`Reopen ${formatMonth(month)}`}
+                  label={`${formatMonth(month)} wieder öffnen`}
                   icon={<IconUnlock size={16} />}
                   disabled={pending}
                   onClick={() => setReopening(month)}
@@ -691,10 +693,10 @@ function Months({ slug, canEdit, months }: { slug: string; canEdit: boolean; mon
               ) : (
                 <IconButton
                   size="sm"
-                  label={`Close ${formatMonth(month)}`}
+                  label={`${formatMonth(month)} schließen`}
                   icon={<IconLock size={16} />}
                   disabled={pending}
-                  onClick={() => run(() => closeMonth(slug, month), { success: `Closed ${formatMonth(month)}.` })}
+                  onClick={() => run(() => closeMonth(slug, month), { success: `${formatMonth(month)} geschlossen.` })}
                 />
               )
             ) : null}
@@ -705,12 +707,12 @@ function Months({ slug, canEdit, months }: { slug: string; canEdit: boolean; mon
         open={reopening !== null}
         onClose={() => setReopening(null)}
         width="sm"
-        title={reopening ? `Reopen ${formatMonth(reopening)}` : "Reopen month"}
-        description="People can then add, change and delete entries in this month, and rate changes apply to it again. The audit log records that you reopened it."
+        title={reopening ? `${formatMonth(reopening)} wieder öffnen` : "Monat wieder öffnen"}
+        description="Danach können Einträge in diesem Monat wieder hinzugefügt, geändert und gelöscht werden, und Satzänderungen gelten wieder. Das Audit-Log vermerkt die Wiedereröffnung."
         footer={
           <>
             <Button variant="quiet" onClick={() => setReopening(null)}>
-              Cancel
+              Abbrechen
             </Button>
             <Button
               variant="danger"
@@ -719,12 +721,12 @@ function Months({ slug, canEdit, months }: { slug: string; canEdit: boolean; mon
                 const month = reopening;
                 if (!month) return;
                 run(() => reopenMonth(slug, month), {
-                  success: `Reopened ${formatMonth(month)}.`,
+                  success: `${formatMonth(month)} wieder geöffnet.`,
                   onOk: () => setReopening(null),
                 });
               }}
             >
-              Reopen month
+              Monat wieder öffnen
             </Button>
           </>
         }

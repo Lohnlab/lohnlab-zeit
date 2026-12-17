@@ -33,7 +33,7 @@ export function DemoLink(props: { className?: string; label?: string }) {
   );
 }
 
-async function DemoLinkInner({ className, label = "Explore the demo" }: { className?: string; label?: string }) {
+async function DemoLinkInner({ className, label = "Demo ansehen" }: { className?: string; label?: string }) {
   if (!(await publicDemoOn())) return null;
   return (
     <Link href="/demo" className={className} prefetch={false}>

@@ -45,7 +45,7 @@ export type ProposalPart = {
   output?: unknown;
 };
 
-const SHORT = new Intl.DateTimeFormat("en-US", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
+const SHORT = new Intl.DateTimeFormat("de-DE", { weekday: "short", month: "short", day: "numeric", timeZone: "UTC" });
 const dayLabel = (date: string) => SHORT.format(new Date(`${date}T00:00:00Z`));
 
 async function resolvePart(part: ProposalPart, ctx: NonNullable<ReturnType<typeof useAssistant>>): Promise<Resolved<Proposal>> {

@@ -12,9 +12,9 @@ import { FormError, useRun } from "../_manage/shared";
 import styles from "../_manage/manage.module.css";
 import own from "./holidays.module.css";
 
-/** "Thursday, November 26" */
+/** "Donnerstag, 26. November" */
 function dayLabel(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", weekday: "long", month: "long", day: "numeric" });
 }
 
 /** The workspace's holidays for one year at a time, with add, remove and the federal list. */
@@ -44,7 +44,7 @@ export function Holidays({
         <Select
           size="sm"
           className={own.year}
-          aria-label="Year"
+          aria-label="Jahr"
           value={String(year)}
           options={years.map((y) => ({ value: String(y), label: String(y) }))}
           onChange={(e) => setYear(Number(e.target.value))}
@@ -60,14 +60,14 @@ export function Holidays({
                 onOk: (r) =>
                   toast.show({
                     message: r.added
-                      ? `Added ${r.added} federal ${r.added === 1 ? "holiday" : "holidays"} for ${year}.`
-                      : `The ${year} federal holidays are already listed.`,
+                      ? `${r.added} ${r.added === 1 ? "US-Feiertag" : "US-Feiertage"} für ${year} hinzugefügt.`
+                      : `Die US-Feiertage für ${year} sind schon eingetragen.`,
                   }),
                 onError: setError,
               });
             }}
           >
-            Add {year} United States federal holidays
+            US-Feiertage {year} hinzufügen
           </Button>
         ) : null}
       </div>
@@ -82,12 +82,12 @@ export function Holidays({
               {canEdit ? (
                 <IconButton
                   size="sm"
-                  label={`Remove ${h.name}`}
+                  label={`${h.name} entfernen`}
                   icon={<IconClose size={16} />}
                   disabled={pending}
                   onClick={() => {
                     setError(null);
-                    run(() => removeHoliday(slug, h.date), { success: `Removed ${h.name}.`, onError: setError });
+                    run(() => removeHoliday(slug, h.date), { success: `${h.name} entfernt.`, onError: setError });
                   }}
                 />
               ) : null}
@@ -95,7 +95,7 @@ export function Holidays({
           ))}
         </ul>
       ) : (
-        <p className={styles.note}>No holidays in {year}.</p>
+        <p className={styles.note}>Keine Feiertage in {year}.</p>
       )}
       {canEdit ? (
         <form
@@ -105,7 +105,7 @@ export function Holidays({
             e.preventDefault();
             setError(null);
             run(() => addHoliday(slug, date, name), {
-              success: `Added ${name.trim() || "the holiday"}.`,
+              success: `${name.trim() || "Feiertag"} hinzugefügt.`,
               onError: setError,
               onOk: () => {
                 setDate("");
@@ -114,14 +114,14 @@ export function Holidays({
             });
           }}
         >
-          <Field label="Date">
+          <Field label="Datum">
             <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </Field>
           <Field label="Name">
-            <Input value={name} placeholder="Day after Thanksgiving" maxLength={120} onChange={(e) => setName(e.target.value)} />
+            <Input value={name} placeholder="Brückentag" maxLength={120} onChange={(e) => setName(e.target.value)} />
           </Field>
           <Button type="submit" variant="secondary" disabled={pending}>
-            Add holiday
+            Feiertag hinzufügen
           </Button>
         </form>
       ) : null}

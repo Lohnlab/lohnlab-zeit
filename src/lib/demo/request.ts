@@ -26,4 +26,4 @@ export async function isDemoRequest(): Promise<boolean> {
 }
 
 /** What a write in the demo answers. */
-export const DEMO_READ_ONLY = "The demo is read-only.";
+export const DEMO_READ_ONLY = "Die Demo ist schreibgeschützt.";

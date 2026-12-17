@@ -1,6 +1,7 @@
+import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { safeNext } from "@/lib/safe-next";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
 /**
  * "Sign in again" before a deletion: ends this session and opens /sign-in with the page to return
@@ -10,10 +11,24 @@ import { createServerSupabase } from "@/lib/supabase/server";
 export async function POST(request: NextRequest) {
   const form = await request.formData().catch(() => null);
   const next = safeNext(typeof form?.get("next") === "string" ? String(form?.get("next")) : null);
-  const supabase = await createServerSupabase();
-  await supabase.auth.signOut({ scope: "local" });
   const url = new URL("/sign-in", request.url);
   url.searchParams.set("reauth", "1");
   if (next) url.searchParams.set("next", next);
-  return NextResponse.redirect(url, { status: 303 });
+  const response = NextResponse.redirect(url, { status: 303 });
+
+  const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
+  });
+
+  await supabase.auth.signOut({ scope: "local" });
+  return response;
 }

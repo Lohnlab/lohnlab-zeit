@@ -38,7 +38,7 @@ export function ProjectUsageLine({ slug, projectId, monthLabel, usage }: { slug:
       {usage.requests > 0 ? (
         <span className={styles.projectLineFigures}>
           <Link href={href}>
-            {usage.requests.toLocaleString("en-US")} {usage.requests === 1 ? "request" : "requests"}
+            {usage.requests.toLocaleString("de-DE")} {usage.requests === 1 ? "request" : "requests"}
           </Link>
           <span>
             {formatTokens(usage.tokensIn)} tokens in, {formatTokens(usage.tokensOut)} out

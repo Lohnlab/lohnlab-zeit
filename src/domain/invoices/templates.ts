@@ -39,7 +39,7 @@ export function unknownPlaceholders(text: string): string[] {
 /** "July 4, 2026". */
 export function longDate(date: string | null | undefined): string {
   if (!date) return "";
-  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
+  return new Date(`${date.slice(0, 10)}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", day: "numeric", year: "numeric" });
 }
 
 const EMAIL = /^[^@\s<>",;()[\]\\]+@[^@\s<>",;()[\]\\]+\.[^@\s<>",;()[\]\\]+$/;

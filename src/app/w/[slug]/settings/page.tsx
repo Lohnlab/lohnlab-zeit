@@ -7,14 +7,14 @@ import { emailConfig } from "@/server/notices/email";
 import { SettingsScreen } from "./SettingsScreen";
 import { readModules } from "@/server/invoicing/context";
 
-export const metadata: Metadata = { title: "Settings" };
+export const metadata: Metadata = { title: "Einstellungen" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;
 
 /** The first day of each of the last 12 months, newest first, in the workspace's time zone. */
 function lastMonths(timezone: string): string[] {
-  const parts = new Intl.DateTimeFormat("en-US", { timeZone: timezone, year: "numeric", month: "numeric" }).formatToParts(new Date());
+  const parts = new Intl.DateTimeFormat("de-DE", { timeZone: timezone, year: "numeric", month: "numeric" }).formatToParts(new Date());
   let y = Number(parts.find((p) => p.type === "year")?.value);
   let m = Number(parts.find((p) => p.type === "month")?.value);
   const months: string[] = [];

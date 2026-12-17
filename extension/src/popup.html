@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="de">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>LohnLab Zeit</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <div class="shell">
+      <div class="top">
+        <img class="mark" src="../icons/mark.svg" alt="" width="28" height="28" />
+        <div class="brand">
+          <strong>LohnLab Zeit</strong>
+          <span id="subtitle">Timer</span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-settings" title="Einstellungen" aria-label="Einstellungen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" />
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V19a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H5a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V5a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9c.3.6.9 1 1.5 1H19a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="error" class="error hidden" role="alert"></div>
+
+      <div id="view-main" class="stack">
+        <div class="context" id="context">
+          <div class="host" id="ctx-host">…</div>
+          <div class="title" id="ctx-title"></div>
+          <div class="hint hidden" id="ctx-hint"></div>
+        </div>
+
+        <div id="panel-running" class="running hidden">
+          <div class="elapsed" id="run-elapsed">0:00</div>
+          <div class="meta" id="run-meta"></div>
+          <div class="actions">
+            <button type="button" class="btn btn-danger" id="btn-stop">Stoppen</button>
+          </div>
+        </div>
+
+        <div id="panel-start" class="stack">
+          <div class="field">
+            <label for="project">Projekt</label>
+            <select class="control" id="project"></select>
+          </div>
+          <div class="field">
+            <label for="task">Aufgabe</label>
+            <select class="control" id="task"></select>
+          </div>
+          <div class="field">
+            <label for="notes">Notiz</label>
+            <textarea class="control" id="notes" rows="2"></textarea>
+          </div>
+          <div class="actions">
+            <button type="button" class="btn btn-secondary" id="btn-save-rule" title="Domain diesem Projekt zuordnen">
+              Regel speichern
+            </button>
+            <button type="button" class="btn btn-primary" id="btn-start">Start</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="view-settings" class="settings hidden">
+        <h2>Verbindung</h2>
+        <p class="help">
+          Token mit <code>reports:read</code> und <code>time:write</code> unter Einstellungen, API-Tokens in der App anlegen.
+          Konto-ID steht auf derselben Seite.
+        </p>
+        <div class="field">
+          <label for="baseUrl">App-URL</label>
+          <input class="control" id="baseUrl" type="url" placeholder="https://zeit-ef8q.onrender.com" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="accountId">Konto-ID oder Workspace-Slug</label>
+          <input class="control" id="accountId" type="text" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="token">API-Token</label>
+          <input class="control" id="token" type="password" autocomplete="off" />
+        </div>
+        <div class="field">
+          <label for="idleMinutes">Idle-Hinweis nach (Minuten)</label>
+          <input class="control" id="idleMinutes" type="number" min="1" max="60" value="5" />
+        </div>
+
+        <h2>Domain-Regeln</h2>
+        <p class="help">Gespeicherte Zuordnungen Hostname → Projekt. Nur lokal in diesem Browser.</p>
+        <div class="rules" id="rules-list"></div>
+
+        <div class="actions">
+          <button type="button" class="btn btn-secondary" id="btn-back">Zurück</button>
+          <button type="button" class="btn btn-primary" id="btn-save-settings">Speichern</button>
+        </div>
+      </div>
+    </div>
+    <script type="module" src="popup.js"></script>
+  </body>
+</html>

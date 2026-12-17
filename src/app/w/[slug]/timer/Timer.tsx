@@ -149,7 +149,7 @@ export function TimerProvider({
   );
 
   const projectName = useCallback(
-    (id: string) => projects.find((p) => p.id === id)?.name ?? "the project",
+    (id: string) => projects.find((p) => p.id === id)?.name ?? "das Projekt",
     [projects],
   );
 
@@ -165,7 +165,7 @@ export function TimerProvider({
         setSkew(skewFrom(res.serverNow));
         setDraftState((d) => ({ ...d, note: "", asana: null }));
         if (res.stopped) {
-          toast.show({ message: `Logged ${formatDuration(res.stopped.minutes)} to ${projectName(res.stopped.projectId)}.` });
+          toast.show({ message: `${formatDuration(res.stopped.minutes)} bei ${projectName(res.stopped.projectId)} erfasst.` });
         }
         announce(res.stopped ? [res.stopped] : []);
       });
@@ -176,7 +176,7 @@ export function TimerProvider({
   const start = useCallback(() => {
     const { projectId, taskId, note, asana } = draft;
     if (!projectId || !taskId) {
-      toast.show({ message: projectId ? "Choose a task." : "Choose a project.", tone: "error" });
+      toast.show({ message: projectId ? "Wähl eine Aufgabe." : "Wähl ein Projekt.", tone: "error" });
       return;
     }
     begin(projectId, taskId, note, asana?.gid ?? null);
@@ -184,12 +184,12 @@ export function TimerProvider({
 
   const startQuick = useCallback(() => {
     if (!quick?.projectId) {
-      toast.show({ message: "Choose a project in the quick entry row, then start the timer.", tone: "error" });
+      toast.show({ message: "Wähl in der Schnellerfassung ein Projekt und starte dann den Timer.", tone: "error" });
       quick?.askProject();
       return;
     }
     if (!quick.taskId) {
-      toast.show({ message: "Choose a task in the quick entry row, then start the timer.", tone: "error" });
+      toast.show({ message: "Wähl in der Schnellerfassung eine Aufgabe und starte dann den Timer.", tone: "error" });
       return;
     }
     begin(quick.projectId, quick.taskId, "");
@@ -209,7 +209,7 @@ export function TimerProvider({
         setTimer(null);
         // The next start offers the same project and task.
         if (stopped) setDraftState({ projectId: stopped.projectId, taskId: stopped.taskId, note: "" });
-        toast.show({ message: `Logged ${formatDuration(res.entry.minutes)} to ${projectName(res.entry.projectId)}.` });
+        toast.show({ message: `${formatDuration(res.entry.minutes)} bei ${projectName(res.entry.projectId)} erfasst.` });
         announce([res.entry]);
       });
     },
@@ -225,7 +225,7 @@ export function TimerProvider({
       }
       setTimer(null);
       setAskNote(false);
-      toast.show({ message: "Timer discarded." });
+      toast.show({ message: "Timer verworfen." });
       announce([]);
     });
   }, [slug, toast, announce]);
@@ -338,10 +338,10 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
     >
       <div className={styles.project}>
         <Combobox
-          aria-label="Project"
+          aria-label="Projekt"
           options={newProject.options}
           value={draft.projectId}
-          placeholder="Project"
+          placeholder="Projekt"
           showGroup={layout === "panel"}
           action={newProject.action}
           onChange={(id) => {
@@ -351,13 +351,13 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
       </div>
       {layout === "bar" ? <span className={styles.divider} aria-hidden="true" /> : null}
       <div className={styles.task}>
-        <TaskPicker aria-label="Task" project={project} value={taskValue || null} onChange={(id) => setDraft({ taskId: id })} />
+        <TaskPicker aria-label="Aufgabe" project={project} value={taskValue || null} onChange={(id) => setDraft({ taskId: id })} />
       </div>
       {layout === "bar" ? <span className={styles.divider} aria-hidden="true" /> : null}
       <div className={styles.note}>
         <Input
-          aria-label="Note"
-          placeholder={notesRequired ? "Note" : "Note (optional)"}
+          aria-label="Notiz"
+          placeholder={notesRequired ? "Notiz" : "Notiz (optional)"}
           autoComplete="off"
           value={draft.note}
           onChange={(e) => setDraft({ note: e.target.value })}
@@ -378,14 +378,14 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
           size="sm"
           variant="primary"
           className={styles.round}
-          label="Start timer"
+          label="Timer starten"
           tooltipSide="bottom"
           icon={<IconPlay size={14} fill="currentColor" />}
           loading={busy}
         />
       ) : (
         <Button type="submit" variant="primary" icon={<IconPlay size={14} fill="currentColor" />} loading={busy}>
-          Start timer
+          Timer starten
         </Button>
       )}
     </form>
@@ -402,20 +402,20 @@ function NotePrompt({ api }: { api: TimerApi }) {
       onSubmit={(e) => {
         e.preventDefault();
         if (note.trim() === "") {
-          setError("Add a note.");
+          setError("Gib eine Notiz ein.");
           return;
         }
         api.stop(note);
       }}
     >
       <label className={styles.promptLabel} htmlFor="timer-note">
-        This workspace requires a note
+        In diesem Workspace ist eine Notiz Pflicht
       </label>
       <Input
         id="timer-note"
         data-autofocus=""
         autoComplete="off"
-        placeholder="What did you work on?"
+        placeholder="Woran hast du gearbeitet?"
         value={note}
         aria-invalid={error ? true : undefined}
         onChange={(e) => {
@@ -426,10 +426,10 @@ function NotePrompt({ api }: { api: TimerApi }) {
       {error ? <p className={styles.promptError}>{error}</p> : null}
       <div className={styles.promptActions}>
         <Button size="sm" variant="quiet" onClick={() => api.setAskNote(false)}>
-          Cancel
+          Abbrechen
         </Button>
         <Button size="sm" type="submit" variant="highlight" icon={<IconStop size={12} fill="currentColor" />} loading={api.busy}>
-          Stop timer
+          Timer stoppen
         </Button>
       </div>
     </form>
@@ -442,14 +442,14 @@ function MoreMenu({ api }: { api: TimerApi }) {
     <Popover
       open={open}
       onClose={() => setOpen(false)}
-      label="Timer actions"
+      label="Timer-Aktionen"
       align="end"
       className={styles.menu}
       anchor={
         <IconButton
           size="sm"
           className={styles.round}
-          label="More timer actions"
+          label="Weitere Timer-Aktionen"
           tooltipSide="bottom"
           icon={<IconMore size={16} />}
           aria-expanded={open}
@@ -458,7 +458,7 @@ function MoreMenu({ api }: { api: TimerApi }) {
         />
       }
     >
-      <div role="menu" aria-label="Timer actions">
+      <div role="menu" aria-label="Timer-Aktionen">
         <button
           type="button"
           role="menuitem"
@@ -469,7 +469,7 @@ function MoreMenu({ api }: { api: TimerApi }) {
           }}
         >
           <IconDelete size={16} className={styles.menuIcon} />
-          Discard timer
+          Timer verwerfen
         </button>
       </div>
     </Popover>
@@ -492,7 +492,7 @@ function RunningBar({ api, timer }: { api: TimerApi; timer: RunningTimer }) {
     <Popover
       open={api.askNote}
       onClose={() => api.setAskNote(false)}
-      label="Note for this timer"
+      label="Notiz für diesen Timer"
       align="end"
       className={styles.promptPanel}
       anchor={
@@ -503,7 +503,7 @@ function RunningBar({ api, timer }: { api: TimerApi; timer: RunningTimer }) {
             size="sm"
             variant="highlight"
             className={styles.round}
-            label="Stop timer"
+            label="Timer stoppen"
             tooltipSide="bottom"
             icon={<IconStop size={12} fill="currentColor" />}
             loading={api.busy}
@@ -527,10 +527,10 @@ function RunningPanel({ api, timer }: { api: TimerApi; timer: RunningTimer }) {
       <Elapsed startedAt={timer.startedAt} skew={api.skew} className={styles.panelElapsed} />
       <div className={styles.panelActions}>
         <Button variant="quiet" icon={<IconDelete size={16} />} onClick={api.discard} disabled={api.busy}>
-          Discard
+          Verwerfen
         </Button>
         <Button variant="highlight" icon={<IconStop size={12} fill="currentColor" />} loading={api.busy} onClick={() => api.stop()}>
-          Stop timer
+          Timer stoppen
         </Button>
       </div>
     </div>
@@ -541,7 +541,7 @@ function RunningPanel({ api, timer }: { api: TimerApi; timer: RunningTimer }) {
 function QuickStart({ api, quick }: { api: TimerApi; quick: QuickSource }) {
   const project = api.projects.find((p) => p.id === quick.projectId);
   const task = project?.tasks.find((t) => t.id === quick.taskId);
-  const label = project && task ? `Start timer for ${project.name}, ${task.name}` : "Start timer";
+  const label = project && task ? `Timer starten für ${project.name}, ${task.name}` : "Timer starten";
   return (
     <IconButton
       size="md"
@@ -588,7 +588,7 @@ export function TopBarTimer() {
               <button
                 type="button"
                 className={styles.compactRunning}
-                aria-label="Timer running. Open the timer."
+                aria-label="Timer läuft. Timer öffnen."
                 aria-expanded={open}
                 onClick={() => setOpen((o) => !o)}
               >
@@ -599,7 +599,7 @@ export function TopBarTimer() {
               <IconButton
                 size="md"
                 className={styles.round}
-                label="Start a timer"
+                label="Timer starten"
                 tooltipSide="bottom"
                 icon={<IconTimer size={16} />}
                 aria-expanded={open}
@@ -638,7 +638,7 @@ export function BottomBarTimer({ className }: { className: string }) {
           type="button"
           className={className}
           aria-expanded={open}
-          aria-label={timer ? "Timer running. Open the timer." : "Timer"}
+          aria-label={timer ? "Timer läuft. Timer öffnen." : "Timer"}
           data-running={timer ? "" : undefined}
           onClick={() => setOpen((o) => !o)}
         >

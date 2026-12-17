@@ -39,28 +39,29 @@
 }
 
 .switch[aria-checked="true"] .track {
-  background: var(--warm-black);
+  background: var(--bg-inverse);
 }
 
 .switch[aria-checked="true"] .thumb {
   transform: translateX(12px);
+  background: var(--text-inverse);
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .switch[aria-checked="true"] .track {
-    background: var(--paper);
+    background: var(--accent);
   }
   :root:not([data-theme="light"]) .switch[aria-checked="true"] .thumb {
-    background: var(--warm-black);
+    background: var(--text-inverse);
   }
 }
 
 :root[data-theme="dark"] .switch[aria-checked="true"] .track {
-  background: var(--paper);
+  background: var(--accent);
 }
 
 :root[data-theme="dark"] .switch[aria-checked="true"] .thumb {
-  background: var(--warm-black);
+  background: var(--text-inverse);
 }
 
 @media (prefers-reduced-motion: reduce) {

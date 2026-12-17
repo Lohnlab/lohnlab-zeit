@@ -9,7 +9,7 @@ const writes: string[] = [];
 
 vi.mock("server-only", () => ({}));
 vi.mock("next/cache", () => ({ refresh: () => undefined }));
-vi.mock("@/lib/demo/request", () => ({ isDemoRequest: async () => false, DEMO_READ_ONLY: "The demo is read-only." }));
+vi.mock("@/lib/demo/request", () => ({ isDemoRequest: async () => false, DEMO_READ_ONLY: "Die Demo ist schreibgeschützt." }));
 vi.mock("next/navigation", () => ({
   notFound: () => {
     throw new Error("NEXT_NOT_FOUND");

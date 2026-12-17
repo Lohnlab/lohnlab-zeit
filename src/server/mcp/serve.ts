@@ -1,17 +1,18 @@
 import { createHash } from "node:crypto";
+import { appToolDef } from "@/domain/mcp/app-tools";
 import { MCP_PER_PAGE, toolDef, toolRequest, toolsFor } from "@/domain/mcp/tools";
 import { readBounded, type Identity, type Reply } from "../harvest-api/admit";
 import { createRateLimiter, type RateLimiter } from "../assistant/rate-limit";
+import type { AppCallResult } from "./app-call";
 
 // The MCP server at /api/mcp (docs/setup/MCP.md): Model Context Protocol over HTTP, one JSON-RPC
 // message (or a batch) per POST, answered as JSON, with no session kept between requests.
 //
 //   1. The client sends a workspace API token: Authorization: Bearer tt_... The token names its
 //      workspace, so no account id is sent. No token, or one that is unknown or revoked, is 401.
-//   2. tools/list returns the tools the token's scopes allow (src/domain/mcp/tools.ts).
-//   3. tools/call builds the tool's /api/v2 request and runs it through the same code as an HTTP
-//      request to /api/v2 (deps.call is serveHarvest): the token is checked again, and its scope,
-//      the person's role, row-level security, the rate limits and the audit log all apply as there.
+//   2. tools/list returns the tools the token's scopes allow (Harvest /api/v2 tools plus app tools).
+//   3. tools/call for a Harvest tool builds the /api/v2 request and runs it through deps.call
+//      (serveHarvest). An app tool runs through deps.runApp (server actions as the token's person).
 //
 // No I/O but deps, so the tests run it with fakes.
 
@@ -23,6 +24,8 @@ export type McpDeps = {
   identity(hash: string): Promise<Identity | null>;
   /** Runs one /api/v2 request. */
   call(request: Request): Promise<Reply>;
+  /** Runs one app tool (retainers, contracts, months, billing, groups, …). */
+  runApp?(id: Identity, name: string, args: unknown): Promise<AppCallResult>;
   limiter?: RateLimiter;
   serverName?: string;
   /** The app's public origin, for the OAuth metadata address in a 401. Default: the request's. */
@@ -57,6 +60,7 @@ function instructions(id: Identity): string {
     "To log time call create_time_entry with project_id, task_id, spent_date and hours. The task must be on the project's task list: list_project_task_assignments shows it.",
     `To read hours with notes for a client in a period call list_time_entries with client_id, from and to. Lists return ${MCP_PER_PAGE} records per page; read next_page in the result for more.`,
     "Dates are YYYY-MM-DD in the workspace time zone. Hours are decimal, such as 1.5.",
+    "App tools (create_retainer_project, close_month, report_retainers, upsert_project_billing, and others) use the same person's role as in the app. Prefer UUIDs from those tools, or Harvest integer ids from list_projects and list_clients where a tool accepts either.",
   ].join(" ");
 }
 
@@ -72,9 +76,22 @@ function errorText(status: number, body: unknown): string {
 
 async function callTool(request: Request, auth: string, id: Identity, params: unknown, deps: McpDeps) {
   const p = (params ?? {}) as { name?: unknown; arguments?: unknown };
-  const def = typeof p.name === "string" ? toolDef(p.name) : null;
-  if (!def) return { protocolError: `Unknown tool: ${String(p.name)}` };
   const fail = (text: string) => ({ result: { content: [{ type: "text", text }], isError: true } });
+  const name = typeof p.name === "string" ? p.name : "";
+
+  const app = appToolDef(name);
+  if (app) {
+    if (!id.scopes.includes(app.scope)) {
+      return fail(`This connection does not have the ${app.scope} scope. Create a connection with it in Settings, Connect an AI assistant.`);
+    }
+    if (!deps.runApp) return fail("App tools are not available on this server.");
+    const out = await deps.runApp(id, name, p.arguments);
+    if (!out.ok) return fail(out.error);
+    return { result: { content: [{ type: "text", text: out.text }] } };
+  }
+
+  const def = toolDef(name);
+  if (!def) return { protocolError: `Unknown tool: ${String(p.name)}` };
   if (!id.scopes.includes(def.route.scope)) {
     return fail(`This connection does not have the ${def.route.scope} scope. Create a connection with it in Settings, Connect an AI assistant.`);
   }

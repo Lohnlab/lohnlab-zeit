@@ -24,10 +24,10 @@ import { aiMoney, formatTokens, usageHref, type UsageFilter } from "../../_usage
 import styles from "../../_usage/usage.module.css";
 
 function day(date: string): string {
-  return new Date(`${date}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", timeZone: "UTC" });
+  return new Date(`${date}T00:00:00Z`).toLocaleDateString("de-DE", { month: "short", day: "numeric", timeZone: "UTC" });
 }
 
-const full = (n: number) => n.toLocaleString("en-US");
+const full = (n: number) => n.toLocaleString("de-DE");
 
 export function UsageList({
   slug,

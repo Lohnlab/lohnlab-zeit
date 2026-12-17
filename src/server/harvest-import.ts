@@ -340,7 +340,7 @@ export async function runHarvestImport(
     const entriesRead = selectData(data, selection(options)).data.timeEntries.length;
     if (!fitsInRequest(readSeconds, entriesRead)) {
       return await failRun(
-        `This account has ${entriesRead.toLocaleString("en-US")} time entries to import, more than the import screen ` +
+        `This account has ${entriesRead.toLocaleString("de-DE")} time entries to import, more than the import screen ` +
           `writes within its ${BUDGET_SECONDS}-second limit, so nothing was saved. Choose a later earliest date, ` +
           "or ask the person who runs this installation to import with the command line (pnpm harvest:import).",
       );

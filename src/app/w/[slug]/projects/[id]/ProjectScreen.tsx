@@ -235,12 +235,12 @@ export function ProjectScreen({
         <ProjectUsageLine
           slug={slug}
           projectId={project.id}
-          monthLabel={new Date(`${data.month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" })}
+          monthLabel={new Date(`${data.month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" })}
           usage={usage}
         />
       ) : null}
       <AsanaTaskHoursSection
-        monthLabel={new Date(`${data.month}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" })}
+        monthLabel={new Date(`${data.month}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" })}
         rows={data.asana.hours}
         hasEstimates={data.asana.hasEstimates}
         seesAll={data.seesAllEntries}

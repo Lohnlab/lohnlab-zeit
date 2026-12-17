@@ -8,7 +8,7 @@
 
 .frame,
 .vizScope {
-  --viz-fill: var(--lavender-600);
+  --viz-fill: var(--accent);
   --viz-track: color-mix(in oklab, var(--text) 8%, transparent);
   --viz-over: var(--coral-600);
   --viz-under: var(--warm-gray-500);
@@ -184,21 +184,21 @@
 
 :global(:root[data-theme="dark"]) .frame,
 :global(:root[data-theme="dark"]) .vizScope {
-  --viz-fill: var(--lavender-400);
+  --viz-fill: var(--ll-blue-pastel);
   --viz-over: var(--coral);
-  --viz-under: var(--warm-gray-400);
-  --viz-short: var(--warm-gray-500);
-  --viz-projection: var(--warm-gray-300);
+  --viz-under: var(--dk-label-tertiary);
+  --viz-short: var(--dk-label-secondary);
+  --viz-projection: var(--dk-label-secondary);
 }
 
 @media (prefers-color-scheme: dark) {
   :global(:root:not([data-theme="light"])) .frame,
   :global(:root:not([data-theme="light"])) .vizScope {
-    --viz-fill: var(--lavender-400);
+    --viz-fill: var(--ll-blue-pastel);
     --viz-over: var(--coral);
-    --viz-under: var(--warm-gray-400);
-    --viz-short: var(--warm-gray-500);
-    --viz-projection: var(--warm-gray-300);
+    --viz-under: var(--dk-label-tertiary);
+    --viz-short: var(--dk-label-secondary);
+    --viz-projection: var(--dk-label-secondary);
   }
 }
 

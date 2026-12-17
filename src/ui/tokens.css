@@ -31,12 +31,12 @@
     380px assistant panel (--assistant-width) docked on the right when it is open.
     Table rows 40px with 32px header rows; navigation rows 32px; calendar hours 44px.
 
-  Radius
-    Large and clearly rounded, scaled to the control sizes. Controls, chips, tabs
-    and the bars are pills. Inputs and selects 10, menus and popovers 14, cards 16,
-    panels and the calendar frame 20, dialogs 24, entry blocks 6 (4 at 15 minutes).
-    A child in a parent's corner takes the parent's radius minus the padding
-    between them (concentric), never under 4px.
+  Radius (macOS / Apple Design Skill: 10, 14, 22)
+    Buttons, inputs, selects and segmented tabs use --radius-ui (10). Menus and
+    popovers 14, cards 16, panels 20, dialogs 24, entry blocks 6 (4 at 15 minutes).
+    Pills only for true capsules (switch thumb, badges, kbd chips). A child in a
+    parent's corner takes the parent's radius minus the padding (concentric),
+    never under 4px.
 
   Glass
     Only on chrome that floats over content: the top bar, the phone bottom bar,
@@ -63,6 +63,37 @@
   --warm-black-700: #3a3b34;
   --warm-black-800: #2b2c26;
   --warm-black-950: #161712;
+  /* LohnLab brand (Cockpit docs/design-system/tokens/colors.css). */
+  --ll-navy: #021065;
+  --ll-navy-header: #020664;
+  --ll-blue: #2037b9;
+  --ll-blue-hover: #1b2f9d;
+  --ll-blue-soft: #e8eefb;
+  --ll-blue-faint: #f0f4fc;
+  --ll-blue-pastel: #8fa8f0;
+  --ll-blue-pastel-hover: #7a96e8;
+  --ll-blue-fg: #c5d4fa;
+  --ll-on-accent: #0a0a0a;
+  --ll-teal: #68d3c5;
+  --ll-teal-hover: #4fc4b4;
+  --canvas: #f8fafc;
+  --ink: #1d1d1f;
+  --gray-100: #f1f5f9;
+  --gray-200: #e2e8f0;
+  --gray-300: #cbd5e1;
+  --gray-500: #6b7280;
+  --gray-600: #4b5563;
+  /* Apple elevation (Verwaltung .dark). */
+  --dk-base: #000000;
+  --dk-raised: #121212;
+  --dk-overlay: #1c1c1e;
+  --dk-float: #2c2c2e;
+  --dk-active: #3a3a3c;
+  --dk-separator: rgba(255, 255, 255, 0.12);
+  --dk-label: rgba(255, 255, 255, 0.92);
+  --dk-label-secondary: rgba(255, 255, 255, 0.62);
+  --dk-label-tertiary: rgba(255, 255, 255, 0.38);
+  /* Kept for charts / legacy project markers that still name them. */
   --lavender-50: #f7f2fe;
   --lavender-100: #ece2fb;
   --lavender-200: #ddcbf9;
@@ -186,41 +217,44 @@
 
   color-scheme: light;
 
-  /* Color, light. Paper ground, white surfaces, warm black ink. */
-  --bg: var(--paper);
-  --bg-nav: var(--paper);
+  /* Color, light. Cool canvas, white surfaces, LohnLab navy/blue. */
+  --bg: var(--canvas);
+  --bg-nav: var(--canvas);
   --surface: var(--white);
-  --bg-sunken: var(--stone-150);
-  --bg-hover: var(--stone-100);
-  --bg-active: var(--stone-200);
+  --bg-sunken: var(--gray-100);
+  --bg-hover: var(--gray-100);
+  --bg-active: var(--gray-200);
   --bg-raised: var(--white);
-  --bg-inverse: var(--warm-black);
-  --bg-feature: var(--warm-black);
+  --bg-inverse: var(--ll-blue);
+  --bg-feature: var(--ll-navy);
+  /* macOS control fill (Apple fill-2): fields and secondary push buttons. */
+  --control-fill: rgba(120, 120, 128, 0.12);
+  --control-fill-hover: rgba(120, 120, 128, 0.18);
 
-  --line: var(--stone-200);
-  --line-strong: var(--warm-gray-200);
-  --line-grid: #ebebe5;
-  --line-field: rgba(31, 32, 27, 0.2);
+  --line: var(--gray-200);
+  --line-strong: var(--gray-300);
+  --line-grid: #eef2f7;
+  --line-field: rgba(29, 29, 31, 0.18);
 
-  --text: var(--warm-black);
-  --text-muted: var(--warm-gray-700);
-  --text-faint: var(--stone-600);
-  --text-inverse: var(--paper);
-  --text-on-feature: var(--paper);
-  --text-on-feature-muted: var(--warm-gray-300);
+  --text: var(--ink);
+  --text-muted: var(--gray-600);
+  --text-faint: var(--gray-500);
+  --text-inverse: var(--white);
+  --text-on-feature: var(--white);
+  --text-on-feature-muted: rgba(255, 255, 255, 0.72);
 
-  /* Lavender: the field for the selected and current state. */
-  --accent: var(--lavender-600);
-  --accent-hover: var(--lavender-700);
-  --accent-text: var(--lavender-800);
-  --accent-soft: var(--lavender-100);
-  --accent-faint: var(--lavender-50);
-  --focus: var(--warm-black);
+  /* LohnLab blue: selected and current state. */
+  --accent: var(--ll-blue);
+  --accent-hover: var(--ll-blue-hover);
+  --accent-text: var(--ll-blue-hover);
+  --accent-soft: var(--ll-blue-soft);
+  --accent-faint: var(--ll-blue-faint);
+  --focus: var(--ll-blue);
 
-  /* Neon yellow: one highlight action per screen. */
-  --highlight: var(--neon-300);
-  --highlight-hover: var(--neon-400);
-  --highlight-text: var(--warm-black);
+  /* Cockpit teal: one highlight action per screen. */
+  --highlight: var(--ll-teal);
+  --highlight-hover: var(--ll-teal-hover);
+  --highlight-text: var(--ink);
 
   --danger: var(--coral-600);
   --danger-hover: #b3302a;
@@ -230,72 +264,64 @@
   --success-text: var(--green-700);
   --now: var(--coral-600);
 
-  --overlay: rgba(31, 32, 27, 0.28);
+  --overlay: rgba(2, 16, 101, 0.28);
 
   /* Elevation (cards) */
-  --shadow-card: 0 1px 2px rgba(31, 32, 27, 0.06), 0 16px 40px -20px rgba(31, 32, 27, 0.16),
-    inset 0 0 0 1px rgba(31, 32, 27, 0.06);
-  --shadow-raised: 0 2px 6px rgba(31, 32, 27, 0.1), 0 24px 64px -8px rgba(31, 32, 27, 0.18),
-    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(31, 32, 27, 0.08);
+  --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.06), 0 16px 40px -20px rgba(15, 23, 42, 0.14),
+    inset 0 0 0 1px rgba(15, 23, 42, 0.06);
+  --shadow-raised: 0 2px 6px rgba(15, 23, 42, 0.08), 0 24px 64px -8px rgba(15, 23, 42, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(15, 23, 42, 0.08);
   --shadow-float: var(--shadow-raised);
 
   /* Glass, light (flat fill). */
-  --glass-fill: rgba(255, 255, 253, 0.74);
-  --glass-fill-menu: rgba(255, 255, 253, 0.84);
+  --glass-fill: rgba(255, 255, 255, 0.74);
+  --glass-fill-menu: rgba(255, 255, 255, 0.88);
   --glass-filter: blur(24px) saturate(170%) brightness(1.03);
   --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.62), inset 0 1px 0 rgba(255, 255, 255, 0.9),
-    inset -1px -1px 0 rgba(31, 32, 27, 0.05);
-  --glass-ring: 0 0 0 1px rgba(31, 32, 27, 0.07);
-  --glass-shadow: 0 1px 2px rgba(31, 32, 27, 0.06), 0 16px 40px -16px rgba(31, 32, 27, 0.2);
-  --glass-solid: rgba(250, 250, 246, 0.97);
+    inset -1px -1px 0 rgba(15, 23, 42, 0.05);
+  --glass-ring: 0 0 0 1px rgba(15, 23, 42, 0.07);
+  --glass-shadow: 0 1px 2px rgba(15, 23, 42, 0.06), 0 16px 40px -16px rgba(15, 23, 42, 0.18);
+  --glass-solid: rgba(248, 250, 252, 0.97);
 
   /* Grounds: the fine dither behind the chrome, and the solid background shapes. */
-  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.12 0 0 0 0 0.125 0 0 0 0 0.105 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.07'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ground-shape-a: color-mix(in oklab, var(--lavender-100) 70%, var(--paper));
-  --ground-shape-b: color-mix(in oklab, var(--neon-100) 70%, var(--paper));
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.08 0 0 0 0 0.1 0 0 0 0 0.2 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.06'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ground-shape-a: color-mix(in oklab, var(--ll-blue-soft) 80%, var(--canvas));
+  --ground-shape-b: color-mix(in oklab, var(--ll-teal) 28%, var(--canvas));
 
   /*
-    Project colors: ten colors from the primitive ramps only:
-    lavender, neon yellow, green and dark green, coral, warm gray, dark blue (slate), maroon
-    (plum). A tint is one ramp step mixed toward paper or white, noted beside it.
-    Projects take colors in this order (assignProjectColors), so the first six are light tints
-    with warm black text and a busy week stays light; the saturated and dark colors come last:
-    1 lavender tint, 2 lime tint, 3 sage green tint, 4 coral tint, 5 warm gray, 6 slate tint,
-    7 coral (softened: 70% coral on paper, so a full day does not read as error red),
-    8 dark green, 9 slate, 10 plum.
-    Each has a fill (an entry is one flat filled shape, no edge stripe), the text on that fill
-    (4.5:1 or more in both themes, checked by projectColors.test.ts) and a marker, the color of
-    the small dot or square drawn next to a project name in a list.
+    Project colors: ten fills for calendar entries and lists.
+    Slot 1 is LohnLab blue; then teal, green, coral, gray, slate, then saturated colors.
+    First six keep dark ink for a light busy week. Contrast 4.5:1 checked by projectColors.test.ts.
   */
-  --project-1-fill: #ddcbf9; /* lavender-200 */
-  --project-1-text: #1f201b;
-  --project-1-marker: #8e6cd6; /* dot-lavender */
-  --project-2-fill: #edf9aa; /* neon-yellow-300 35% on neon-yellow-100 */
-  --project-2-text: #1f201b;
-  --project-2-marker: #7f8c24; /* dot-yellow */
-  --project-3-fill: #c3d7c5; /* green-700 18% on green-100 */
-  --project-3-text: #1f201b;
-  --project-3-marker: #647569; /* dark-green-500 */
-  --project-4-fill: #f8c6bf; /* coral 36% on paper */
-  --project-4-text: #1f201b;
+  --project-1-fill: #c5d4fa; /* ll-blue soft */
+  --project-1-text: #1d1d1f;
+  --project-1-marker: #2037b9;
+  --project-2-fill: #b8ebe3; /* teal tint */
+  --project-2-text: #1d1d1f;
+  --project-2-marker: #2a9a8c;
+  --project-3-fill: #c3d7c5; /* sage green tint */
+  --project-3-text: #1d1d1f;
+  --project-3-marker: #647569;
+  --project-4-fill: #f8c6bf; /* coral tint */
+  --project-4-text: #1d1d1f;
   --project-4-marker: #f8a49b;
-  --project-5-fill: #d9dacf; /* warm-gray-200 */
-  --project-5-text: #1f201b;
-  --project-5-marker: #85867d; /* warm-gray-500 */
-  --project-6-fill: #c0c4c7; /* dark-blue-600 35% on white */
-  --project-6-text: #1f201b;
-  --project-6-marker: #959c9d; /* dark-blue-400 */
-  --project-7-fill: #fc9a93; /* coral 70% on paper */
-  --project-7-text: #1f201b;
-  --project-7-marker: #ff736c; /* coral */
-  --project-8-fill: #4b5f52; /* dark-green-600 */
-  --project-8-text: #f4f5ee;
+  --project-5-fill: #d9dacf; /* warm gray */
+  --project-5-text: #1d1d1f;
+  --project-5-marker: #85867d;
+  --project-6-fill: #c0c4c7; /* slate tint */
+  --project-6-text: #1d1d1f;
+  --project-6-marker: #959c9d;
+  --project-7-fill: #fc9a93; /* coral softened */
+  --project-7-text: #1d1d1f;
+  --project-7-marker: #ff736c;
+  --project-8-fill: #4b5f52; /* dark green */
+  --project-8-text: #f8fafc;
   --project-8-marker: #4b5f52;
-  --project-9-fill: #646f74; /* dark-blue-500 */
-  --project-9-text: #f4f5ee;
-  --project-9-marker: #646f74;
-  --project-10-fill: #5f4b57; /* maroon-600 */
-  --project-10-text: #f4f5ee;
+  --project-9-fill: #2037b9; /* LohnLab blue solid */
+  --project-9-text: #f8fafc;
+  --project-9-marker: #2037b9;
+  --project-10-fill: #5f4b57; /* plum */
+  --project-10-text: #f8fafc;
   --project-10-marker: #5f4b57;
 }
 
@@ -310,37 +336,48 @@
   }
 }
 
-/* Dark: follows the system unless data-theme forces light. The two blocks below hold the same values. */
+/*
+  Dark: Verwaltung Apple elevation + LohnLab pastel blue.
+  Both blocks below hold the same values (system preference and data-theme).
+*/
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
 
-    --bg: var(--warm-black-950);
-    --bg-nav: var(--warm-black-950);
-    --surface: var(--warm-black);
-    --bg-sunken: var(--warm-black-800);
-    --bg-hover: var(--warm-black-800);
-    --bg-active: var(--warm-black-700);
-    --bg-raised: var(--warm-black);
-    --bg-inverse: var(--paper);
-    --bg-feature: var(--warm-black);
+    --bg: var(--dk-base);
+    --bg-nav: var(--dk-base);
+    --surface: var(--dk-raised);
+    --bg-sunken: var(--dk-overlay);
+    --bg-hover: var(--dk-overlay);
+    --bg-active: var(--dk-active);
+    --bg-raised: var(--dk-raised);
+    --bg-inverse: var(--ll-blue-pastel);
+    --bg-feature: var(--dk-raised);
+    --control-fill: rgba(120, 120, 128, 0.24);
+    --control-fill-hover: rgba(120, 120, 128, 0.32);
 
-    --line: var(--warm-black-800);
-    --line-strong: var(--warm-black-700);
-    --line-grid: #262721;
-    --line-field: rgba(244, 245, 238, 0.2);
+    --line: var(--dk-separator);
+    --line-strong: rgba(255, 255, 255, 0.18);
+    --line-grid: rgba(255, 255, 255, 0.08);
+    --line-field: rgba(255, 255, 255, 0.18);
 
-    --text: var(--paper);
-    --text-muted: var(--warm-gray-300);
-    --text-faint: var(--warm-gray-400);
-    --text-inverse: var(--warm-black);
+    --text: var(--dk-label);
+    --text-muted: var(--dk-label-secondary);
+    --text-faint: var(--dk-label-tertiary);
+    --text-inverse: var(--ll-on-accent);
+    --text-on-feature: var(--dk-label);
+    --text-on-feature-muted: var(--dk-label-secondary);
 
-    --accent: var(--lavender-400);
-    --accent-hover: var(--lavender-300);
-    --accent-text: var(--lavender-300);
-    --accent-soft: #2a233b;
-    --accent-faint: #211c2b;
-    --focus: var(--paper);
+    --accent: var(--ll-blue-pastel);
+    --accent-hover: var(--ll-blue-pastel-hover);
+    --accent-text: var(--ll-blue-fg);
+    --accent-soft: rgba(143, 168, 240, 0.18);
+    --accent-faint: rgba(143, 168, 240, 0.1);
+    --focus: var(--ll-blue-fg);
+
+    --highlight: var(--ll-teal);
+    --highlight-hover: var(--ll-teal-hover);
+    --highlight-text: var(--ll-on-accent);
 
     --danger: #e0544c;
     --danger-hover: #ea6b63;
@@ -350,55 +387,53 @@
     --success-text: #9cc6a2;
     --now: var(--coral);
 
-    --overlay: rgba(0, 0, 0, 0.5);
+    --overlay: rgba(0, 0, 0, 0.55);
 
-    --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -20px rgba(0, 0, 0, 0.5),
-      inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-    --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px -8px rgba(0, 0, 0, 0.5),
-      inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-    --shadow-float: var(--shadow-raised);
+    --shadow-card: none;
+    --shadow-raised: inset 0 0 0 1px var(--dk-separator);
+    --shadow-float: inset 0 0 0 1px var(--dk-separator);
 
-    --glass-fill: rgba(31, 32, 27, 0.7);
-    --glass-fill-menu: rgba(31, 32, 27, 0.8);
+    --glass-fill: rgba(30, 30, 32, 0.72);
+    --glass-fill-menu: rgba(44, 44, 46, 0.88);
     --glass-filter: blur(24px) saturate(160%) brightness(1.06);
-    --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-    --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.3);
-    --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
-    --glass-solid: rgba(31, 32, 27, 0.97);
+    --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+    --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    --glass-shadow: none;
+    --glass-solid: var(--dk-float);
 
-    --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.957 0 0 0 0 0.961 0 0 0 0 0.933 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-    --ground-shape-a: #221d2c;
-    --ground-shape-b: #1f2216;
+    --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.77 0 0 0 0 0.83 0 0 0 0 0.98 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+    --ground-shape-a: #141a2e;
+    --ground-shape-b: #102820;
 
-    --project-1-fill: #352659; /* lavender-900 */
-    --project-1-text: #ece2fb;
-    --project-1-marker: #b58fee;
-    --project-2-fill: #4c522c; /* neon-yellow-400 25% on warm black */
-    --project-2-text: #f3fbc4;
-    --project-2-marker: #d2e85e;
-    --project-3-fill: #344238; /* dark-green-900 */
+    --project-1-fill: #243056; /* blue on pure black */
+    --project-1-text: #c5d4fa;
+    --project-1-marker: #8fa8f0;
+    --project-2-fill: #1a3d38; /* teal */
+    --project-2-text: #9ee0d6;
+    --project-2-marker: #68d3c5;
+    --project-3-fill: #344238; /* dark green */
     --project-3-text: #e3efe3;
     --project-3-marker: #98a399;
-    --project-4-fill: #623933; /* coral 30% on warm black */
+    --project-4-fill: #623933; /* coral */
     --project-4-text: #f7cec7;
     --project-4-marker: #ff736c;
-    --project-5-fill: #3a3b34; /* warm-black-700 */
-    --project-5-text: #d9dacf;
-    --project-5-marker: #85867d;
-    --project-6-fill: #343d41; /* dark-blue-900 */
+    --project-5-fill: #2c2c2e; /* float gray */
+    --project-5-text: #d1d5db;
+    --project-5-marker: #9ca3af;
+    --project-6-fill: #343d41; /* slate */
     --project-6-text: #c9cdc9;
     --project-6-marker: #959c9d;
-    --project-7-fill: #a1504a; /* coral 58% on warm black */
-    --project-7-text: #f4f5ee;
+    --project-7-fill: #a1504a; /* coral strong */
+    --project-7-text: #f8fafc;
     --project-7-marker: #ff736c;
-    --project-8-fill: #4b5f52; /* dark-green-600 */
-    --project-8-text: #f4f5ee;
+    --project-8-fill: #4b5f52; /* dark green solid */
+    --project-8-text: #f8fafc;
     --project-8-marker: #98a399;
-    --project-9-fill: #4b575e; /* dark-blue-600 */
-    --project-9-text: #f4f5ee;
-    --project-9-marker: #959c9d;
-    --project-10-fill: #5f4b57; /* maroon-600 */
-    --project-10-text: #f4f5ee;
+    --project-9-fill: #2037b9; /* LohnLab blue */
+    --project-9-text: #f8fafc;
+    --project-9-marker: #8fa8f0;
+    --project-10-fill: #5f4b57; /* plum */
+    --project-10-text: #f8fafc;
     --project-10-marker: #9b9094;
   }
 }
@@ -406,32 +441,40 @@
 :root[data-theme="dark"] {
   color-scheme: dark;
 
-  --bg: var(--warm-black-950);
-  --bg-nav: var(--warm-black-950);
-  --surface: var(--warm-black);
-  --bg-sunken: var(--warm-black-800);
-  --bg-hover: var(--warm-black-800);
-  --bg-active: var(--warm-black-700);
-  --bg-raised: var(--warm-black);
-  --bg-inverse: var(--paper);
-  --bg-feature: var(--warm-black);
+  --bg: var(--dk-base);
+  --bg-nav: var(--dk-base);
+  --surface: var(--dk-raised);
+  --bg-sunken: var(--dk-overlay);
+  --bg-hover: var(--dk-overlay);
+  --bg-active: var(--dk-active);
+  --bg-raised: var(--dk-raised);
+  --bg-inverse: var(--ll-blue-pastel);
+  --bg-feature: var(--dk-raised);
+  --control-fill: rgba(120, 120, 128, 0.24);
+  --control-fill-hover: rgba(120, 120, 128, 0.32);
 
-  --line: var(--warm-black-800);
-  --line-strong: var(--warm-black-700);
-  --line-grid: #262721;
-  --line-field: rgba(244, 245, 238, 0.2);
+  --line: var(--dk-separator);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --line-grid: rgba(255, 255, 255, 0.08);
+  --line-field: rgba(255, 255, 255, 0.18);
 
-  --text: var(--paper);
-  --text-muted: var(--warm-gray-300);
-  --text-faint: var(--warm-gray-400);
-  --text-inverse: var(--warm-black);
+  --text: var(--dk-label);
+  --text-muted: var(--dk-label-secondary);
+  --text-faint: var(--dk-label-tertiary);
+  --text-inverse: var(--ll-on-accent);
+  --text-on-feature: var(--dk-label);
+  --text-on-feature-muted: var(--dk-label-secondary);
 
-  --accent: var(--lavender-400);
-  --accent-hover: var(--lavender-300);
-  --accent-text: var(--lavender-300);
-  --accent-soft: #2a233b;
-  --accent-faint: #211c2b;
-  --focus: var(--paper);
+  --accent: var(--ll-blue-pastel);
+  --accent-hover: var(--ll-blue-pastel-hover);
+  --accent-text: var(--ll-blue-fg);
+  --accent-soft: rgba(143, 168, 240, 0.18);
+  --accent-faint: rgba(143, 168, 240, 0.1);
+  --focus: var(--ll-blue-fg);
+
+  --highlight: var(--ll-teal);
+  --highlight-hover: var(--ll-teal-hover);
+  --highlight-text: var(--ll-on-accent);
 
   --danger: #e0544c;
   --danger-hover: #ea6b63;
@@ -441,55 +484,53 @@
   --success-text: #9cc6a2;
   --now: var(--coral);
 
-  --overlay: rgba(0, 0, 0, 0.5);
+  --overlay: rgba(0, 0, 0, 0.55);
 
-  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.4), 0 16px 40px -20px rgba(0, 0, 0, 0.5),
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06);
-  --shadow-raised: 0 2px 6px rgba(0, 0, 0, 0.4), 0 24px 64px -8px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.04), inset 0 0 0 1px rgba(255, 255, 255, 0.08);
-  --shadow-float: var(--shadow-raised);
+  --shadow-card: none;
+  --shadow-raised: inset 0 0 0 1px var(--dk-separator);
+  --shadow-float: inset 0 0 0 1px var(--dk-separator);
 
-  --glass-fill: rgba(31, 32, 27, 0.7);
-  --glass-fill-menu: rgba(31, 32, 27, 0.8);
+  --glass-fill: rgba(30, 30, 32, 0.72);
+  --glass-fill-menu: rgba(44, 44, 46, 0.88);
   --glass-filter: blur(24px) saturate(160%) brightness(1.06);
-  --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.09), inset 0 1px 0 rgba(255, 255, 255, 0.16);
-  --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.3);
-  --glass-shadow: 0 1px 2px rgba(0, 0, 0, 0.3), 0 18px 40px -16px rgba(0, 0, 0, 0.55);
-  --glass-solid: rgba(31, 32, 27, 0.97);
+  --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  --glass-shadow: none;
+  --glass-solid: var(--dk-float);
 
-  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.957 0 0 0 0 0.961 0 0 0 0 0.933 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
-  --ground-shape-a: #221d2c;
-  --ground-shape-b: #1f2216;
+  --dither: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n' x='0' y='0'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='1.1' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.77 0 0 0 0 0.83 0 0 0 0 0.98 5 0 0 0 -2.2'/%3E%3CfeComponentTransfer%3E%3CfeFuncA type='discrete' tableValues='0 0 0 0 0 0 0.04'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+  --ground-shape-a: #141a2e;
+  --ground-shape-b: #102820;
 
-  --project-1-fill: #352659; /* lavender-900 */
-  --project-1-text: #ece2fb;
-  --project-1-marker: #b58fee;
-  --project-2-fill: #4c522c; /* neon-yellow-400 25% on warm black */
-  --project-2-text: #f3fbc4;
-  --project-2-marker: #d2e85e;
-  --project-3-fill: #344238; /* dark-green-900 */
+  --project-1-fill: #243056;
+  --project-1-text: #c5d4fa;
+  --project-1-marker: #8fa8f0;
+  --project-2-fill: #1a3d38;
+  --project-2-text: #9ee0d6;
+  --project-2-marker: #68d3c5;
+  --project-3-fill: #344238;
   --project-3-text: #e3efe3;
   --project-3-marker: #98a399;
-  --project-4-fill: #623933; /* coral 30% on warm black */
+  --project-4-fill: #623933;
   --project-4-text: #f7cec7;
   --project-4-marker: #ff736c;
-  --project-5-fill: #3a3b34; /* warm-black-700 */
-  --project-5-text: #d9dacf;
-  --project-5-marker: #85867d;
-  --project-6-fill: #343d41; /* dark-blue-900 */
+  --project-5-fill: #2c2c2e;
+  --project-5-text: #d1d5db;
+  --project-5-marker: #9ca3af;
+  --project-6-fill: #343d41;
   --project-6-text: #c9cdc9;
   --project-6-marker: #959c9d;
-  --project-7-fill: #a1504a; /* coral 58% on warm black */
-  --project-7-text: #f4f5ee;
+  --project-7-fill: #a1504a;
+  --project-7-text: #f8fafc;
   --project-7-marker: #ff736c;
-  --project-8-fill: #4b5f52; /* dark-green-600 */
-  --project-8-text: #f4f5ee;
+  --project-8-fill: #4b5f52;
+  --project-8-text: #f8fafc;
   --project-8-marker: #98a399;
-  --project-9-fill: #4b575e; /* dark-blue-600 */
-  --project-9-text: #f4f5ee;
-  --project-9-marker: #959c9d;
-  --project-10-fill: #5f4b57; /* maroon-600 */
-  --project-10-text: #f4f5ee;
+  --project-9-fill: #2037b9;
+  --project-9-text: #f8fafc;
+  --project-9-marker: #8fa8f0;
+  --project-10-fill: #5f4b57;
+  --project-10-text: #f8fafc;
   --project-10-marker: #9b9094;
 }
 

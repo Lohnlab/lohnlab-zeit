@@ -79,9 +79,9 @@ function TableMenu({ onReset }: { onReset: () => void }) {
       <Popover
         open={open}
         onClose={() => setOpen(false)}
-        label="Table settings"
+        label="Tabelleneinstellungen"
         className={styles.menuPanel}
-        anchor={<IconButton size="sm" label="Table settings" icon={<IconColumns size={16} />} onClick={() => setOpen((o) => !o)} aria-expanded={open} />}
+        anchor={<IconButton size="sm" label="Tabelleneinstellungen" icon={<IconColumns size={16} />} onClick={() => setOpen((o) => !o)} aria-expanded={open} />}
       >
         <button
           type="button"
@@ -93,7 +93,7 @@ function TableMenu({ onReset }: { onReset: () => void }) {
           }}
         >
           <IconReset size={16} />
-          Reset column widths
+          Spaltenbreiten zurücksetzen
         </button>
       </Popover>
     </div>

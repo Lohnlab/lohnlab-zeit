@@ -63,7 +63,7 @@ export function BudgetDialog({
   function save() {
     setError(null);
     run(() => setProjectBudget(slug, project.id, { ...values, note }), {
-      success: `Budget saved for ${project.name}.`,
+      success: `Budget für ${project.name} gespeichert.`,
       onOk: onClose,
       onError: setError,
     });
@@ -73,15 +73,15 @@ export function BudgetDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title="Edit budget"
+      title="Budget bearbeiten"
       description={`${project.clientName}, ${project.name}`}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="budget-form" loading={pending}>
-            Save budget
+            Budget speichern
           </Button>
         </>
       }
@@ -95,7 +95,7 @@ export function BudgetDialog({
         }}
       >
         <BudgetFields type={project.type} values={values} onChange={setValues} rate={rate} idPrefix="edit-budget" />
-        <Field label="Note" hint="Optional. Kept in the budget history, such as the reason for a change of scope.">
+        <Field label="Notiz" hint="Optional. Bleibt in der Budget-Historie, zum Beispiel der Grund für eine Scope-Änderung.">
           <Textarea value={note} onChange={(e) => setNote(e.target.value)} rows={2} maxLength={500} />
         </Field>
         <FormError error={error} />

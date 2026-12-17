@@ -43,14 +43,14 @@ export type WeekTimeData =
   | { ok: true; weekStart: string; weekEnd: string; today: string; people: MissingTimeRow[] }
   | { ok: false; error: string; weekStart: string };
 
-const shortDate = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", ...opts });
+const shortDate = (d: string, opts: Intl.DateTimeFormatOptions) => new Date(`${d}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", ...opts });
 
 export type TeamRate = { id: string; memberId: string; kind: "billable" | "cost"; cents: number; effectiveFrom: string };
 
 /** The newest invitation email to a person: when, and whether it reached the provider. */
 export type TeamInvitation = { at: string; sent: boolean };
 
-const sentDate = (iso: string) => new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric" });
+const sentDate = (iso: string) => new Date(iso).toLocaleDateString("de-DE", { month: "short", day: "numeric" });
 
 /** Copies text, with a toast either way. */
 function useCopy() {
@@ -60,7 +60,7 @@ function useCopy() {
       await navigator.clipboard.writeText(text);
       toast.show({ message: done });
     } catch {
-      toast.show({ message: "Copying was refused. Select the link and copy it.", tone: "error" });
+      toast.show({ message: "Kopieren wurde abgelehnt. Markiere den Link und kopiere ihn manuell.", tone: "error" });
     }
   };
 }
@@ -82,7 +82,7 @@ function roleOptions(callerRole: Role) {
 }
 
 const ROLE_ORDER: Record<string, number> = { owner: 0, admin: 1, manager: 2, member: 3 };
-const byText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+const byText = (a: string, b: string) => a.localeCompare(b, "de", { sensitivity: "base" });
 
 export function TeamScreen({
   slug,
@@ -145,7 +145,7 @@ export function TeamScreen({
 
   const logged = new Map(week.ok ? week.people.map((p) => [p.memberId, p]) : []);
   const isCurrentWeek = week.weekStart === currentWeek;
-  const weekLabel = isCurrentWeek ? "This week" : `Week of ${shortDate(week.weekStart, { month: "short", day: "numeric" })}`;
+  const weekLabel = isCurrentWeek ? "Diese Woche" : `Woche ab ${shortDate(week.weekStart, { month: "short", day: "numeric" })}`;
   const goWeek = (start: string) => {
     const url = new URL(window.location.href);
     if (start === currentWeek) url.searchParams.delete("week");
@@ -216,8 +216,8 @@ export function TeamScreen({
     if (!p) return null;
     if (!p.tracksTime) {
       return (
-        <Tooltip label="Does not track time: left out of capacity and utilization">
-          <span className={`${styles.week} ${styles.muted}`}>{p.loggedMinutes > 0 ? formatHours(p.loggedMinutes) : "Does not track time"}</span>
+        <Tooltip label="Erfasst keine Zeit: nicht in Kapazität und Auslastung">
+          <span className={`${styles.week} ${styles.muted}`}>{p.loggedMinutes > 0 ? formatHours(p.loggedMinutes) : "Erfasst keine Zeit"}</span>
         </Tooltip>
       );
     }
@@ -228,8 +228,8 @@ export function TeamScreen({
         {p.missingDays.length ? (
           <span className={styles.missingDays} onClick={(e) => e.stopPropagation()}>
             {p.missingDays.map((d) => (
-              <Tooltip key={d} label={`No time on ${shortDate(d, { weekday: "long", month: "short", day: "numeric" })}`}>
-                <Link className={styles.missingDay} href={`/w/${slug}/time?week=${d}&view=day&person=${p.memberId}`} aria-label={`${r.name} has no time on ${shortDate(d, { weekday: "long", month: "long", day: "numeric" })}`}>
+              <Tooltip key={d} label={`Keine Zeit am ${shortDate(d, { weekday: "long", month: "short", day: "numeric" })}`}>
+                <Link className={styles.missingDay} href={`/w/${slug}/time?week=${d}&view=day&person=${p.memberId}`} aria-label={`${r.name} hat am ${shortDate(d, { weekday: "long", month: "long", day: "numeric" })} keine Zeit`}>
                   {shortDate(d, { weekday: "short" })}
                 </Link>
               </Tooltip>
@@ -241,7 +241,7 @@ export function TeamScreen({
           {cap > 0 ? <span className={styles.monthOf}> / {formatHours(cap)}</span> : null}
         </span>
         {cap > 0 ? (
-          <span className={styles.bar} data-over={over ? "" : undefined} role="img" aria-label={`${Math.round((p.loggedMinutes / cap) * 100)}% of weekly capacity`}>
+          <span className={styles.bar} data-over={over ? "" : undefined} role="img" aria-label={`${Math.round((p.loggedMinutes / cap) * 100)} % der Wochenkapazität`}>
             <span className={styles.barFill} style={{ width: `${Math.min(1, p.loggedMinutes / cap) * 100}%` }} />
           </span>
         ) : null}
@@ -257,39 +257,39 @@ export function TeamScreen({
           <div className={styles.headActions}>
             {view.tab === "people" ? (
               <span className={styles.weekStepper}>
-                <IconButton size="sm" variant="secondary" label="Previous week" icon={<IconPrevious size={16} />} onClick={() => goWeek(addDays(week.weekStart, -7))} />
+                <IconButton size="sm" variant="secondary" label="Vorherige Woche" icon={<IconPrevious size={16} />} onClick={() => goWeek(addDays(week.weekStart, -7))} />
                 <span className={styles.weekStepperLabel}>{weekLabel}</span>
-                <IconButton size="sm" variant="secondary" label="Next week" icon={<IconNext size={16} />} onClick={() => goWeek(addDays(week.weekStart, 7))} />
+                <IconButton size="sm" variant="secondary" label="Nächste Woche" icon={<IconNext size={16} />} onClick={() => goWeek(addDays(week.weekStart, 7))} />
               </span>
             ) : null}
             {canManage ? (
               <Button variant="primary" icon={<IconInvite />} onClick={() => setInviting(Date.now())}>
-                Invite person
+                Person einladen
               </Button>
             ) : null}
             <HelpButton topic="team" />
           </div>
         </div>
         <Tabs
-          aria-label="Team sections"
+          aria-label="Team-Bereiche"
           value={view.tab}
           onChange={(tab) => setView({ tab })}
           items={[
-            { value: "people", label: "People", count: rows.filter((r) => !r.archived).length },
+            { value: "people", label: "Personen", count: rows.filter((r) => !r.archived).length },
             { value: "teams", label: "Teams", count: teams.filter((t) => !t.archived).length },
           ]}
         />
         {view.tab === "people" ? (
-        <div className={styles.toolbar} role="search" aria-label="Find people">
-          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Search people by name or email" placeholder="Search people" />
+        <div className={styles.toolbar} role="search" aria-label="Personen finden">
+          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Personen nach Name oder E-Mail suchen" placeholder="Personen suchen" />
           <Tabs
-            aria-label="People status"
+            aria-label="Personenstatus"
             size="sm"
             value={view.status}
             onChange={(status) => setView({ status })}
             items={[
-              { value: "active", label: "Active", count: active.length },
-              { value: "archived", label: "Archived", count: archived.length },
+              { value: "active", label: "Aktiv", count: active.length },
+              { value: "archived", label: "Archiviert", count: archived.length },
             ]}
           />
           {teams.length ? (
@@ -299,13 +299,13 @@ export function TeamScreen({
               aria-label="Team"
               value={view.in}
               onChange={(e) => setView({ in: e.target.value })}
-              options={[{ value: "", label: "All teams" }, ...teams.filter((t) => !t.archived || t.id === view.in).map((t) => ({ value: t.id, label: t.name }))]}
+              options={[{ value: "", label: "Alle Teams" }, ...teams.filter((t) => !t.archived || t.id === view.in).map((t) => ({ value: t.id, label: t.name }))]}
             />
           ) : null}
           <div className={styles.toolbarEnd}>
             <span className={styles.count} aria-live="polite">
-              {countText(shown.length, "person", "people")}
-              {week.ok && missingPeople > 0 ? `, ${missingPeople} with weekdays with no time` : ""}
+              {countText(shown.length, "Person", "Personen")}
+              {week.ok && missingPeople > 0 ? `, ${missingPeople} ohne Zeit an Wochentagen` : ""}
             </span>
           </div>
         </div>
@@ -315,16 +315,16 @@ export function TeamScreen({
       {view.tab === "teams" ? (
         <TeamsTab slug={slug} teams={teams} people={rows} canManage={canManage} selected={view.team} onSelect={(team) => setView({ team })} />
       ) : shown.length ? (
-        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="People">
+        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="Personen">
           <thead>
             <tr>
               <SortHead sizing={sizing} col="name" label="Name" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <SortHead sizing={sizing} col="role" label="Role" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="role" label="Rolle" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
               <SortHead
                 sizing={sizing}
                 col="week"
                 label={weekLabel}
-                title="Hours logged in the week, time off included, against weekly capacity, and the weekdays so far with no time."
+                title="In der Woche gebuchte Stunden, inklusive Abwesenheit, gegen die Wochenkapazität, und Wochentage bis heute ohne Zeit."
                 numeric
                 firstDir="desc"
                 sort={view.sort}
@@ -333,10 +333,10 @@ export function TeamScreen({
               />
               {teams.length ? <SortHead sizing={sizing} col="teams" label="Teams" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
               <SortHead sizing={sizing} col="email" label="Email" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              {seesRates ? <SortHead sizing={sizing} col="billable" label="Billable rate" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
-              {seesRates && seesCost ? <SortHead sizing={sizing} col="cost" label="Cost rate" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
-              <HeadCell sizing={sizing} col="menu" label="Actions">
-                <span className="visually-hidden">Actions</span>
+              {seesRates ? <SortHead sizing={sizing} col="billable" label="Abrechenbarer Satz" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
+              {seesRates && seesCost ? <SortHead sizing={sizing} col="cost" label="Kostensatz" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
+              <HeadCell sizing={sizing} col="menu" label="Aktionen">
+                <span className="visually-hidden">Aktionen</span>
               </HeadCell>
             </tr>
           </thead>
@@ -344,22 +344,22 @@ export function TeamScreen({
             {shown.map((r, i) => {
               const billable = rateOf(r, "billable");
               const cost = rateOf(r, "cost");
-              const items: MenuItem[] = [{ kind: "link", label: "Show entries", href: `/w/${slug}/time?person=${r.id}`, icon: <IconTime size={16} /> }];
+              const items: MenuItem[] = [{ kind: "link", label: "Einträge anzeigen", href: `/w/${slug}/time?person=${r.id}`, icon: <IconTime size={16} /> }];
               if (canEditRow(r)) {
                 items.push(
-                  { kind: "button", label: "Edit", icon: <IconEdit size={16} />, onSelect: () => setEditing({ row: r, key: Date.now() }) },
-                  { kind: "button", label: "Rates", icon: <IconRates size={16} />, onSelect: () => setRating({ row: r, key: Date.now() }) },
+                  { kind: "button", label: "Bearbeiten", icon: <IconEdit size={16} />, onSelect: () => setEditing({ row: r, key: Date.now() }) },
+                  { kind: "button", label: "Sätze", icon: <IconRates size={16} />, onSelect: () => setRating({ row: r, key: Date.now() }) },
                 );
               }
               const invite = r.invited && !r.archived ? invitations[r.id] ?? null : null;
               const sendAgain = () =>
                 resend.run(() => resendInvitation(slug, r.id), {
-                  onOk: () => toast.show({ message: `Invitation sent to ${r.email}.` }),
+                  onOk: () => toast.show({ message: `Einladung an ${r.email} gesendet.` }),
                 });
-              const copyLink = () => invitationLink && void copy(invitationLink, `Invitation link copied. Send it to ${r.email}.`);
+              const copyLink = () => invitationLink && void copy(invitationLink, `Einladungslink kopiert. Sende ihn an ${r.email}.`);
               if (canManage && r.invited && !r.archived) {
-                if (emailOn) items.push({ kind: "button", label: invite ? "Send invitation again" : "Send invitation", icon: <IconResendInvite size={16} />, onSelect: sendAgain });
-                if (invitationLink) items.push({ kind: "button", label: "Copy invitation link", icon: <IconLink size={16} />, onSelect: copyLink });
+                if (emailOn) items.push({ kind: "button", label: invite ? "Einladung erneut senden" : "Einladung senden", icon: <IconResendInvite size={16} />, onSelect: sendAgain });
+                if (invitationLink) items.push({ kind: "button", label: "Einladungslink kopieren", icon: <IconLink size={16} />, onSelect: copyLink });
               }
               return (
                 <tr
@@ -383,16 +383,16 @@ export function TeamScreen({
                           {r.name}
                         </span>
                       </Tooltip>
-                      {r.isMe ? <span className={styles.flag}>You</span> : null}
+                      {r.isMe ? <span className={styles.flag}>du</span> : null}
                       {r.invited ? (
                         <span className={styles.flag}>
                           {invite ? (
                             <>
-                              <span className={styles.flagLong}>{invite.sent ? `Invitation sent ${sentDate(invite.at)}` : "Invitation not sent"}</span>
-                              <span className={styles.flagShort}>{invite.sent ? "Invited" : "Not sent"}</span>
+                              <span className={styles.flagLong}>{invite.sent ? `Einladung gesendet ${sentDate(invite.at)}` : "Einladung nicht gesendet"}</span>
+                              <span className={styles.flagShort}>{invite.sent ? "Eingeladen" : "Nicht gesendet"}</span>
                             </>
                           ) : (
-                            "Invited"
+                            "Eingeladen"
                           )}
                         </span>
                       ) : null}
@@ -401,13 +401,13 @@ export function TeamScreen({
                           {emailOn ? (
                             <IconButton
                               size="sm"
-                              label={invite ? "Send again" : "Send invitation"}
+                              label={invite ? "Erneut senden" : "Einladung senden"}
                               icon={<IconResendInvite size={16} />}
                               loading={resend.pending}
                               onClick={sendAgain}
                             />
                           ) : null}
-                          {invitationLink ? <IconButton size="sm" label="Copy invitation link" icon={<IconLink size={16} />} onClick={copyLink} /> : null}
+                          {invitationLink ? <IconButton size="sm" label="Einladungslink kopieren" icon={<IconLink size={16} />} onClick={copyLink} /> : null}
                         </span>
                       ) : null}
                     </span>
@@ -429,7 +429,7 @@ export function TeamScreen({
                   {seesRates ? <td {...sizing.cell("billable", tableStyles.numeric)}>{billable !== null ? formatMoney(billable) : null}</td> : null}
                   {seesRates && seesCost ? <td {...sizing.cell("cost", tableStyles.numeric)}>{cost !== null ? formatMoney(cost) : null}</td> : null}
                   <td {...sizing.cell("menu")}>
-                    <RowMenu label={`Actions for ${r.name}`} items={items} />
+                    <RowMenu label={`Aktionen für ${r.name}`} items={items} />
                   </td>
                 </tr>
               );
@@ -437,17 +437,17 @@ export function TeamScreen({
           </tbody>
         </SizedTable>
       ) : view.q ? (
-        <EmptyState title="No matching people" description={`No name or email matches "${view.q}".`} />
+        <EmptyState title="Keine passenden Personen" description={"Kein Name oder keine E-Mail passt zu „" + view.q + "“."} />
       ) : inTeam ? (
-        <EmptyState title={`No people on ${inTeam.name}`} description="Add people to the team on the Teams tab." />
+        <EmptyState title={`Keine Personen in ${inTeam.name}`} description="Füg auf dem Tab Teams Personen zum Team hinzu." />
       ) : view.status === "active" ? (
         <EmptyState
-          title="No people"
-          description="Invite people by email. Each person joins when they sign in with Google using that address."
+          title="Keine Personen"
+          description="Lade Personen per E-Mail ein. Jede Person tritt bei, wenn sie sich mit Google unter dieser Adresse anmeldet."
           footnote={<HelpTextLink topic="team" />}
         />
       ) : (
-        <EmptyState title="No archived people" description="People you archive are listed here and can be restored." />
+        <EmptyState title="Keine archivierten Personen" description="Personen, die du archivierst, erscheinen hier und können wiederhergestellt werden." />
       )}
 
       {view.tab === "people" && !week.ok ? (
@@ -504,21 +504,21 @@ function InviteDialog({ slug, role, onClose }: { slug: string; role: Role; onClo
       <Dialog
         open
         onClose={onClose}
-        title={inv.link ? "Send them this link" : "Invitation email not sent"}
-        description={`${handOff.who} is invited. ${invitationNote(inv)} They sign in with Google using ${handOff.address}.`}
+        title={inv.link ? "Sende diesen Link" : "Einladungs-E-Mail nicht gesendet"}
+        description={`${handOff.who} ist eingeladen. ${invitationNote(inv)} Die Anmeldung erfolgt mit Google unter ${handOff.address}.`}
         footer={
           <Button variant="primary" onClick={onClose}>
-            Done
+            Fertig
           </Button>
         }
       >
         {inv.link ? (
           <div className={manageStyles.form}>
-            <Field label="Invitation link">
+            <Field label="Einladungslink">
               <span className={styles.linkRow}>
                 <Input value={inv.link} readOnly onFocus={(e) => e.currentTarget.select()} data-autofocus />
-                <Button variant="secondary" icon={<IconCopy size={16} />} onClick={() => inv.link && void copy(inv.link, "Invitation link copied.")}>
-                  Copy
+                <Button variant="secondary" icon={<IconCopy size={16} />} onClick={() => inv.link && void copy(inv.link, "Einladungslink kopiert.")}>
+                  Kopieren
                 </Button>
               </span>
             </Field>
@@ -532,15 +532,15 @@ function InviteDialog({ slug, role, onClose }: { slug: string; role: Role; onClo
     <Dialog
       open
       onClose={onClose}
-      title="Invite person"
-      description="They join this workspace when they sign in with Google using this email address."
+      title="Person einladen"
+      description="Die Person tritt diesem Workspace bei, wenn sie sich mit Google unter dieser E-Mail-Adresse anmeldet."
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="invite-form" loading={pending}>
-            Invite person
+            Person einladen
           </Button>
         </>
       }
@@ -556,7 +556,7 @@ function InviteDialog({ slug, role, onClose }: { slug: string; role: Role; onClo
           run(() => inviteMember(slug, email, name, newRole), {
             onOk: (r) => {
               if (r.invitation.status === "sent") {
-                toast.show({ message: `Invited ${who}. Invitation sent to ${address}.` });
+                toast.show({ message: `${who} eingeladen. Einladung gesendet an ${address}.` });
                 onClose();
               } else {
                 setHandOff({ who, address, invitation: r.invitation });
@@ -566,13 +566,13 @@ function InviteDialog({ slug, role, onClose }: { slug: string; role: Role; onClo
           });
         }}
       >
-        <Field label="Email">
+        <Field label="E-Mail">
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
         <Field label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} autoComplete="off" />
         </Field>
-        <Field label="Role">
+        <Field label="Rolle">
           <Select value={newRole} onChange={(e) => setNewRole(e.target.value as Role)} options={roleOptions(role)} />
         </Field>
         <FormError error={error} />
@@ -595,7 +595,7 @@ function EditDialog({ slug, role, row, onClose, onRemove }: { slug: string; role
     <Dialog
       open
       onClose={onClose}
-      title={`Edit ${row.name}`}
+      title={`${row.name} bearbeiten`}
       description={row.email}
       footer={
         <div className={manageStyles.footerSplit}>
@@ -607,27 +607,27 @@ function EditDialog({ slug, role, row, onClose, onRemove }: { slug: string; role
               onClick={() => {
                 setError(null);
                 run(() => archiveMember(slug, row.id, !row.archived), {
-                  success: row.archived ? `Restored ${row.name}.` : `Archived ${row.name}.`,
+                  success: row.archived ? `${row.name} wiederhergestellt.` : `${row.name} archiviert.`,
                   onOk: onClose,
                   onError: setError,
                 });
               }}
             >
-              {row.archived ? "Restore person" : "Archive person"}
+              {row.archived ? "Person wiederherstellen" : "Person archivieren"}
             </Button>
           )}
           {canRemove ? (
             <Button variant="dangerQuiet" disabled={pending} onClick={onRemove}>
-              Remove person
+              Person entfernen
             </Button>
           ) : null}
           </div>
           <div className={manageStyles.footerEnd}>
             <Button variant="quiet" onClick={onClose}>
-              Cancel
+              Abbrechen
             </Button>
             <Button variant="primary" type="submit" form="member-form" loading={pending}>
-              Save
+              Speichern
             </Button>
           </div>
         </div>
@@ -640,7 +640,7 @@ function EditDialog({ slug, role, row, onClose, onRemove }: { slug: string; role
           e.preventDefault();
           setError(null);
           run(() => updateMember(slug, row.id, { name, role: newRole, weeklyHours: hours, tracksTime: tracks }), {
-            success: "Person saved.",
+            success: "Person gespeichert.",
             onOk: onClose,
             onError: setError,
           });
@@ -650,17 +650,17 @@ function EditDialog({ slug, role, row, onClose, onRemove }: { slug: string; role
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
         <div className={manageStyles.formRow}>
-          <Field label="Role">
+          <Field label="Rolle">
             <Select value={newRole} onChange={(e) => setNewRole(e.target.value as Role)} options={roleOptions(role)} />
           </Field>
-          <Field label="Hours a week">
+          <Field label="Stunden pro Woche">
             <Input value={hours} onChange={(e) => setHours(e.target.value)} inputMode="decimal" />
           </Field>
         </div>
         <div className={manageStyles.stack}>
-          <Switch checked={tracks} onChange={setTracks} label="Tracks time" text="Tracks time" />
+          <Switch checked={tracks} onChange={setTracks} label="Zeit erfassen" text="Zeit erfassen" />
           <p className={manageStyles.note}>
-            Off for someone who does not log time, such as an owner. They are left out of capacity, utilization and the weekdays with no time. Any time they log still counts.
+            Aus für Personen ohne Zeiterfassung, zum Beispiel einen Inhaber. Diese Personen zählen nicht in Kapazität, Auslastung und Wochentage ohne Zeit. Gebuchte Zeit zählt dennoch.
           </p>
         </div>
         <FormError error={error} />
@@ -682,22 +682,22 @@ function RatesDialog({ slug, row, rates, seesCost, onClose }: { slug: string; ro
     const current = list.find((r) => r.effectiveFrom <= now);
     return (
       <div className={manageStyles.stack}>
-        <h3 className={manageStyles.sectionTitle}>{k === "billable" ? "Billable rate" : "Cost rate"}</h3>
+        <h3 className={manageStyles.sectionTitle}>{k === "billable" ? "Abrechenbarer Satz" : "Kostensatz"}</h3>
         {list.length ? (
           <ul className={manageStyles.list}>
             {list.map((r) => (
               <li key={r.id} className={manageStyles.listRow}>
                 <span className={manageStyles.listMain}>
                   <span className={manageStyles.numeric}>{formatMoney(r.cents)}</span>
-                  {current?.id === r.id ? <span className={manageStyles.tag}>Current</span> : null}
-                  {r.effectiveFrom > now ? <span className={manageStyles.tag}>Upcoming</span> : null}
+                  {current?.id === r.id ? <span className={manageStyles.tag}>Aktuell</span> : null}
+                  {r.effectiveFrom > now ? <span className={manageStyles.tag}>Geplant</span> : null}
                 </span>
-                <span className={manageStyles.status}>From {formatDate(r.effectiveFrom)}</span>
+                <span className={manageStyles.status}>Ab {formatDate(r.effectiveFrom)}</span>
               </li>
             ))}
           </ul>
         ) : (
-          <p className={manageStyles.note}>No {k} rate.</p>
+          <p className={manageStyles.note}>Kein {k === "billable" ? "abrechenbarer Satz" : "Kostensatz"}.</p>
         )}
       </div>
     );
@@ -707,15 +707,15 @@ function RatesDialog({ slug, row, rates, seesCost, onClose }: { slug: string; ro
     <Dialog
       open
       onClose={onClose}
-      title={`Rates for ${row.name}`}
-      description="A new rate applies to entries on or after its date, except in closed months."
+      title={`Sätze für ${row.name}`}
+      description="Ein neuer Satz gilt für Einträge ab seinem Datum, außer in geschlossenen Monaten."
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Close
+            Schließen
           </Button>
           <Button variant="primary" type="submit" form="rate-form" loading={pending}>
-            Add rate
+            Satz hinzufügen
           </Button>
         </>
       }
@@ -735,31 +735,31 @@ function RatesDialog({ slug, row, rates, seesCost, onClose }: { slug: string; ro
               return;
             }
             run(() => addMemberRate(slug, row.id, kind, parsed.value, from), {
-              success: `${kind === "billable" ? "Billable" : "Cost"} rate added.`,
+              success: `${kind === "billable" ? "Abrechenbarer Satz" : "Kostensatz"} hinzugefügt.`,
               onOk: () => setAmount(""),
               onError: setError,
             });
           }}
         >
-          <h3 className={manageStyles.sectionTitle}>Add rate</h3>
+          <h3 className={manageStyles.sectionTitle}>Satz hinzufügen</h3>
           <div className={manageStyles.formRow}>
             {seesCost ? (
-              <Field label="Rate type">
+              <Field label="Satzart">
                 <Select
                   value={kind}
                   onChange={(e) => setKind(e.target.value as "billable" | "cost")}
                   options={[
-                    { value: "billable", label: "Billable rate" },
-                    { value: "cost", label: "Cost rate" },
+                    { value: "billable", label: "Abrechenbarer Satz" },
+                    { value: "cost", label: "Kostensatz" },
                   ]}
                 />
               </Field>
             ) : null}
-            <Field label="Amount per hour">
-              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="$0.00" data-autofocus />
+            <Field label="Betrag pro Stunde">
+              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0,00 €" data-autofocus />
             </Field>
           </div>
-          <Field label="Starts on">
+          <Field label="Gültig ab">
             <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
           </Field>
           <FormError error={error} />

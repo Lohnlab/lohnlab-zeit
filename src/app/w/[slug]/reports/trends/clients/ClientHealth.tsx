@@ -74,7 +74,7 @@ function Clients({ slug, role, trends }: { slug: string; role: Role; trends: Cli
   const imported = health.importedMonths.some((m) => m < TERMS_HISTORY_FROM);
   const first = months[0]?.month;
   const last = months.at(-1)?.month;
-  const meta = first && last ? `${monthName(first)} to ${monthName(last)}, against ${monthName(health.priorFrom)} to ${monthName(health.priorTo)}.` : "";
+  const meta = first && last ? `${monthName(first)} bis ${monthName(last)}, im Vergleich zu ${monthName(health.priorFrom)} bis ${monthName(health.priorTo)}.` : "";
 
   return (
     <section className={`${styles.report} ${styles.vizScope}`}>
@@ -82,73 +82,73 @@ function Clients({ slug, role, trends }: { slug: string; role: Role; trends: Cli
         slug={slug}
         screen="clients"
         role={role}
-        title="Client health"
+        title="Kundenstatus"
         meta={meta}
         range={range}
         extra={
           trends.hasParents ? (
-            <Switch checked={trends.children !== null} onChange={(on) => go({ rollup: on ? "1" : null })} label="Roll up to parent" text="Roll up to parent" />
+            <Switch checked={trends.children !== null} onChange={(on) => go({ rollup: on ? "1" : null })} label="Auf Parent zusammenfassen" text="Auf Parent zusammenfassen" />
           ) : null
         }
       />
       {rows.length === 0 ? (
-        <EmptyState title="No active clients" description="Client health lists active clients with retainer, fixed-fee or hourly projects." />
+        <EmptyState title="Keine aktiven Kunden" description="Der Kundenstatus listet aktive Kunden mit Retainer-, Pauschal- oder Stundenprojekten." />
       ) : (
         <>
           <p className={own.attention}>
             {flagged.length === 0 ? (
-              <>None of the {rows.length} active clients has a flag in this range.</>
+              <>Keiner der {rows.length} aktiven Kunden hat in diesem Zeitraum eine Markierung.</>
             ) : (
               <>
                 <span className={styles.mark}>
-                  {flagged.length} of {rows.length} clients
+                  {flagged.length} von {rows.length} Kunden
                 </span>{" "}
-                {flagged.length === 1 ? "needs" : "need"} attention:{" "}
+                {flagged.length === 1 ? "braucht" : "brauchen"} Aufmerksamkeit:{" "}
                 {flagged.slice(0, 4).map((r, i) => (
                   <Fragment key={r.clientId}>
-                    {i > 0 ? (i === Math.min(flagged.length, 4) - 1 ? " and " : ", ") : null}
+                    {i > 0 ? (i === Math.min(flagged.length, 4) - 1 ? " und " : ", ") : null}
                     <span className={own.attentionName}>{r.clientName}</span> ({r.flags[0].text.charAt(0).toLowerCase() + r.flags[0].text.slice(1)})
                   </Fragment>
                 ))}
-                {flagged.length > 4 ? `, and ${flagged.length - 4} more` : ""}.
+                {flagged.length > 4 ? `, und ${flagged.length - 4} weitere` : ""}.
               </>
             )}
           </p>
-          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Client health">
+          <SizedTable sizing={sizing} cardClassName={styles.card} className={styles.table} caption="Kundenstatus">
             <thead>
               <tr>
                 <HeadCell sizing={sizing} col="expand" label="Details">
                   <span className="visually-hidden">Details</span>
                 </HeadCell>
-                <HeadCell sizing={sizing} col="client" label="Client">
-                  Client
+                <HeadCell sizing={sizing} col="client" label="Kunde">
+                  Kunde
                 </HeadCell>
-                <HeadCell sizing={sizing} col="flag" label="Needs attention">
-                  Needs attention
+                <HeadCell sizing={sizing} col="flag" label="Braucht Aufmerksamkeit">
+                  Braucht Aufmerksamkeit
                 </HeadCell>
-                <HeadCell sizing={sizing} col="spark" label="Hours by month">
-                  Hours by month
+                <HeadCell sizing={sizing} col="spark" label="Stunden nach Monat">
+                  Stunden nach Monat
                 </HeadCell>
-                <HeadCell sizing={sizing} col="hours" label="Hours" className={styles.num}>
-                  Hours, change
+                <HeadCell sizing={sizing} col="hours" label="Stunden" className={styles.num}>
+                  Stunden, Veränderung
                 </HeadCell>
-                <HeadCell sizing={sizing} col="fee" label="Fee per hour" className={styles.num}>
-                  Fee per hour
+                <HeadCell sizing={sizing} col="fee" label="Gebühr pro Stunde" className={styles.num}>
+                  Gebühr pro Stunde
                 </HeadCell>
-                <HeadCell sizing={sizing} col="over" label="Months over" className={styles.num}>
-                  Over, last 6
+                <HeadCell sizing={sizing} col="over" label="Monate über" className={styles.num}>
+                  Über, letzte 6
                 </HeadCell>
-                <HeadCell sizing={sizing} col="share" label="Share of hours" className={styles.num}>
-                  Share
+                <HeadCell sizing={sizing} col="share" label="Anteil der Stunden" className={styles.num}>
+                  Anteil
                 </HeadCell>
-                <HeadCell sizing={sizing} col="ai" label="AI share of work" className={styles.num}>
-                  AI share of work
+                <HeadCell sizing={sizing} col="ai" label="KI-Anteil der Arbeit" className={styles.num}>
+                  KI-Anteil
                 </HeadCell>
-                <HeadCell sizing={sizing} col="last" label="Days since last entry" className={styles.num}>
-                  Last entry
+                <HeadCell sizing={sizing} col="last" label="Tage seit letztem Eintrag" className={styles.num}>
+                  Letzter Eintrag
                 </HeadCell>
-                <HeadCell sizing={sizing} col="contract" label="Contract">
-                  Contract
+                <HeadCell sizing={sizing} col="contract" label="Vertrag">
+                  Vertrag
                 </HeadCell>
               </tr>
             </thead>
@@ -167,11 +167,11 @@ function Clients({ slug, role, trends }: { slug: string; role: Role; trends: Cli
             </tbody>
           </SizedTable>
           <p className={styles.note}>
-            Hours are the range against the same number of months before it. Fee per hour is fees over hours on client work in{" "}
-            {health.lastComplete ? monthName(health.lastComplete) : "the last complete month"}, with its average over the six months before. Over, last 6:
-            complete months in which a retainer used more than its hours. Share: the client&apos;s part of the agency&apos;s hours on client work.
+            Stunden sind der Zeitraum gegen dieselbe Anzahl Monate davor. Die Gebühr pro Stunde ist Gebühren geteilt durch Stunden an Kundenarbeit in{" "}
+            {health.lastComplete ? monthName(health.lastComplete) : "dem letzten abgeschlossenen Monat"}, mit dem Durchschnitt der sechs Monate davor. Über, letzte 6:
+            abgeschlossene Monate, in denen ein Retainer mehr als sein Kontingent nutzte. Anteil: der Teil des Kunden an den Stunden der Agentur an Kundenarbeit.
             {imported
-              ? ` Months before ${monthName(TERMS_HISTORY_FROM)} use each retainer's current allotment: the previous system kept no history of terms.`
+              ? ` Monate vor ${monthName(TERMS_HISTORY_FROM)} nutzen das jeweils aktuelle Kontingent jedes Retainers: das frühere System hat keinen Verlauf der Konditionen gespeichert.`
               : ""}
           </p>
         </>
@@ -213,7 +213,7 @@ function ClientRow({
             className={styles.expand}
             aria-expanded={open}
             aria-controls={id}
-            aria-label={subRows ? `Clients, months and projects for ${row.clientName}` : `Months and projects for ${row.clientName}`}
+            aria-label={subRows ? `Kunden, Monate und Projekte für ${row.clientName}` : `Monate und Projekte für ${row.clientName}`}
             onClick={() => setOpen((o) => !o)}
           >
             <IconNext size={16} />
@@ -225,7 +225,7 @@ function ClientRow({
             <span className={styles.nameStack}>
               <span className={styles.nameCell}>
                 <Truncate text={row.clientName} />
-                {isOwn ? <span className={styles.ownNote}>own projects</span> : null}
+                {isOwn ? <span className={styles.ownNote}>eigene Projekte</span> : null}
               </span>
               {row.flags[0] ? <span className={styles.phoneOnly}>{row.flags[0].text}</span> : null}
             </span>
@@ -245,7 +245,7 @@ function ClientRow({
             values={row.months.map((m) => m.minutes)}
             partialLast
             width={128}
-            label={`${row.clientName} hours by month: ${row.months.map((m) => `${monthShort(m.month)} ${hoursWhole(m.minutes)}`).join(", ")}`}
+            label={`${row.clientName} Stunden nach Monat: ${row.months.map((m) => `${monthShort(m.month)} ${hoursWhole(m.minutes)}`).join(", ")}`}
           />
         </td>
         <td {...td("hours", styles.num)}>
@@ -260,7 +260,7 @@ function ClientRow({
           {row.feePerHourNowCents !== null ? (
             <span className={own.twoLine}>
               <span>{money(row.feePerHourNowCents)}</span>
-              {row.feePerHourAverageCents !== null ? <span>average {money(row.feePerHourAverageCents)}</span> : null}
+              {row.feePerHourAverageCents !== null ? <span>Ø {money(row.feePerHourAverageCents)}</span> : null}
             </span>
           ) : null}
         </td>
@@ -271,12 +271,12 @@ function ClientRow({
             <Tooltip
               label={
                 row.ai.costCents !== null
-                  ? `${aiMoney(row.ai.costCents)} of AI cost, ${row.ai.share !== null ? percent(row.ai.share) : "none"} of the client's cost`
-                  : `${row.ai.requests.toLocaleString("en-US")} AI requests in the range`
+                  ? `${aiMoney(row.ai.costCents)} KI-Kosten, ${row.ai.share !== null ? percent(row.ai.share) : "kein Anteil"} der Kundenkosten`
+                  : `${row.ai.requests.toLocaleString("de-DE")} KI-Anfragen im Zeitraum`
               }
             >
               <Link className={styles.figureLink} href={usageHref(slug, { from: row.filter.from, to: row.filter.to, client: child || !subRows?.length ? row.clientId : null })}>
-                {row.ai.share !== null ? percent(row.ai.share) : `${row.ai.requests.toLocaleString("en-US")} requests`}
+                {row.ai.share !== null ? percent(row.ai.share) : `${row.ai.requests.toLocaleString("de-DE")} Anfragen`}
               </Link>
             </Tooltip>
           ) : null}
@@ -284,14 +284,14 @@ function ClientRow({
         <td {...td("last", styles.num)}>
           {row.daysSinceLastEntry !== null ? (
             <span title={row.lastEntryOn ? formatDate(row.lastEntryOn) : undefined}>
-              {row.daysSinceLastEntry === 0 ? "Today" : `${row.daysSinceLastEntry} ${row.daysSinceLastEntry === 1 ? "day" : "days"}`}
+              {row.daysSinceLastEntry === 0 ? "Heute" : `${row.daysSinceLastEntry} ${row.daysSinceLastEntry === 1 ? "Tag" : "Tage"}`}
             </span>
           ) : null}
         </td>
         <td {...td("contract")}>
           {row.contract ? (
             <Link className={styles.contractCell} href={`/w/${slug}/projects/${row.contract.projectId}?tab=contract`}>
-              <span className={styles.contractDate}>{row.contract.endsOn ? formatDate(row.contract.endsOn) : "No end"}</span>
+              <span className={styles.contractDate}>{row.contract.endsOn ? formatDate(row.contract.endsOn) : "Ohne Ende"}</span>
               <ContractStatus status={row.contract.status} compact />
             </Link>
           ) : null}
@@ -302,15 +302,15 @@ function ClientRow({
           <td colSpan={sizing.visibleColumns} id={id}>
             <div className={own.detailsTables}>
               <table className={own.miniTable}>
-                <caption className="visually-hidden">{row.clientName} by month</caption>
+                <caption className="visually-hidden">{row.clientName} nach Monat</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Month</th>
-                    <th scope="col">Hours</th>
-                    <th scope="col">Billable hours</th>
-                    <th scope="col">Fees</th>
-                    <th scope="col">Fee per hour</th>
-                    <th scope="col">Over or under</th>
+                    <th scope="col">Monat</th>
+                    <th scope="col">Stunden</th>
+                    <th scope="col">Abrechenbare Stunden</th>
+                    <th scope="col">Gebühren</th>
+                    <th scope="col">Gebühr pro Stunde</th>
+                    <th scope="col">Über oder unter</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -318,7 +318,7 @@ function ClientRow({
                     <tr key={m.month}>
                       <td>
                         {monthName(m.month)}
-                        {m.partial ? <span className={styles.faint}>, to date</span> : null}
+                        {m.partial ? <span className={styles.faint}>, bis heute</span> : null}
                       </td>
                       <td>
                         {m.minutes > 0 ? (
@@ -336,11 +336,11 @@ function ClientRow({
                 </tbody>
               </table>
               <table className={own.miniTable}>
-                <caption className="visually-hidden">{row.clientName} projects</caption>
+                <caption className="visually-hidden">{row.clientName} Projekte</caption>
                 <thead>
                   <tr>
-                    <th scope="col">Project</th>
-                    <th scope="col">Hours in range</th>
+                    <th scope="col">Projekt</th>
+                    <th scope="col">Stunden im Zeitraum</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -363,7 +363,7 @@ function ClientRow({
                 </tbody>
               </table>
               {row.flags.length > 1 ? (
-                <p className={styles.note}>Flags: {row.flags.map((f) => f.text).join("; ")}.</p>
+                <p className={styles.note}>Markierungen: {row.flags.map((f) => f.text).join("; ")}.</p>
               ) : null}
             </div>
           </td>

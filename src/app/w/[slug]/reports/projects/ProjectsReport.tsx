@@ -81,8 +81,8 @@ function plural(n: number, one: string, many: string) {
 /** "Oct 1 to Dec 31, 2026", "Ends Dec 31, 2026", "From Oct 1, 2026", or null. */
 export function datesText(startsOn: string | null, endsOn: string | null): string | null {
   if (startsOn && endsOn) return rangeName(startsOn, endsOn);
-  if (endsOn) return `Ends ${dayName(endsOn)}, ${endsOn.slice(0, 4)}`;
-  if (startsOn) return `From ${dayName(startsOn)}, ${startsOn.slice(0, 4)}`;
+  if (endsOn) return `Endet am ${dayName(endsOn)}, ${endsOn.slice(0, 4)}`;
+  if (startsOn) return `Ab ${dayName(startsOn)}, ${startsOn.slice(0, 4)}`;
   return null;
 }
 
@@ -92,18 +92,18 @@ function Dates({ startsOn, endsOn }: { startsOn: string | null; endsOn: string |
   const long = (d: string) => `${dayName(d)}, ${d.slice(0, 4)}`;
   return (
     <span className={own.feeStack} data-align="start">
-      <span>{endsOn ? long(endsOn) : "No end date"}</span>
-      <span className={own.feeWord}>{startsOn ? `from ${long(startsOn)}` : "No start date"}</span>
+      <span>{endsOn ? long(endsOn) : "Kein Enddatum"}</span>
+      <span className={own.feeWord}>{startsOn ? `ab ${long(startsOn)}` : "Kein Startdatum"}</span>
     </span>
   );
 }
 
 /** The bar's accessible name: hours against the budget, the schedule and the projection. */
 export function budgetBarLabel(row: Pick<ProjectReportRow, "usedMinutes" | "budgetMinutes" | "scheduleShare" | "projection">): string {
-  if (row.budgetMinutes === null) return `${hours(row.usedMinutes)} hours used`;
-  let text = `${hours(row.usedMinutes)} of ${hours(row.budgetMinutes)} hours used`;
-  if (row.scheduleShare !== null) text += `, ${percent(row.scheduleShare)} of the schedule elapsed`;
-  if (row.projection && row.projection.minutes > row.usedMinutes) text += `, ${hours(row.projection.minutes)} projected at the end date`;
+  if (row.budgetMinutes === null) return `${hours(row.usedMinutes)} Stunden genutzt`;
+  let text = `${hours(row.usedMinutes)} von ${hours(row.budgetMinutes)} Stunden genutzt`;
+  if (row.scheduleShare !== null) text += `, ${percent(row.scheduleShare)} des Zeitraums vergangen`;
+  if (row.projection && row.projection.minutes > row.usedMinutes) text += `, ${hours(row.projection.minutes)} am Enddatum prognostiziert`;
   return text;
 }
 
@@ -120,24 +120,24 @@ function Projects({ slug, report, options, status, projectGroup }: Props) {
     <section className={styles.report}>
       <header className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Projects</h1>
-          <p className={styles.meta}>Fixed-fee and hourly projects, hours to date against each hours budget</p>
+          <h1 className={styles.title}>Projekte</h1>
+          <p className={styles.meta}>Pauschal- und Stundenprojekte, bisherige Stunden gegen jedes Stundenbudget</p>
         </div>
         <div className={styles.controls}>
           <GroupFilters projectGroups={options.groups.projectGroups} value={{ pgroup: projectGroup }} />
           <Link href={`/w/${slug}/reports/projects/budgets`} className={buttonClass("secondary", "sm")}>
-            Set budgets
+            Budgets festlegen
           </Link>
         </div>
       </header>
 
       {report.rows.length === 0 ? (
         <EmptyState
-          title={projectGroup ? "No projects in this project group" : "No active fixed-fee or hourly projects"}
+          title={projectGroup ? "Keine Projekte in dieser Projektgruppe" : "Keine aktiven Pauschal- oder Stundenprojekte"}
           description={
             projectGroup
-              ? "No active fixed-fee or hourly project is in this project group. Choose another group or clear the filter."
-              : "A project of type Fixed fee or Hourly appears here with its hours against its hours budget."
+              ? "In dieser Projektgruppe gibt es kein aktives Pauschal- oder Stundenprojekt. Wähle eine andere Gruppe oder setze den Filter zurück."
+              : "Projekte vom Typ Festpreis oder Stundensatz erscheinen hier mit ihren Stunden gegen das Stundenbudget."
           }
         />
       ) : (
@@ -146,46 +146,46 @@ function Projects({ slug, report, options, status, projectGroup }: Props) {
             <Summary counts={counts} status={status} total={report.rows.length} onFilter={(s) => go({ status: s })} />
           </div>
           <div className={styles.asideMain}>
-            <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${styles.retainers}`} caption="Fixed-fee and hourly projects" data-cost={seesCost ? "" : undefined}>
+            <SizedTable sizing={sizing} cardClassName={styles.card} className={`${styles.table} ${styles.retainers}`} caption="Pauschal- und Stundenprojekte" data-cost={seesCost ? "" : undefined}>
               <thead>
                 <tr>
                   <HeadCell sizing={sizing} col="expand" label="Details">
                     <span className="visually-hidden">Details</span>
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="client" label="Client">
-                    Client
+                  <HeadCell sizing={sizing} col="client" label="Kunde">
+                    Kunde
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="project" label="Project">
-                    Project
+                  <HeadCell sizing={sizing} col="project" label="Projekt">
+                    Projekt
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="type" label="Type">
-                    Type
+                  <HeadCell sizing={sizing} col="type" label="Typ">
+                    Typ
                   </HeadCell>
                   <HeadCell sizing={sizing} col="status" label="Status">
                     Status
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="hours" label="Hours used" className={styles.num}>
-                    Hours used / budget
+                  <HeadCell sizing={sizing} col="hours" label="Stunden genutzt" className={styles.num}>
+                    Stunden genutzt / Budget
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="bar" label="Hours bar">
-                    <span className="visually-hidden">Hours used against the budget, the schedule and the projection</span>
+                  <HeadCell sizing={sizing} col="bar" label="Stundenbalken">
+                    <span className="visually-hidden">Stunden genutzt gegen Budget, Zeitplan und Prognose</span>
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="dates" label="Dates">
-                    Dates
+                  <HeadCell sizing={sizing} col="dates" label="Termine">
+                    Termine
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="fee" label="Fee" className={styles.num}>
-                    Fee
+                  <HeadCell sizing={sizing} col="fee" label="Gebühr" className={styles.num}>
+                    Gebühr
                   </HeadCell>
-                  <HeadCell sizing={sizing} col="rate" label="Fee per hour" className={styles.num}>
-                    Fee per hour
+                  <HeadCell sizing={sizing} col="rate" label="Gebühr pro Stunde" className={styles.num}>
+                    Gebühr pro Stunde
                   </HeadCell>
                   {seesCost ? (
-                    <HeadCell sizing={sizing} col="margin" label="Margin" className={styles.num}>
-                      Margin
+                    <HeadCell sizing={sizing} col="margin" label="Marge" className={styles.num}>
+                      Marge
                     </HeadCell>
                   ) : null}
-                  <HeadCell sizing={sizing} col="action" label="Actions">
-                    <span className="visually-hidden">Actions</span>
+                  <HeadCell sizing={sizing} col="action" label="Aktionen">
+                    <span className="visually-hidden">Aktionen</span>
                   </HeadCell>
                 </tr>
               </thead>
@@ -237,27 +237,27 @@ function Summary({
   onFilter: (s: ProjectStatus | null) => void;
 }) {
   const parts: { status: ProjectStatus; text: string }[] = [];
-  if (counts.over) parts.push({ status: "over", text: `${plural(counts.over, "project", "projects")} over budget` });
-  if (counts.projected_over) parts.push({ status: "projected_over", text: `${counts.projected_over} projected over` });
-  if (counts.past_end) parts.push({ status: "past_end", text: `${counts.past_end} past ${counts.past_end === 1 ? "its" : "their"} end date` });
-  if (counts.no_budget) parts.push({ status: "no_budget", text: `${counts.no_budget} with no hours budget` });
+  if (counts.over) parts.push({ status: "over", text: `${plural(counts.over, "Projekt", "Projekte")} über Budget` });
+  if (counts.projected_over) parts.push({ status: "projected_over", text: `${counts.projected_over} voraussichtlich über Budget` });
+  if (counts.past_end) parts.push({ status: "past_end", text: `${counts.past_end} ${counts.past_end === 1 ? "mit abgelaufenem Enddatum" : "mit abgelaufenem Enddatum"}` });
+  if (counts.no_budget) parts.push({ status: "no_budget", text: `${counts.no_budget} ohne Stundenbudget` });
   const button = (s: ProjectStatus, text: string, first: boolean) => (
     <button type="button" className={`${styles.summaryLink} ${first ? styles.mark : ""}`} aria-pressed={status === s} onClick={() => onFilter(status === s ? null : s)}>
       {text}
     </button>
   );
   const rest: { status: ProjectStatus; text: string }[] = [];
-  if (counts.on_track) rest.push({ status: "on_track", text: `${counts.on_track} on track.` });
-  if (counts.not_started) rest.push({ status: "not_started", text: `${counts.not_started} not started.` });
+  if (counts.on_track) rest.push({ status: "on_track", text: `${counts.on_track} im Plan.` });
+  if (counts.not_started) rest.push({ status: "not_started", text: `${counts.not_started} noch nicht gestartet.` });
   return (
     <p className={styles.summary}>
       {parts.length === 0 ? (
-        <>All {plural(total, "project is", "projects are")} on track or not started. </>
+        <>{total === 1 ? "Ein Projekt ist" : `Alle ${total} Projekte sind`} im Plan oder noch nicht gestartet. </>
       ) : (
         <>
           {parts.map((p, i) => (
             <Fragment key={p.status}>
-              {i > 0 ? (i === parts.length - 1 ? " and " : ", ") : null}
+              {i > 0 ? (i === parts.length - 1 ? " und " : ", ") : null}
               {button(p.status, p.text, i === 0)}
             </Fragment>
           ))}
@@ -273,7 +273,7 @@ function Summary({
       {status ? " " : null}
       {status ? (
         <button type="button" className={styles.textButton} onClick={() => onFilter(null)}>
-          Show all {total}
+          Alle {total} anzeigen
         </button>
       ) : null}
     </p>
@@ -292,9 +292,9 @@ function HoursFigure({ slug, row }: { slug: string; row: ProjectReportRow }) {
           {" "}
           / {hours(row.budgetMinutes)}
           {row.budgetSource === "estimated" ? (
-            <Tooltip label="Estimated from the fee. Edit the budget to confirm it.">
-              <span className={own.est} tabIndex={0} aria-label="Estimated from the fee">
-                est.
+            <Tooltip label="Aus der Gebühr geschätzt. Bearbeit das Budget, um es zu bestätigen.">
+              <span className={own.est} tabIndex={0} aria-label="Aus der Gebühr geschätzt">
+                gesch.
               </span>
             </Tooltip>
           ) : null}
@@ -337,7 +337,7 @@ function ProjectRow({
             className={styles.expand}
             aria-expanded={open}
             aria-controls={detailsId}
-            aria-label={`Details for ${row.clientName}, ${row.projectName}`}
+            aria-label={`Details für ${row.clientName}, ${row.projectName}`}
             onClick={() => setOpen((o) => !o)}
           >
             <IconNext size={16} />
@@ -379,9 +379,9 @@ function ProjectRow({
         <td {...td("bar")}>
           {bar ??
             (row.estimate ? (
-              <Tooltip label={`Estimate: ${money(row.feeCents ?? 0)} at ${money(row.estimate.rate.rateCents)} an hour (${estimateRateLabel(row.estimate.rate)}). Open the row to use it.`}>
+              <Tooltip label={`Schätzung: ${money(row.feeCents ?? 0)} zu ${money(row.estimate.rate.rateCents)} pro Stunde (${estimateRateLabel(row.estimate.rate)}). Öffne die Zeile, um sie zu nutzen.`}>
                 <span className={own.estimateCell} tabIndex={0}>
-                  About {hoursShort(row.estimate.minutes)} hours
+                  Etwa {hoursShort(row.estimate.minutes)} Stunden
                 </span>
               </Tooltip>
             ) : null)}
@@ -406,7 +406,7 @@ function ProjectRow({
           </td>
         ) : null}
         <td {...td("action", styles.actionCell)}>
-          <IconButton size="sm" label={`Edit budget for ${row.projectName}`} icon={<IconEdit size={16} />} onClick={onEdit} />
+          <IconButton size="sm" label={`Budget für ${row.projectName} bearbeiten`} icon={<IconEdit size={16} />} onClick={onEdit} />
         </td>
       </tr>
       {open ? (
@@ -422,23 +422,23 @@ function ProjectRow({
 
 /** The project's budget, schedule and projection in sentences. */
 export function budgetSentence(row: ProjectReportRow): string {
-  if (row.budgetMinutes === null) return `${hoursShort(row.usedMinutes)} hours used to date. No hours budget is set.`;
+  if (row.budgetMinutes === null) return `${hoursShort(row.usedMinutes)} Stunden bisher genutzt. Es ist kein Stundenbudget gesetzt.`;
   const parts: string[] = [];
   const left = row.remainingMinutes ?? 0;
   parts.push(
-    `${hoursShort(row.usedMinutes)} of ${hoursShort(row.budgetMinutes)} hours used${row.budgetSource === "estimated" ? " (the budget is estimated from the fee)" : ""}, ${
-      left >= 0 ? `${hoursShort(left)} left` : `${hoursShort(-left)} over`
+    `${hoursShort(row.usedMinutes)} von ${hoursShort(row.budgetMinutes)} Stunden genutzt${row.budgetSource === "estimated" ? " (das Budget ist aus der Gebühr geschätzt)" : ""}, ${
+      left >= 0 ? `${hoursShort(left)} übrig` : `${hoursShort(-left)} über Budget`
     }.`,
   );
   if (row.scheduleShare !== null && row.budgetShare !== null) {
-    parts.push(`${percent(row.budgetShare)} of the budget is used and ${percent(row.scheduleShare)} of the schedule has passed.`);
+    parts.push(`${percent(row.budgetShare)} des Budgets sind genutzt und ${percent(row.scheduleShare)} des Zeitraums sind vergangen.`);
   }
   if (row.projection) {
-    if (row.projection.method === "ended") parts.push("The end date has passed.");
+    if (row.projection.method === "ended") parts.push("Das Enddatum ist vergangen.");
     else
       parts.push(
-        `${hoursShort(row.projection.minutes)} hours projected at the end date, from ${
-          row.projection.method === "pace" ? "the pace of the last four weeks" : "the hours per working day so far"
+        `${hoursShort(row.projection.minutes)} Stunden am Enddatum prognostiziert, ausgehend von ${
+          row.projection.method === "pace" ? "dem Tempo der letzten vier Wochen" : "den Stunden pro Arbeitstag bisher"
         }.`,
       );
   }
@@ -473,19 +473,19 @@ function Detail({ slug, row, seesCost }: { slug: string; row: ProjectReportRow; 
       startsOn: row.startsOn ?? "",
       endsOn: row.endsOn ?? "",
       note: "Estimate from the fee accepted",
-    }).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
+    }).catch(() => ({ ok: false as const, error: "Der Server war nicht erreichbar. Versuch es erneut." }));
     setUsing(false);
     if (!r.ok) toast.show({ message: r.error, tone: "error" });
     else {
-      toast.show({ message: `Hours budget set to ${hoursShort(row.estimate.minutes)} for ${row.projectName}.` });
+      toast.show({ message: `Stundenbudget auf ${hoursShort(row.estimate.minutes)} für ${row.projectName} gesetzt.` });
       router.refresh();
     }
   }
 
   const feeLine =
     row.feePerHourCents !== null && row.feeToDateCents !== null
-      ? `${money(row.feePerHourCents)} fee per hour worked, from ${
-          row.feeSource === "total_fee" ? `the total fee of ${money(row.feeToDateCents)}` : row.feeSource === "rate" ? `${money(row.feeToDateCents)} at rate to date` : `${money(row.feeToDateCents)} billed to date`
+      ? `${money(row.feePerHourCents)} Gebühr pro geleisteter Stunde, aus ${
+          row.feeSource === "total_fee" ? `der Gesamtgebühr von ${money(row.feeToDateCents)}` : row.feeSource === "rate" ? `${money(row.feeToDateCents)} zum Satz bisher` : `${money(row.feeToDateCents)} bisher abgerechnet`
         }.`
       : null;
 
@@ -496,51 +496,51 @@ function Detail({ slug, row, seesCost }: { slug: string; row: ProjectReportRow; 
         <Link className={styles.figureLink} href={entriesHref(slug, { ...row.filter, billable: true })}>
           {hours(row.billableMinutes)}
         </Link>{" "}
-        of the hours are billable.{" "}
+        der Stunden sind abrechenbar.{" "}
         <Link className={styles.inlineLink} href={entriesHref(slug, row.filter)}>
-          Entries for {row.projectName} to date
+          Einträge für {row.projectName} bisher
         </Link>
       </p>
       {row.budgetMinutes === null && row.estimate ? (
         <p className={own.estimateLine}>
-          About {hoursShort(row.estimate.minutes)} hours at {money(row.estimate.rate.rateCents)} an hour ({estimateRateLabel(row.estimate.rate)}).{" "}
+          Etwa {hoursShort(row.estimate.minutes)} Stunden zu {money(row.estimate.rate.rateCents)} pro Stunde ({estimateRateLabel(row.estimate.rate)}).{" "}
           <button type="button" className={own.useButton} onClick={useEstimate} disabled={using}>
-            Use {hoursShort(row.estimate.minutes)} hours
+            {hoursShort(row.estimate.minutes)} Stunden nutzen
           </button>
         </p>
       ) : null}
       {feeLine || (seesCost && row.costCents !== null) ? (
         <p className={styles.detailsLead}>
           {feeLine}
-          {seesCost && row.costCents !== null ? ` Cost ${money(row.costCents)}${row.marginCents !== null ? `, margin ${money(row.marginCents)}` : ""}.` : ""}
-          {seesCost && row.overCostCents ? ` The ${hoursShort(row.usedMinutes - (row.budgetMinutes ?? 0))} hours over the budget cost ${money(row.overCostCents)}.` : ""}
+          {seesCost && row.costCents !== null ? ` Kosten ${money(row.costCents)}${row.marginCents !== null ? `, Marge ${money(row.marginCents)}` : ""}.` : ""}
+          {seesCost && row.overCostCents ? ` Die ${hoursShort(row.usedMinutes - (row.budgetMinutes ?? 0))} Stunden über dem Budget kosten ${money(row.overCostCents)}.` : ""}
         </p>
       ) : null}
       <dl className={`${styles.detailFigures} ${styles.narrowFigures}`}>
         <div className={styles.belowDesktop}>
-          <dt>Dates</dt>
-          <dd>{datesText(row.startsOn, row.endsOn) ?? "None"}</dd>
+          <dt>Termine</dt>
+          <dd>{datesText(row.startsOn, row.endsOn) ?? "Keine"}</dd>
         </div>
         <div className={styles.belowDesktop}>
-          <dt>Fee</dt>
-          <dd>{row.feeToDateCents !== null ? `${money(row.feeToDateCents)} ${feeSourceWord(row.feeSource).toLowerCase()}` : "None entered"}</dd>
+          <dt>Gebühr</dt>
+          <dd>{row.feeToDateCents !== null ? `${money(row.feeToDateCents)} ${feeSourceWord(row.feeSource).toLowerCase()}` : "Nicht eingetragen"}</dd>
         </div>
         <div className={styles.belowTablet}>
-          <dt>Fee per hour</dt>
-          <dd>{row.feePerHourCents !== null ? money(row.feePerHourCents) : "None"}</dd>
+          <dt>Gebühr pro Stunde</dt>
+          <dd>{row.feePerHourCents !== null ? money(row.feePerHourCents) : "Keine"}</dd>
         </div>
         {seesCost ? (
           <div className={styles.belowTablet}>
-            <dt>Margin</dt>
-            <dd className={row.marginCents !== null && row.marginCents < 0 ? styles.negative : undefined}>{row.marginCents !== null ? money(row.marginCents) : "None"}</dd>
+            <dt>Marge</dt>
+            <dd className={row.marginCents !== null && row.marginCents < 0 ? styles.negative : undefined}>{row.marginCents !== null ? money(row.marginCents) : "Keine"}</dd>
           </div>
         ) : null}
       </dl>
       {error ? <p className={styles.error}>{error}</p> : null}
       <WeekBars slug={slug} weeks={data?.weeks ?? null} />
       <div className={styles.detailsGrid}>
-        <LineList slug={slug} title="Hours by task" lines={data?.byTask ?? null} />
-        <LineList slug={slug} title="Hours by person" lines={data?.byPerson ?? null} />
+        <LineList slug={slug} title="Stunden nach Aufgabe" lines={data?.byTask ?? null} />
+        <LineList slug={slug} title="Stunden nach Person" lines={data?.byPerson ?? null} />
       </div>
       <History history={data?.history ?? null} />
     </div>
@@ -557,14 +557,14 @@ function WeekBars({ slug, weeks }: { slug: string; weeks: DetailWeek[] | null })
   const max = Math.max(1, ...(weeks ?? []).map((w) => w.minutes));
   return (
     <div className={own.weeks}>
-      <h3 className={styles.sectionLabel}>Hours by week, last 8 weeks</h3>
+      <h3 className={styles.sectionLabel}>Stunden nach Woche, letzte 8 Wochen</h3>
       {weeks === null ? (
         <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
       ) : (
         <div className={own.weekRow}>
           {weeks.map((w) => {
             const h = w.minutes > 0 ? Math.max(2, Math.round((w.minutes / max) * H)) : 0;
-            const label = `Week of ${dayName(w.weekStart)}: ${hoursShort(w.minutes)} hours`;
+            const label = `Woche ab ${dayName(w.weekStart)}: ${hoursShort(w.minutes)} Stunden`;
             return (
               <Link key={w.weekStart} href={entriesHref(slug, w.filter)} className={own.week} aria-label={label} title={label}>
                 <span className={own.weekValue}>{w.minutes > 0 ? hoursShort(w.minutes) : ""}</span>
@@ -585,16 +585,16 @@ function WeekBars({ slug, weeks }: { slug: string; weeks: DetailWeek[] | null })
 function History({ history }: { history: DetailChange[] | null }) {
   return (
     <div>
-      <h3 className={styles.sectionLabel}>Budget history</h3>
+      <h3 className={styles.sectionLabel}>Budgetverlauf</h3>
       {history === null ? (
         <span className={`${styles.skeleton} ${styles.skeletonLine}`} />
       ) : history.length === 0 ? (
-        <p className={styles.faint}>No budget changes yet.</p>
+        <p className={styles.faint}>Noch keine Budgetänderungen.</p>
       ) : (
         <ol className={own.history}>
           {history.map((h, i) => (
             <li key={`${h.changedAt}-${i}`} className={own.change}>
-              <span className={own.changeDate}>{new Date(h.changedAt).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })}</span>
+              <span className={own.changeDate}>{new Date(h.changedAt).toLocaleDateString("de-DE", { month: "short", day: "numeric", year: "numeric" })}</span>
               <span>
                 {h.sentences.join(" ")}
                 {h.note ? <span className={own.changeNote}> {h.note}</span> : null}
@@ -617,26 +617,26 @@ function Key() {
           <rect className={styles.vizFill} x="0" y="3" width="16" height="6" rx="3" />
           <rect className={styles.vizOver} x="16" y="3" width="10" height="6" rx="3" />
         </svg>
-        Hours used, coral past the budget
+        Stunden genutzt, koralle über dem Budget
       </span>
       <span className={styles.keyItem}>
         <svg width="6" height="14" aria-hidden="true">
           <rect className={styles.vizTick} x="2" y="0" width="2" height="14" rx="1" />
         </svg>
-        Hours budget
+        Stundenbudget
       </span>
       <span className={styles.keyItem}>
         <svg width="10" height="10" aria-hidden="true">
           <path className={styles.vizSchedule} d="M 5 2 l 3.5 5 h -7 z" />
         </svg>
-        Hours on schedule today
+        Stunden laut Zeitplan heute
       </span>
       <span className={styles.keyItem}>
         <svg width="22" height="12" aria-hidden="true">
           <line className={styles.vizProjection} x1="0" x2="18" y1="6" y2="6" />
           <line className={styles.vizProjectionEnd} x1="19" x2="19" y1="2" y2="10" />
         </svg>
-        Projected at the end date
+        Am Enddatum prognostiziert
       </span>
     </p>
   );

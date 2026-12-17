@@ -1,0 +1,13 @@
+---
+description: Nach Änderungen an txt()/useT() Kataloge extrahieren
+globs: src/**/*.{ts,tsx}
+---
+
+# i18n Extract
+
+Nach Änderungen an `txt("...")`, `txtStatic("...")` oder `markText("...")`:
+
+1. `pnpm i18n:extract` ausführen
+2. Geänderte Dateien unter `src/i18n/messages/de/` mitcommitten
+
+Quellsprache ist Deutsch (`SOURCE_LOCALE = de`). Handkataloge: `common`, `nav`, `language`, `translating`, `signin`. Auto-Katalog: `auto-shared.json`.

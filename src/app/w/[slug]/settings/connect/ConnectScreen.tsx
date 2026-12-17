@@ -32,7 +32,7 @@ function Section({ title, note, children }: { title: string; note?: ReactNode; c
 
 function when(iso: string | null): string {
   if (!iso) return "";
-  return new Date(iso).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" });
+  return new Date(iso).toLocaleDateString("de-DE", { month: "short", day: "numeric", year: "numeric" });
 }
 
 export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; tokens: ApiTokenRow[]; role: string }) {
@@ -67,9 +67,9 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
   async function copy(text: string, what: string) {
     try {
       await navigator.clipboard.writeText(text);
-      toast.show({ message: `${what} copied.` });
+      toast.show({ message: `${what} kopiert.` });
     } catch {
-      toast.show({ message: "Copying was refused. Select the text and copy it.", tone: "error" });
+      toast.show({ message: "Kopieren wurde abgelehnt. Markiere den Text und kopiere ihn manuell.", tone: "error" });
     }
   }
 
@@ -80,25 +80,25 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
     <div className={manage.page}>
       <Link href={`/w/${slug}/settings`} className={manage.back}>
         <IconBack />
-        Settings
+        Einstellungen
       </Link>
       <div className={manage.head}>
         <div className={manage.titleBlock}>
-          <h1 className={manage.title}>Connect an AI assistant</h1>
-          <p className={manage.subtitle}>Ask Claude, Cursor or another assistant for your hours, or have it log time. A connection acts as you: it reads and changes only what you can in the app.</p>
+          <h1 className={manage.title}>KI-Assistent verbinden</h1>
+          <p className={manage.subtitle}>Frag Claude, Cursor oder einen anderen Assistenten nach deinen Stunden, oder lass ihn Zeit erfassen. Eine Verbindung handelt in deinem Namen: sie liest und ändert nur das, was du in der App darfst.</p>
         </div>
         <div className={manage.actions}>
           <a href="/docs/connect-an-ai-assistant" target="_blank" rel="noopener" className={buttonClass("secondary")}>
             <IconDocs />
-            Guide
+            Anleitung
           </a>
         </div>
       </div>
       <div className={manage.sections}>
-        <Section title="New connection">
+        <Section title="Neue Verbindung">
           <div className={styles.form}>
-            <Field label="Assistant">
-              <Select aria-label="Assistant" value={assistant} options={ASSISTANTS.map((a) => ({ value: a.id, label: a.name }))} onChange={(e) => setAssistant(e.target.value as AssistantId)} />
+            <Field label="Assistent">
+              <Select aria-label="Assistent" value={assistant} options={ASSISTANTS.map((a) => ({ value: a.id, label: a.name }))} onChange={(e) => setAssistant(e.target.value as AssistantId)} />
             </Field>
             {steps ? (
               <>
@@ -109,9 +109,9 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
                 </ol>
                 <div className={styles.secret}>
                   <div className={styles.secretValue}>{url}</div>
-                  <IconButton label="Copy the server address" icon={<IconCopy />} onClick={() => copy(url, "Address")} />
+                  <IconButton label="Serveradresse kopieren" icon={<IconCopy />} onClick={() => copy(url, "Adresse")} />
                 </div>
-                <h3 className={styles.stepsTitle}>For a whole Team or Enterprise organization</h3>
+                <h3 className={styles.stepsTitle}>Für eine ganze Team- oder Enterprise-Organisation</h3>
                 <ol className={styles.steps}>
                   {steps.organization.map((t) => (
                     <li key={t}>{t}</li>
@@ -120,13 +120,13 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
               </>
             ) : (
               <>
-                <Field label="Access" hint="No connection reads cost, margin or cost rates.">
-                  <Select aria-label="Access" value={access} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
+                <Field label="Zugriff" hint="Keine Verbindung liest Kosten, Marge oder Kostensätze.">
+                  <Select aria-label="Zugriff" value={access} options={levels.map((a) => ({ value: a.id, label: a.label }))} onChange={(e) => setAccess(e.target.value as AccessId)} />
                 </Field>
-                <Check label="Include billable rates and fees" hint="Adds billable rates and amounts where your role sees them in the app." checked={rates} onChange={setRates} />
+                <Check label="Abrechnungssätze und Gebühren einbeziehen" hint="Fügt Abrechnungssätze und Beträge hinzu, soweit deine Rolle sie in der App sieht." checked={rates} onChange={setRates} />
                 <div>
                   <Button variant="primary" onClick={create} loading={pending}>
-                    Create connection
+                    Verbindung erstellen
                   </Button>
                 </div>
               </>
@@ -134,20 +134,20 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
           </div>
           <FormError error={error} />
         </Section>
-        <Section title="Connections">
+        <Section title="Verbindungen">
           {connections.length === 0 ? (
-            <p className={manage.note}>No connections yet.</p>
+            <p className={manage.note}>Noch keine Verbindungen.</p>
           ) : (
             <div className={styles.tableScroll}>
               <table className={styles.plainTable}>
                 <thead>
                   <tr>
                     <th>Name</th>
-                    <th>Access</th>
-                    <th>Created by</th>
-                    <th>Created</th>
-                    <th>Last used</th>
-                    <th aria-label="Actions" />
+                    <th>Zugriff</th>
+                    <th>Erstellt von</th>
+                    <th>Erstellt</th>
+                    <th>Zuletzt genutzt</th>
+                    <th aria-label="Aktionen" />
                   </tr>
                 </thead>
                 <tbody>
@@ -155,14 +155,14 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
                     <tr key={t.id}>
                       <td>
                         <div className={styles.cellText}>{t.name}</div>
-                        <div className={`${styles.small} ${styles.secondary}`}>Token ends in {t.hint}</div>
+                        <div className={`${styles.small} ${styles.secondary}`}>Token endet auf {t.hint}</div>
                       </td>
                       <td>{accessLabel(t.scopes)}</td>
                       <td>{t.createdByName ?? ""}</td>
                       <td className={styles.figure}>{when(t.createdAt)}</td>
                       <td className={styles.figure}>{when(t.lastUsedAt)}</td>
                       <td style={{ width: 40 }}>
-                        <IconButton label={`Disconnect ${t.name}`} icon={<IconDelete />} size="sm" onClick={() => setRevoking(t)} />
+                        <IconButton label={`${t.name} trennen`} icon={<IconDelete />} size="sm" onClick={() => setRevoking(t)} />
                       </td>
                     </tr>
                   ))}
@@ -171,10 +171,10 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
             </div>
           )}
         </Section>
-        <Section title="Server address" note="The address of the MCP server. A connection made with a token sends it in an Authorization header.">
+        <Section title="Serveradresse" note="Die Adresse des MCP-Servers. Eine Verbindung mit Token sendet ihn im Authorization-Header.">
           <div className={styles.secret}>
             <div className={styles.secretValue}>{url}</div>
-            <IconButton label="Copy the server address" icon={<IconCopy />} onClick={() => copy(url, "Address")} />
+            <IconButton label="Serveradresse kopieren" icon={<IconCopy />} onClick={() => copy(url, "Adresse")} />
           </div>
         </Section>
       </div>
@@ -183,12 +183,12 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
         <Dialog
           open
           onClose={() => setCreated(null)}
-          title={`Connect ${created.assistant === "other" ? "your assistant" : assistantName(created.assistant)}`}
-          description="Copy it now. The token in it is not shown again."
+          title={`${created.assistant === "other" ? "Deinen Assistenten" : assistantName(created.assistant)} verbinden`}
+          description="Kopiere es jetzt. Das Token darin wird nicht erneut angezeigt."
           width="lg"
           footer={
             <Button variant="primary" onClick={() => setCreated(null)}>
-              Done
+              Fertig
             </Button>
           }
         >
@@ -196,7 +196,7 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
             <p className={manage.note}>{setup.step}</p>
             <div className={styles.secret}>
               <pre className={styles.code}>{setup.text}</pre>
-              <IconButton label={setup.copyLabel} icon={<IconCopy />} onClick={() => copy(setup.text, created.assistant === "claude-code" ? "Command" : "Settings")} />
+              <IconButton label={setup.copyLabel} icon={<IconCopy />} onClick={() => copy(setup.text, created.assistant === "claude-code" ? "Befehl" : "Einstellungen")} />
             </div>
           </div>
         </Dialog>
@@ -206,20 +206,20 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
         <Dialog
           open
           onClose={() => setRevoking(null)}
-          title={`Disconnect ${revoking.name}?`}
-          description="The assistant is refused from now on. To connect it again, create a new connection."
+          title={`${revoking.name} trennen?`}
+          description="Der Assistent wird ab jetzt abgelehnt. Um ihn erneut zu verbinden, erstell eine neue Verbindung."
           width="sm"
           footer={
             <>
               <Button variant="quiet" onClick={() => setRevoking(null)}>
-                Cancel
+                Abbrechen
               </Button>
               <Button
                 variant="danger"
                 loading={pending}
                 onClick={() =>
                   run(() => revokeApiToken(slug, revoking.id), {
-                    success: `${revoking.name} disconnected.`,
+                    success: `${revoking.name} getrennt.`,
                     onOk: () => {
                       setRevoking(null);
                       router.refresh();
@@ -227,7 +227,7 @@ export function ConnectScreen({ slug, tokens, role: roleName }: { slug: string; 
                   })
                 }
               >
-                Disconnect
+                Trennen
               </Button>
             </>
           }

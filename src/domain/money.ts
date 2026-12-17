@@ -34,7 +34,7 @@ export function parseOptionalMoney(input: string): ParsedOptional {
 export function formatMoney(cents: number): string {
   const sign = cents < 0 ? "-" : "";
   const abs = Math.abs(Math.round(cents));
-  const dollars = Math.floor(abs / 100).toLocaleString("en-US");
+  const dollars = Math.floor(abs / 100).toLocaleString("de-DE");
   return `${sign}$${dollars}.${String(abs % 100).padStart(2, "0")}`;
 }
 
@@ -61,7 +61,7 @@ export function parseHours(input: string, maxHours = 100_000): Parsed {
   } else {
     return { ok: false, error: HOURS_ERROR };
   }
-  if (minutes > maxHours * 60) return { ok: false, error: `Enter at most ${maxHours.toLocaleString("en-US")} hours` };
+  if (minutes > maxHours * 60) return { ok: false, error: `Enter at most ${maxHours.toLocaleString("de-DE")} hours` };
   return { ok: true, value: minutes };
 }
 
@@ -74,5 +74,5 @@ export function parseOptionalHours(input: string, maxHours?: number): ParsedOpti
 /** Minutes as plain hours: 1200 is "20", 450 is "7.5", 470 is "7.83". */
 export function formatHours(minutes: number): string {
   const hours = Math.round((minutes / 60) * 100) / 100;
-  return hours.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  return hours.toLocaleString("de-DE", { maximumFractionDigits: 2 });
 }

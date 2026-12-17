@@ -48,15 +48,17 @@ describe("noticeEmail", () => {
     });
     expect(subject).toBe("Over budget: Example Client C, Content program");
     expect(text).toBe(
-      "28 of 24 hours used, 4 over the hours budget.\nDecide: raise the hours budget with a change of scope, or plan the remaining work within it.\n\nOpen the project: https://example.com/w/e2e/projects/p2\n",
+      "28 of 24 hours used, 4 over the hours budget.\nEntscheide: Stundenbudget bei Scope-Änderung erhöhen oder die Restarbeit darin planen.\n\nProjekt öffnen: https://example.com/w/e2e/projects/p2\n",
     );
-    expect(noticeHtml({ ...base, kind: "project_end_date", link, title: "Ends on", body: "x" })).toContain(">Open the project</a>");
+    expect(noticeHtml({ ...base, kind: "project_end_date", link, title: "Ends on", body: "x" })).toContain(">Projekt öffnen</a>");
   });
 
   it("writes the notice deadline subject", () => {
     const { subject, text } = noticeEmail(base);
-    expect(subject).toBe("Notice due by March 2, 2027: Example Client A, Search retainer");
-    expect(text).toContain("ends on April 1, 2027 and renews automatically for 12 months unless notice is given by March 2, 2027.");
+    expect(subject).toBe("Kündigungsfrist bis 2. März 2027: Example Client A, Search retainer");
+    expect(text).toContain(
+      "Der Vertrag für Example Client A, Search retainer endet am 1. April 2027 und verlängert sich automatisch um 12 Monate, sofern bis 2. März 2027 nicht gekündigt wird.",
+    );
   });
 });
 
@@ -120,7 +122,7 @@ describe("sendNoticeEmail", () => {
       from: config.from,
       to: ["casey@example.com"],
       reply_to: "owner@example.com",
-      subject: "Notice due by March 2, 2027: Example Client A, Search retainer",
+      subject: "Kündigungsfrist bis 2. März 2027: Example Client A, Search retainer",
     });
     expect(body.text).toContain(base.link);
     expect(body.html).toContain(`href="${base.link}"`);

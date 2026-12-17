@@ -67,7 +67,7 @@ export function phaseLabel(phase: string): string {
   return WRITE_LABELS[phase] ?? READ_LABELS[phase] ?? phase;
 }
 
-const n = (v: number | null) => (v ?? 0).toLocaleString("en-US");
+const n = (v: number | null) => (v ?? 0).toLocaleString("de-DE");
 
 /**
  * One line for the latest finished phase, such as "Step 9 of 20. Read 4,210 time entries from

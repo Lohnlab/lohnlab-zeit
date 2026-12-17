@@ -137,5 +137,5 @@ export function pkceMatches(verifier: unknown, challenge: string): boolean {
 
 /** The name of the API token a connection made by sign-in gets; it shows in Connections. */
 export function oauthConnectionName(clientName: string): string {
-  return `${clientName.slice(0, 80)} connection`;
+  return `${clientName.slice(0, 80)} Verbindung`;
 }

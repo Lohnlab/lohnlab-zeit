@@ -9,7 +9,7 @@ export function ReportError({ title, message }: { title: string; message: string
         <h1 className={styles.title}>{title}</h1>
       </header>
       <div role="alert">
-        <EmptyState title={`The ${title.toLowerCase()} report did not load`} description={message} />
+        <EmptyState title={`Der Bericht „${title}“ wurde nicht geladen`} description={message} />
       </div>
     </section>
   );
@@ -18,7 +18,7 @@ export function ReportError({ title, message }: { title: string; message: string
 /** The placeholder while a report loads: the head, a summary line and table rows as blocks. */
 export function ReportSkeleton({ rows = 6 }: { rows?: number }) {
   return (
-    <section className={styles.report} aria-busy="true" aria-label="Loading the report">
+    <section className={styles.report} aria-busy="true" aria-label="Bericht wird geladen">
       <header className={styles.head}>
         <span className={`${styles.skeleton} ${styles.skeletonTitle}`} />
         <span className={`${styles.skeleton} ${styles.skeletonControl}`} />

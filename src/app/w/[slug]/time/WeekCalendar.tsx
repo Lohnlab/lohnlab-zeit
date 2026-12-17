@@ -100,7 +100,7 @@ type Pending = {
 };
 
 /** Why an entry over 24 hours cannot be dragged or resized. */
-export const LONG_ENTRY_TIP = "Entries over 24 hours cannot be dragged or resized. Click to change the date or duration.";
+export const LONG_ENTRY_TIP = "Einträge über 24 Stunden lassen sich nicht ziehen oder in der Größe ändern. Klick, um Datum oder Dauer zu ändern.";
 
 const snap = (m: number) => Math.round(m / SNAP) * SNAP;
 const snapDown = (m: number) => Math.floor(m / SNAP) * SNAP;
@@ -128,7 +128,7 @@ function patchFor(d: Drag): EntryPatch | null {
 /** The task's description on its own line of an entry's tooltip, or nothing. */
 function taskTip(labels: Labels, taskId: string): string {
   const d = labels.taskDescriptions?.[taskId];
-  return d ? `\n\n${labels.tasks[taskId] ?? "Task"}: ${d}` : "";
+  return d ? `\n\n${labels.tasks[taskId] ?? "Aufgabe"}: ${d}` : "";
 }
 
 export function WeekCalendar(props: Props) {
@@ -454,12 +454,12 @@ export function WeekCalendar(props: Props) {
                       data-dragging={e.id === draggingId ? "" : undefined}
                       data-pending={e.id.startsWith("tmp-") ? "" : undefined}
                       data-long={long ? "" : undefined}
-                      title={long ? undefined : `${label?.name ?? "Project"}, ${labels.tasks[e.taskId] ?? "Task"}${e.note ? `: ${e.note}` : ""}${taskTip(labels, e.taskId)}`}
-                      aria-label={`${label?.name ?? "Project"}, ${labels.tasks[e.taskId] ?? "Task"}, ${formatDuration(e.minutes)}, no start time${long ? ", over 24 hours" : ""}`}
+                      title={long ? undefined : `${label?.name ?? "Projekt"}, ${labels.tasks[e.taskId] ?? "Aufgabe"}${e.note ? `: ${e.note}` : ""}${taskTip(labels, e.taskId)}`}
+                      aria-label={`${label?.name ?? "Projekt"}, ${labels.tasks[e.taskId] ?? "Aufgabe"}, ${formatDuration(e.minutes)}, ohne Startzeit${long ? ", über 24 Stunden" : ""}`}
                       onPointerDown={(ev) => onEntryPointerDown(ev, e)}
                       onKeyDown={(ev) => openOnKey(ev, e)}
                     >
-                      <span className={styles.blockProject}>{label?.name ?? "Project"}</span>
+                      <span className={styles.blockProject}>{label?.name ?? "Projekt"}</span>
                       {e.asana ? <AsanaTaskLink task={e.asana} size={12} /> : null}
                       <span className={styles.blockDuration}>{formatDuration(e.minutes)}</span>
                     </div>
@@ -523,7 +523,7 @@ export function WeekCalendar(props: Props) {
                   const width = 100 / p.columns;
                   // Under one slot: the title only, with the duration in the tooltip.
                   const short = p.end - p.start < SLOT;
-                  const name = `${label?.name ?? "Project"}, ${labels.tasks[e.taskId] ?? "Task"}`;
+                  const name = `${label?.name ?? "Projekt"}, ${labels.tasks[e.taskId] ?? "Aufgabe"}`;
                   return (
                     <div
                       key={e.id}
@@ -543,12 +543,12 @@ export function WeekCalendar(props: Props) {
                       }}
                       data-narrow={p.columns > 1 ? "" : undefined}
                       title={`${short ? `${name}, ${formatDuration(e.minutes)}` : name}${e.note ? `: ${e.note}` : ""}${taskTip(labels, e.taskId)}`}
-                      aria-label={`${name}, ${clock(p.start)} to ${clock(p.end)}, ${formatDuration(e.minutes)}`}
+                      aria-label={`${name}, ${clock(p.start)} bis ${clock(p.end)}, ${formatDuration(e.minutes)}`}
                       onPointerDown={(ev) => onEntryPointerDown(ev, e)}
                       onKeyDown={(ev) => openOnKey(ev, e)}
                     >
                       <span className={styles.blockTop}>
-                        <span className={styles.blockProject}>{label?.name ?? "Project"}</span>
+                        <span className={styles.blockProject}>{label?.name ?? "Projekt"}</span>
                         {props.changed?.has(e.id) ? (
                           <IconNoticeSoon size={12} aria-label="Calendar event changed" className={styles.blockChanged} />
                         ) : null}

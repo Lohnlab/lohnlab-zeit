@@ -17,7 +17,7 @@ export function StartForm() {
 
   return (
     <form action={action} className={styles.form}>
-      <Field label="Workspace name">
+      <Field label="Name des Workspace">
         <Input
           name="name"
           required
@@ -29,14 +29,14 @@ export function StartForm() {
           }}
         />
       </Field>
-      <Field label="Web address" hint="3 to 40 lowercase letters, digits or hyphens">
+      <Field label="Web-Adresse" hint="3 bis 40 Kleinbuchstaben, Ziffern oder Bindestriche">
         <Input
           name="slug"
           required
           minLength={3}
           maxLength={40}
           pattern="[a-z0-9\-]{3,40}"
-          title="3 to 40 lowercase letters, digits or hyphens"
+          title="3 bis 40 Kleinbuchstaben, Ziffern oder Bindestriche"
           value={slug}
           onChange={(e) => {
             setSlugEdited(true);
@@ -45,7 +45,7 @@ export function StartForm() {
         />
       </Field>
       <Button type="submit" variant="primary" className={styles.wide} loading={pending}>
-        {pending ? "Creating…" : "Create workspace"}
+        {pending ? "Wird angelegt…" : "Workspace anlegen"}
       </Button>
       {state.error ? (
         <p role="alert" className={styles.error}>

@@ -99,7 +99,7 @@ export function operatorName(op: Operator): string {
 /** A YYYY-MM-DD date as "December 1, 2026". */
 export function longDate(iso: string): string {
   const [y, m, d] = iso.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("en-US", {
+  return new Date(Date.UTC(y, m - 1, d)).toLocaleDateString("de-DE", {
     year: "numeric",
     month: "long",
     day: "numeric",

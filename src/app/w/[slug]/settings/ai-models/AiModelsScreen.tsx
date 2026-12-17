@@ -37,8 +37,8 @@ function Section({ title, note, children }: { title: string; note?: ReactNode; c
 }
 
 function dateName(d: string): string {
-  if (d <= "2000-01-01") return "From the start";
-  return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
+  if (d <= "2000-01-01") return "Von Anfang an";
+  return new Date(`${d}T00:00:00Z`).toLocaleDateString("de-DE", { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" });
 }
 
 export function AiModelsScreen({
@@ -76,12 +76,12 @@ export function AiModelsScreen({
     const i = parsePerMillion(inPrice);
     const o = parsePerMillion(outPrice);
     const c = cachedPrice.trim() === "" ? 0 : parsePerMillion(cachedPrice);
-    if (i === null || o === null || c === null) return setError("Enter dollar prices per million tokens, like 3 or 0.30.");
+    if (i === null || o === null || c === null) return setError("Gib Dollar-Preise pro Million Tokens ein, zum Beispiel 3 oder 0,30.");
     setError(null);
     run(
       () => addModelPrice(slug, { model, provider, inputPerMillionCents: i, outputPerMillionCents: o, cachedInputPerMillionCents: c, effectiveFrom: from }),
       {
-        success: `Price added for ${model.trim()}.`,
+        success: `Preis für ${model.trim()} hinzugefügt.`,
         onError: setError,
         onOk: () => {
           setInPrice("");
@@ -96,15 +96,15 @@ export function AiModelsScreen({
   function saveMarkup() {
     const t = markup.trim().replace(/%$/, "");
     const value = t === "" ? null : Number(t);
-    if (value !== null && !Number.isFinite(value)) return setMarkupError("Enter a percent, like 20, or leave it empty.");
+    if (value !== null && !Number.isFinite(value)) return setMarkupError("Gib einen Prozentsatz ein, zum Beispiel 20, oder lass das Feld leer.");
     setMarkupError(null);
-    run(() => setUsageMarkup(slug, value), { success: value === null ? "AI usage is not billed." : `Markup set to ${value}%.`, onError: setMarkupError, onOk: () => router.refresh() });
+    run(() => setUsageMarkup(slug, value), { success: value === null ? "KI-Nutzung wird nicht abgerechnet." : `Aufschlag auf ${value} % gesetzt.`, onError: setMarkupError, onOk: () => router.refresh() });
   }
 
   function saveTarget() {
     const target = targetProject && targetTask ? { projectId: targetProject, taskId: targetTask } : null;
     run(() => setAssistantUsageTarget(slug, target), {
-      success: target ? "The assistant's usage is recorded on that project." : "The assistant's usage is not recorded.",
+      success: target ? "Die Nutzung des Assistenten wird auf diesem Projekt erfasst." : "Die Nutzung des Assistenten wird nicht erfasst.",
       onOk: () => router.refresh(),
     });
   }
@@ -113,24 +113,24 @@ export function AiModelsScreen({
     <div className={manage.page}>
       <Link href={`/w/${slug}/settings`} className={manage.back}>
         <IconBack />
-        Settings
+        Einstellungen
       </Link>
       <div className={manage.head}>
         <div className={manage.titleBlock}>
-          <h1 className={manage.title}>AI models</h1>
+          <h1 className={manage.title}>KI-Modelle</h1>
           <p className={manage.subtitle}>
-            Each AI usage entry is priced from this list on its date. Only owners see what AI usage cost.
+            Jeder KI-Nutzungseintrag wird anhand dieser Liste zum jeweiligen Datum bepreist. Nur Inhaber sehen, was KI-Nutzung gekostet hat.
           </p>
         </div>
       </div>
       <div className={manage.sections}>
         <Section
-          title="Prices"
-          note="Dollars per million tokens. A price applies from its date until the model's next price. Changing a price reprices the entries it covers, except in closed months."
+          title="Preise"
+          note="Dollar pro Million Tokens. Ein Preis gilt ab seinem Datum bis zum nächsten Preis des Modells. Eine Preisänderung bewertet die betroffenen Einträge neu, außer in geschlossenen Monaten."
         >
           {unpricedModels.length ? (
             <p className={manage.note}>
-              No price yet for {unpricedModels.join(", ")}. Their usage entries count $0 until you add one.
+              Noch kein Preis für {unpricedModels.join(", ")}. Deren Nutzungseinträge zählen 0 $, bis du einen Preis hinzufügst.
             </p>
           ) : null}
           {prices.length ? (
@@ -138,12 +138,12 @@ export function AiModelsScreen({
               <table className={styles.plainTable}>
                 <thead>
                   <tr>
-                    <th>Model</th>
-                    <th className={styles.num}>Input</th>
-                    <th className={styles.num}>Output</th>
-                    <th className={styles.num}>Cached input</th>
-                    <th>From</th>
-                    <th aria-label="Actions" />
+                    <th>Modell</th>
+                    <th className={styles.num}>Eingabe</th>
+                    <th className={styles.num}>Ausgabe</th>
+                    <th className={styles.num}>Gecachte Eingabe</th>
+                    <th>Ab</th>
+                    <th aria-label="Aktionen" />
                   </tr>
                 </thead>
                 <tbody>
@@ -159,11 +159,11 @@ export function AiModelsScreen({
                       <td className={styles.figure}>{dateName(p.effectiveFrom)}</td>
                       <td style={{ width: 40 }}>
                         <IconButton
-                          label={p.effectiveFrom <= "2000-01-01" ? `Delete the ${p.model} price` : `Delete the ${p.model} price from ${dateName(p.effectiveFrom)}`}
+                          label={p.effectiveFrom <= "2000-01-01" ? `Preis für ${p.model} löschen` : `Preis für ${p.model} ab ${dateName(p.effectiveFrom)} löschen`}
                           icon={<IconDelete />}
                           size="sm"
                           disabled={pending}
-                          onClick={() => run(() => deleteModelPrice(slug, p.id), { success: "Price deleted.", onOk: () => router.refresh() })}
+                          onClick={() => run(() => deleteModelPrice(slug, p.id), { success: "Preis gelöscht.", onOk: () => router.refresh() })}
                         />
                       </td>
                     </tr>
@@ -172,39 +172,39 @@ export function AiModelsScreen({
               </table>
             </div>
           ) : (
-            <p className={manage.note}>No prices yet.</p>
+            <p className={manage.note}>Noch keine Preise.</p>
           )}
           <div>
-            <Button size="sm" onClick={() => run(() => addAssistantModelPrices(slug), { onOk: () => router.refresh(), success: "The assistant's models were added." })} disabled={pending}>
-              Add the assistant&apos;s models
+            <Button size="sm" onClick={() => run(() => addAssistantModelPrices(slug), { onOk: () => router.refresh(), success: "Die Modelle des Assistenten wurden hinzugefügt." })} disabled={pending}>
+              Modelle des Assistenten hinzufügen
             </Button>
           </div>
           <div className={styles.form}>
             <div className={styles.row2}>
-              <Field label="Model">
+              <Field label="Modell">
                 <Input value={model} onChange={(e) => setModel(e.target.value)} maxLength={200} placeholder="claude-sonnet-5.5" />
               </Field>
-              <Field label="Provider">
+              <Field label="Anbieter">
                 <Input value={provider} onChange={(e) => setProvider(e.target.value)} maxLength={100} placeholder="anthropic" />
               </Field>
             </div>
             <div className={styles.row3}>
-              <Field label="Input">
+              <Field label="Eingabe">
                 <Input inputMode="decimal" value={inPrice} onChange={(e) => setInPrice(e.target.value)} placeholder="$3.00" />
               </Field>
-              <Field label="Output">
+              <Field label="Ausgabe">
                 <Input inputMode="decimal" value={outPrice} onChange={(e) => setOutPrice(e.target.value)} placeholder="$15.00" />
               </Field>
-              <Field label="Cached input">
+              <Field label="Gecachte Eingabe">
                 <Input inputMode="decimal" value={cachedPrice} onChange={(e) => setCachedPrice(e.target.value)} placeholder="$0.30" />
               </Field>
             </div>
             <div className={styles.inlineForm}>
-              <Field label="From">
+              <Field label="Ab">
                 <Input type="date" value={from} onChange={(e) => setFrom(e.target.value)} />
               </Field>
               <Button variant="primary" onClick={addPrice} loading={pending} disabled={!model.trim()}>
-                Add price
+                Preis hinzufügen
               </Button>
             </div>
             <FormError error={error} />
@@ -212,15 +212,15 @@ export function AiModelsScreen({
         </Section>
 
         <Section
-          title="Billable amount"
-          note="On a billable task, the billable amount of AI usage is its cost plus this markup. Leave it empty to bill no AI usage."
+          title="Abrechenbarer Betrag"
+          note="Bei einer abrechenbaren Aufgabe ist der abrechenbare Betrag der KI-Nutzung ihre Kosten plus diesem Aufschlag. Leer lassen, um keine KI-Nutzung abzurechnen."
         >
           <div className={styles.inlineForm}>
-            <Field label="Markup" hint="Percent over cost, such as 20.">
-              <Input inputMode="decimal" value={markup} onChange={(e) => setMarkup(e.target.value)} placeholder="Not billed" />
+            <Field label="Aufschlag" hint="Prozent über den Kosten, zum Beispiel 20.">
+              <Input inputMode="decimal" value={markup} onChange={(e) => setMarkup(e.target.value)} placeholder="Nicht abgerechnet" />
             </Field>
             <Button onClick={saveMarkup} loading={pending}>
-              Save markup
+              Aufschlag speichern
             </Button>
           </div>
           <FormError error={markupError} />
@@ -228,34 +228,34 @@ export function AiModelsScreen({
 
         {canSetAssistant ? (
           <Section
-            title="The assistant's usage"
-            note="Off by default. When set, each request to the assistant also adds an AI usage entry on this internal project, never on the project the person was looking at."
+            title="Nutzung des Assistenten"
+            note="Standardmäßig aus. Wenn gesetzt, legt jede Anfrage an den Assistenten auch einen KI-Nutzungseintrag auf diesem internen Projekt an, nie auf dem Projekt, das die Person gerade angesehen hat."
           >
             <div className={styles.row2}>
-              <Field label="Record the assistant's usage on">
+              <Field label="Nutzung des Assistenten erfassen auf">
                 <Select
                   value={targetProject}
                   onChange={(e) => {
                     setTargetProject(e.target.value);
                     setTargetTask(internal.find((p) => p.id === e.target.value)?.tasks[0]?.id ?? "");
                   }}
-                  options={[{ value: "", label: "Nothing (off)" }, ...internal.map((p) => ({ value: p.id, label: p.name }))]}
+                  options={[{ value: "", label: "Nichts (aus)" }, ...internal.map((p) => ({ value: p.id, label: p.name }))]}
                 />
               </Field>
-              <Field label="Task">
+              <Field label="Aufgabe">
                 <Select
                   value={targetTask}
                   onChange={(e) => setTargetTask(e.target.value)}
                   options={targetTasks.map((t) => ({ value: t.id, label: t.name }))}
                   disabled={!targetProject}
-                  placeholder="Task"
+                  placeholder="Aufgabe"
                 />
               </Field>
             </div>
-            {internal.length === 0 ? <p className={manage.note}>The workspace has no internal project yet.</p> : null}
+            {internal.length === 0 ? <p className={manage.note}>Der Workspace hat noch kein internes Projekt.</p> : null}
             <div>
               <Button onClick={saveTarget} loading={pending} disabled={Boolean(targetProject) && !targetTask}>
-                Save
+                Speichern
               </Button>
             </div>
           </Section>

@@ -23,7 +23,7 @@ To start, a person can paste this prompt into their agent:
 4. Write .env
 5. Run the migrations
 6. First local run with a password user
-7. Enable Google sign-in
+7. Enable Microsoft sign-in
 8. Deploy on Vercel (or another host)
 9. The daily notices job
 10. Optional: notice emails with Resend
@@ -53,7 +53,8 @@ If Node is older than 22, ask the human to install Node 22 or later (for example
 Accounts needed later. **Ask the human** which of these they already have, and to create the missing ones when their step comes:
 
 - Supabase (required): supabase.com.
-- Google Cloud (required for production sign-in): console.cloud.google.com.
+- Microsoft Entra (required for production sign-in): entra.microsoft.com, Tenant Lohnkonzepte.
+- Google Cloud (optional, only for Google Calendar suggestions): console.cloud.google.com.
 - Vercel (recommended host; any Node.js host works): vercel.com.
 - Resend (optional, for notice emails): resend.com.
 
@@ -130,7 +131,7 @@ Alternative without a database password: with a Supabase personal access token i
 
 ## 6. First local run with a password user
 
-This step works before Google sign-in is set up. The password form exists only in development builds and only with `ALLOW_PASSWORD_SIGN_IN=1`.
+This step works before Microsoft sign-in is set up. The password form exists only in development builds and only with `ALLOW_PASSWORD_SIGN_IN=1`.
 
 ```sh
 pnpm dev-user
@@ -157,26 +158,24 @@ Expected: a line that starts `Seeded e2e:` and counts the invented clients, proj
 
 Stop the dev server before step 8.
 
-## 7. Enable Google sign-in
+## 7. Enable Microsoft sign-in
 
-Production sign-in is Google only. The app does not offer email links or passwords in production.
+Production sign-in is Microsoft (Azure/Entra) only. The app does not offer email links or passwords in production.
 
-**Ask the human** to do the Google Cloud part, because it needs their Google account and the consent screen is published under their name:
+**Ask the human** to create the Entra app registration (or do it with Azure CLI when signed into the Lohnkonzepte tenant):
 
-1. In console.cloud.google.com, create or choose a project.
-2. APIs & Services > OAuth consent screen: choose External (or Internal for a Google Workspace organization), fill in the app name and support email, and add the scopes `openid`, `email` and `profile`.
-3. APIs & Services > Credentials > Create credentials > OAuth client ID > Web application.
-4. Under Authorized redirect URIs add `https://<project-ref>.supabase.co/auth/v1/callback` (the Supabase project URL from step 3 followed by `/auth/v1/callback`).
-5. Copy the Client ID and Client secret.
+1. In the Entra admin center, create an app registration named „LohnLab Zeit“, account type as needed for the org.
+2. Platform Web, redirect URI `https://<project-ref>.supabase.co/auth/v1/callback` (the Supabase project URL from step 3 followed by `/auth/v1/callback`).
+3. Certificates & secrets: create a client secret. Copy the Application (client) ID and the secret value.
 
-Then in the Supabase dashboard (the human, or you with dashboard access):
+Then in the Supabase dashboard (the human, or you with Management API access):
 
-1. Authentication > Sign In / Providers > Google: turn it on and paste the Client ID and Client secret. Save.
+1. Authentication > Sign In / Providers > Azure: turn it on, paste the Client ID and secret, set Azure URL to `https://login.microsoftonline.com/<tenant-id>`. Leave Google off for sign-in. Save.
 2. Authentication > URL Configuration:
    - Site URL: the production URL, for example `https://time.example.com` (use `http://localhost:3000` until you have one).
-   - Redirect URLs: add `http://localhost:3000/**` and `https://<production-domain>/**`. The app sends people back to `/auth/callback?next=...`, so the pattern must allow a path and a query string.
+   - Redirect URLs: add `http://localhost:*/**`, `http://127.0.0.1:*/**` and `https://<production-domain>/**`. The app sends people back to `/auth/callback?next=...`, so the pattern must allow any local port, a path and a query string.
 
-Expected: on http://localhost:3000/sign-in, Continue with Google opens Google's account chooser and, after choosing an account, returns to the app at `/start` (no workspace yet) or the workspace's Time screen. Only the human can complete the Google screen.
+Expected: on http://localhost:3000/sign-in, Microsoft opens the account chooser and, after choosing an account, returns to the app at `/start` (no workspace yet) or the workspace's Time screen. Only the human can complete the Microsoft screen.
 
 ## 8. Deploy on Vercel (or another host)
 
@@ -363,7 +362,7 @@ Run each check and compare with the expected result.
 | Cron refuses without the secret | `curl -s -o /dev/null -w '%{http_code}\n' https://<url>/api/cron/notices` | `401` |
 | Cron runs with the secret | `curl -fsS -H "Authorization: Bearer $CRON_SECRET" https://<url>/api/cron/notices` | JSON with `"ok":true` |
 | No secrets in the repository | `pnpm check:private-data --generic-only` | `no findings.` |
-| Google sign-in | **Ask the human** to sign in on the production URL | the browser shows `/start` or the Time screen |
+| Microsoft sign-in | **Ask the human** to sign in on the production URL | the browser shows `/start` or the Time screen |
 | Assistant (if set up) | ask it "How many hours did I log this week?" | a number from the entries |
 | Email (if set up) | Settings > Notices | "Email delivery: on." |
 | Google Calendar (if set up) | `curl -s -o /dev/null -w '%{http_code}\n' https://<url>/api/google/calendar/start` | `302` |
@@ -374,7 +373,7 @@ Report the results to the human as a table with each check and its result.
 
 **Migrations or the Harvest import fail partway through a long run, or statements seem to run outside the transaction.** Supabase's transaction pooler (port 6543) can drop a connection in the middle of a long transaction; in this project's history an import connection dropped after about 35 minutes. The scripts move port 6543 to 5432 (the session pooler on the same host). If your `DATABASE_URL` uses another host or port, set `MIGRATE_DATABASE_URL` (migrations) or `IMPORT_DATABASE_URL` (import) to a session-mode or direct connection string.
 
-**Google sign-in returns to the sign-in page with an error, or Google shows `redirect_uri_mismatch`.** Two allow lists must match. In Google Cloud the redirect URI must be exactly `https://<project-ref>.supabase.co/auth/v1/callback`. In Supabase, Authentication > URL Configuration > Redirect URLs must include the app's origin with `/**`, for example `https://time.example.com/**`; otherwise Supabase sends people to the Site URL instead of `/auth/callback`, and the app does not receive the sign-in code. Add each origin you use (localhost, the Vercel preview or production URL, the custom domain).
+**Microsoft sign-in returns to the sign-in page with an error, or Entra shows `redirect_uri_mismatch`.** Two allow lists must match. In Entra the redirect URI must be exactly `https://<project-ref>.supabase.co/auth/v1/callback`. In Supabase, Authentication > URL Configuration > Redirect URLs must include the app's origin with `/**`, for example `https://time.example.com/**`; otherwise Supabase sends people to the Site URL instead of `/auth/callback`, and the app does not receive the sign-in code. Add each origin you use (localhost, the Vercel preview or production URL, the custom domain).
 
 **Connect Google Calendar shows "Error 400: redirect_uri_mismatch".** The OAuth client in Google Cloud does not list `<APP_URL>/api/google/calendar/callback` exactly (scheme, host, path). Add it, or set `APP_URL` to the origin that is listed.
 
@@ -392,6 +391,6 @@ Report the results to the human as a table with each check and its result.
 
 **Notices do not arrive by email.** Settings > Notices shows whether email delivery is on. Both `RESEND_API_KEY` and `BRAND_EMAIL_FROM` must be set in production, and the sender's domain must be verified in Resend. Each recipient's delivery status is stored in `notice_reads.email_status`.
 
-**The password form does not show on /sign-in.** It shows only in development (`pnpm dev`) with `ALLOW_PASSWORD_SIGN_IN=1` in `.env`. This is intended; production uses Google.
+**The password form does not show on /sign-in.** It shows only in development (`pnpm dev`) with `ALLOW_PASSWORD_SIGN_IN=1` in `.env`. This is intended; production uses Microsoft.
 
 **Logos do not upload.** The `logos` Storage bucket is created by migration `0009_logos.sql`. Check Storage in the Supabase dashboard; if the bucket is missing, the migrations did not run against this project.

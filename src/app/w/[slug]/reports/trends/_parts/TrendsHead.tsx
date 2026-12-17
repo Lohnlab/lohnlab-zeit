@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import type { ReactNode } from "react";
-import { RANGE_KEYS, RANGE_LABELS, type RangeKey } from "@/domain/trends/range";
+import { RANGE_KEYS, type RangeKey } from "@/domain/trends/range";
 import type { Role } from "@/lib/session";
 import { Select } from "@/ui/Select";
 import { Tabs } from "@/ui/Tabs";
@@ -10,9 +10,17 @@ import { useQueryNav } from "../../_parts/controls";
 import styles from "../../reports.module.css";
 import own from "../trends.module.css";
 
+const RANGE_LABELS_DE: Record<RangeKey, string> = {
+  "3": "Letzte 3 Monate",
+  "6": "Letzte 6 Monate",
+  "12": "Letzte 12 Monate",
+  "24": "Letzte 24 Monate",
+  ytd: "Jahr bis heute",
+};
+
 const SCREENS = [
-  { key: "agency", label: "Agency", manager: true },
-  { key: "clients", label: "Clients", manager: true },
+  { key: "agency", label: "Agentur", manager: true },
+  { key: "clients", label: "Kunden", manager: true },
   { key: "team", label: "Team", manager: false },
 ] as const;
 
@@ -71,22 +79,22 @@ export function TrendsHead({
         {bucket ? (
           <Tabs
             size="sm"
-            aria-label="Period"
+            aria-label="Zeitraum"
             value={bucket}
             onChange={(v) => go({ bucket: v === "week" ? "week" : null })}
             items={[
-              { value: "month", label: "Months" },
-              { value: "week", label: "13 weeks" },
+              { value: "month", label: "Monate" },
+              { value: "week", label: "13 Wochen" },
             ]}
           />
         ) : null}
         {bucket !== "week" ? (
           <Select
             size="sm"
-            aria-label="Range"
+            aria-label="Zeitraum"
             className={own.rangeSelect}
             value={range}
-            options={RANGE_KEYS.map((k) => ({ value: k, label: RANGE_LABELS[k] }))}
+            options={RANGE_KEYS.map((k) => ({ value: k, label: RANGE_LABELS_DE[k] }))}
             onChange={(e) => go({ range: e.target.value === "12" ? null : e.target.value })}
           />
         ) : null}

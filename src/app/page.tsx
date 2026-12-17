@@ -24,46 +24,52 @@ export default function Home() {
     <PublicFrame>
       <main className={styles.home}>
         <div className={styles.intro}>
-          <h1 className={styles.title}>Time tracking for an agency team</h1>
+          <h1 className={styles.title}>Zeiterfassung für dein Projektteam</h1>
           <p className={styles.lede}>
-            {brand.name} records the hours a team spends on client projects, and shows how those hours compare with each
-            client&apos;s retainer, fee and contract. People join a workspace when its owner invites them, or create a new
-            workspace after signing in with Google.
+            {brand.name} erfasst die Stunden, die dein Team für Kundenprojekte aufwendet, und zeigt, wie sie zu Retainer,
+            Festpreis und Vertrag jedes Kunden stehen. Du trittst einem Workspace bei, wenn der Inhaber dich einlädt, oder
+            legst nach der Anmeldung mit Google einen neuen Workspace an.
           </p>
         </div>
 
-        <dl className={styles.features} aria-label="What it covers">
+        <dl className={styles.features} aria-label="Funktionen">
           <div className={styles.feature}>
-            <dt>Time entries and a timer</dt>
-            <dd>Log time on a week calendar, in a quick entry row or with a timer, against a client, project and task.</dd>
-          </div>
-          <div className={styles.feature}>
-            <dt>Retainers and reports</dt>
-            <dd>Monthly hours and fees for each retainer, billed amounts, and reports by client, project, person and team.</dd>
-          </div>
-          <div className={styles.feature}>
-            <dt>Contracts and notices</dt>
-            <dd>Contract end dates and notice deadlines, with reminders in the app and by email.</dd>
-          </div>
-          <div className={styles.feature}>
-            <dt>Google Calendar suggestions, optional</dt>
+            <dt>Zeiteinträge und Timer</dt>
             <dd>
-              Can read your calendar events to suggest time entries, only if you connect it. Access is read-only, and your
-              events are visible only to you.
+              Erfasse Zeit im Wochenkalender, in der Schnellerfassung oder per Timer, jeweils mit Kunde, Projekt und
+              Aufgabe.
             </dd>
           </div>
           <div className={styles.feature}>
-            <dt>Assistant</dt>
+            <dt>Retainer und Auswertungen</dt>
             <dd>
-              Answers questions about your workspace&apos;s hours and logs time from a sentence. What you ask is sent to{" "}
-              {modelProvider()} to write the answer.
+              Monatliche Stunden und Honorare je Retainer, abgerechnete Beträge sowie Berichte nach Kunde, Projekt, Person und
+              Team.
+            </dd>
+          </div>
+          <div className={styles.feature}>
+            <dt>Verträge und Hinweise</dt>
+            <dd>Vertragsenden und Kündigungsfristen, mit Erinnerungen in der App und per E-Mail.</dd>
+          </div>
+          <div className={styles.feature}>
+            <dt>Google-Kalender-Vorschläge, optional</dt>
+            <dd>
+              Liest auf Wunsch deine Kalendereinträge, um Zeiteinträge vorzuschlagen. Der Zugriff ist nur lesend, und deine
+              Termine siehst nur du.
+            </dd>
+          </div>
+          <div className={styles.feature}>
+            <dt>Assistent</dt>
+            <dd>
+              Beantwortet Fragen zu den Stunden in deinem Workspace und erfasst Zeit aus einem Satz. Deine Frage geht an{" "}
+              {modelProvider()}, um die Antwort zu formulieren.
             </dd>
           </div>
         </dl>
 
         <div className={styles.actions}>
           <Link href="/sign-in" className={`${buttonClass("primary")} ${styles.signIn}`}>
-            Sign in
+            Anmelden
           </Link>
           <DemoLink className={`${buttonClass("secondary")} ${styles.signIn}`} />
           <a href={LOHNLAB_PRIVACY_URL} className={styles.textLink} target="_blank" rel="noopener noreferrer">

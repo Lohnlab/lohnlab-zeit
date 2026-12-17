@@ -24,11 +24,13 @@ export type FieldProps = {
   error?: string;
   /** Places the label beside the control instead of above it. */
   inline?: boolean;
+  /** Optional control on the right of the input (for example show password). */
+  accessory?: ReactNode;
   /** One input, textarea, Select or Combobox. Its id and aria attributes are set by Field. */
   children: ReactElement<ControlProps>;
 };
 
-export function Field({ label, hint, error, inline = false, children }: FieldProps) {
+export function Field({ label, hint, error, inline = false, accessory, children }: FieldProps) {
   const autoId = useId();
   const control = isValidElement(children) ? children : null;
   const id = control?.props.id ?? `field-${autoId}`;
@@ -36,19 +38,29 @@ export function Field({ label, hint, error, inline = false, children }: FieldPro
   const errorId = error ? `${id}-error` : undefined;
   const describedBy = [errorId, hintId].filter(Boolean).join(" ") || undefined;
 
+  const wired = control
+    ? cloneElement(control, {
+        id,
+        "aria-describedby": describedBy,
+        "aria-invalid": error ? true : undefined,
+        className: [control.props.className, accessory ? styles.withAccessory : ""].filter(Boolean).join(" "),
+      })
+    : children;
+
   return (
     <div className={`${styles.field} ${inline ? styles.inline : ""}`} data-invalid={error ? "" : undefined}>
       <label className={styles.label} htmlFor={id}>
         {label}
       </label>
       <div className={styles.body}>
-        {control
-          ? cloneElement(control, {
-              id,
-              "aria-describedby": describedBy,
-              "aria-invalid": error ? true : undefined,
-            })
-          : children}
+        {accessory ? (
+          <div className={styles.controlRow}>
+            {wired}
+            {accessory}
+          </div>
+        ) : (
+          wired
+        )}
         {error ? (
           <p id={errorId} className={styles.error}>
             {error}

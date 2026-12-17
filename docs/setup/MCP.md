@@ -69,11 +69,29 @@ The token setups for Claude Code were tested with Claude Code. Sign-in was teste
 
 ## What a connection can do
 
-A connection acts as the person who created it. Each tool call runs the matching endpoint of the Harvest-compatible API (`/api/v2`, [docs/api/README.md](../api/README.md)) through the same code as an HTTP request, so the token's scopes, the person's role, row-level security in the database, the rate limits and the audit log of writes all apply as they do there. The connection stops working when it is disconnected, or when the person is archived, removed or given a lower role.
+A connection acts as the person who created it. Harvest tools run the matching endpoint of the Harvest-compatible API (`/api/v2`, [docs/api/README.md](../api/README.md)) through the same code as an HTTP request. App tools call the same server actions the screens use, as that person, under row-level security. The token's scopes, the person's role, rate limits and write audit (for Harvest writes) all apply. The connection stops working when it is disconnected, or when the person is archived, removed or given a lower role.
 
-There is one tool for each supported endpoint, 61 in all, named for what it does: `list_time_entries`, `create_time_entry`, `update_time_entry`, `delete_time_entry`, `stop_time_entry`, `list_projects`, `create_project`, `list_clients`, `report_time_clients`, `report_project_budget` and so on. A tool's inputs are the endpoint's path, query and body parameters. A connection is shown only the tools its scopes allow: a read only connection lists no tool that writes.
+There is one Harvest tool for each supported `/api/v2` endpoint, 61 in all, named for what it does: `list_time_entries`, `create_time_entry`, `update_time_entry`, `delete_time_entry`, `stop_time_entry`, `list_projects`, `create_project`, `list_clients`, `report_time_clients`, `report_project_budget` and so on. A tool's inputs are the endpoint's path, query and body parameters.
 
-Lists return 100 records per page from this server unless the call names `per_page` (up to 2000); the result's `next_page` says whether there is more.
+App tools cover workspace admin work that is not on `/api/v2`:
+
+| Area | Tools | Scope |
+| --- | --- | --- |
+| Retainers | `create_retainer_project`, `list_retainer_terms`, `add_retainer_terms`, `update_retainer_terms` | read: `reports:read`; writes: `projects:write` |
+| Contracts | `list_contracts`, `create_contract`, `renew_contract`, `end_contract` | same |
+| Months | `list_closed_months`, `close_month`, `reopen_month` | same (close/reopen need admin in the app) |
+| Reports | `report_retainers`, `report_hours` | `reports:read` |
+| Billing grid | `list_project_billings`, `upsert_project_billing` | read / `projects:write` (admin in the app) |
+| Structure | `change_project_type`, project and task group CRUD, `set_client_parent` | same |
+| Holidays | `list_holidays`, `add_holiday`, `add_statutory_holidays` | same |
+| Settings | `get_workspace_settings`, `update_workspace_settings` (timezone, notes required, billable target) | same |
+| Notices | `list_notice_settings`, `list_notices`, `dismiss_notice` | same |
+
+A connection is shown only the tools its scopes allow: a read only connection lists no tool that writes. **Read and change everything I can** includes `projects:write`, so an owner, admin or manager sees the app write tools their role may actually run.
+
+App tools accept record ids as UUIDs from the app, or (for clients, projects and people) the positive integer ids from Harvest list tools such as `list_projects`.
+
+Harvest lists return 100 records per page from this server unless the call names `per_page` (up to 2000); the result's `next_page` says whether there is more.
 
 ## Protocol
 
@@ -82,7 +100,7 @@ Lists return 100 records per page from this server unless the call names `per_pa
 - Methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications are accepted with 202.
 - Authentication: `Authorization: Bearer <token>` on each request. A missing, unknown or revoked token is 401 with a `WWW-Authenticate: Bearer` header. The token names its workspace, so no account id is sent.
 - Limits: 100 requests in 15 seconds per token, and the `/api/v2` limits on each tool call. Over a limit is 429 with `Retry-After`. A body is at most 256 KB.
-- A tool call the endpoint refuses (a closed month, a missing note, a role that may not do it) returns a tool result with `isError` true and the endpoint's message, so the assistant can read why.
+- A tool call the endpoint or app action refuses (a closed month, a missing note, a role that may not do it) returns a tool result with `isError` true and the message, so the assistant can read why.
 
 An assistant with no token gets the same 401, and its `WWW-Authenticate` header names the OAuth metadata, so an assistant that signs people in starts there. See "Sign in from the assistant" below.
 
@@ -98,7 +116,9 @@ curl -s https://<your host>/api/mcp \
 
 - `src/domain/oauth/oauth.ts`, `src/server/oauth/flow.ts`: OAuth sign-in for assistants. `src/app/oauth/authorize`: the approval page.
 
-- `src/domain/mcp/tools.ts`: the tools, generated from the route table in `src/domain/harvest-api/routes.ts`. A new supported endpoint becomes a tool with no other change.
+- `src/domain/mcp/tools.ts`: Harvest tools, generated from the route table in `src/domain/harvest-api/routes.ts`. A new supported endpoint becomes a tool with no other change.
+- `src/domain/mcp/app-tools.ts`: app tools (retainers, contracts, months, billing, groups, holidays, settings, notices).
+- `src/server/mcp/app-call.ts`: runs an app tool as the token's person.
 - `src/server/mcp/serve.ts`: the token check, the protocol messages and running a tool call.
 - `src/app/api/mcp/route.ts`: the route.
 - `src/app/w/[slug]/settings/connect/`: the connect screen and the setup text for each assistant.

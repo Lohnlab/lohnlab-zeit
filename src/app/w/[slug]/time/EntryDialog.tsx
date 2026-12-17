@@ -64,7 +64,7 @@ export function EntryDialog(props: Props) {
     <Dialog
       open={state !== null}
       onClose={props.onClose}
-      title={state?.entry ? "Edit entry" : "New entry"}
+      title={state?.entry ? "Eintrag bearbeiten" : "Neuer Eintrag"}
       width="md"
     >
       {state ? <EntryForm key={state.entry?.id ?? `new-${state.date}-${state.start}`} {...props} state={state} /> : null}
@@ -104,9 +104,9 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
     const label = projectLabel(projectId);
     options.unshift({
       value: projectId,
-      label: label?.name ?? "Project",
+      label: label?.name ?? "Projekt",
       group: label?.clientName ?? "",
-      leading: <Logo name={label?.clientName || "Project"} src={label?.clientLogoUrl} size={16} />,
+      leading: <Logo name={label?.clientName || "Projekt"} src={label?.clientLogoUrl} size={16} />,
     });
   }
   const tasks = project?.tasks ?? [];
@@ -127,18 +127,18 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
 
   function read(): EntryValues | null {
     const next: Record<string, string> = {};
-    if (!projectId || !project) next.project = "Choose a project you can log time to.";
-    if (!taskId || !tasks.some((t) => t.id === taskId)) next.task = "Choose a task.";
-    if (!isIsoDate(date)) next.date = "Enter a real date.";
+    if (!projectId || !project) next.project = "Wähl ein Projekt, für das du Zeit buchen darfst.";
+    if (!taskId || !tasks.some((t) => t.id === taskId)) next.task = "Wähl eine Aufgabe.";
+    if (!isIsoDate(date)) next.date = "Gib ein gültiges Datum ein.";
     const parsed = parseDuration(duration, maxMinutes);
     if (!parsed.ok) next.duration = parsed.error;
     let startMinutes: number | null = null;
     if (start.trim() !== "") {
       startMinutes = parseTimeInput(start);
-      if (startMinutes === null) next.start = "Enter a time, like 9:30 AM.";
-      else if (parsed.ok && startMinutes + parsed.minutes > DAY_MINUTES) next.start = "The entry must end by midnight. Choose an earlier start or a shorter duration.";
+      if (startMinutes === null) next.start = "Gib eine Uhrzeit ein, zum Beispiel 9:30.";
+      else if (parsed.ok && startMinutes + parsed.minutes > DAY_MINUTES) next.start = "Der Eintrag muss vor Mitternacht enden. Wähl einen früheren Start oder eine kürzere Dauer.";
     }
-    if (notesRequired && note.trim() === "") next.note = "This workspace requires a note. Add one.";
+    if (notesRequired && note.trim() === "") next.note = "In diesem Workspace ist eine Notiz Pflicht. Bitte ergänz eine.";
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsed.ok) return null;
     return {
@@ -168,11 +168,11 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
       {calendarChange && state.entry && timezone && onCalendarChange ? (
         <CalendarChangeNotice change={calendarChange} timezone={timezone} onUpdate={() => onCalendarChange(state.entry!, "update")} onKeep={() => onCalendarChange(state.entry!, "keep")} />
       ) : null}
-      <Field label="Project" error={errors.project}>
+      <Field label="Projekt" error={errors.project}>
         <Combobox
           options={options}
           value={projectId}
-          placeholder="Search projects"
+          placeholder="Projekte suchen"
           onChange={(id) => {
             setProjectId(id);
             setTaskId(taskForProject(projects.find((x) => x.id === id), taskId));
@@ -180,7 +180,7 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
           action={
             create?.canCreate
               ? {
-                  label: () => "New project",
+                  label: () => "Neues Projekt",
                   onSelect: () =>
                     create.openProject({
                       onCreated: (p) => {
@@ -195,17 +195,17 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
           }
         />
       </Field>
-      <Field label="Task" error={errors.task}>
-        <TaskPicker project={project ?? null} value={taskId} placeholder="Choose a task" onChange={setTaskId} />
+      <Field label="Aufgabe" error={errors.task}>
+        <TaskPicker project={project ?? null} value={taskId} placeholder="Aufgabe wählen" onChange={setTaskId} />
       </Field>
       <div className={styles.dialogRow}>
-        <Field label="Date" error={errors.date}>
+        <Field label="Datum" error={errors.date}>
           <Input type="date" value={date} required onChange={(e) => setDate(e.target.value)} />
         </Field>
         <Field
-          label="Duration"
+          label="Dauer"
           error={errors.duration}
-          hint={long ? `Imported entry over 24 hours. Up to ${formatDuration(maxMinutes)}.` : undefined}
+          hint={long ? `Importierter Eintrag über 24 Stunden. Bis zu ${formatDuration(maxMinutes)}.` : undefined}
         >
           <Input
             value={duration}
@@ -216,23 +216,23 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
             onChange={(e) => setDuration(e.target.value)}
           />
         </Field>
-        <Field label="Start time" error={errors.start}>
+        <Field label="Startzeit" error={errors.start}>
           <Input type="time" step={900} value={start} onChange={(e) => setStart(e.target.value)} />
         </Field>
       </div>
       <AsanaTaskPicker projectId={projectId} value={asana} onChange={(t) => (setAsana(t), setAsanaTouched(true))} note={note} onNote={setNote} />
-      <Field label="Note" error={errors.note}>
+      <Field label="Notiz" error={errors.note}>
         <Textarea rows={3} value={note} onChange={(e) => setNote(e.target.value)} />
       </Field>
-      {canSetBillable ? <Check label="Billable" checked={shownBillable} onChange={setBillable} /> : null}
+      {canSetBillable ? <Check label="Abrechenbar" checked={shownBillable} onChange={setBillable} /> : null}
       <div className={styles.dialogFooter}>
         {state.entry ? (
           <div className={styles.dialogSecondary}>
             <Button variant="dangerQuiet" onClick={() => onDelete(state.entry!)}>
-              Delete
+              Löschen
             </Button>
             <IconButton
-              label="Duplicate entry"
+              label="Eintrag duplizieren"
               icon={<IconDuplicate />}
               onClick={() => {
                 const values = read();
@@ -243,10 +243,10 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
         ) : null}
         <div className={styles.dialogPrimary}>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button type="submit" variant="primary">
-            Save
+            Speichern
           </Button>
         </div>
       </div>
@@ -263,14 +263,14 @@ function CalendarChangeNotice({ change, timezone, onUpdate, onKeep }: { change: 
     <div className={styles.changeNotice} role="status">
       <IconNoticeSoon size={16} aria-hidden="true" />
       <p>
-        Calendar event changed: now {weekdayShort(s.date)} {Number(s.date.slice(8, 10))}, {clock(s.minutes)} to {clock(end)}. Update the entry?
+        Kalendertermin geändert: jetzt {weekdayShort(s.date)} {Number(s.date.slice(8, 10))}, {clock(s.minutes)} bis {clock(end)}. Eintrag aktualisieren?
       </p>
       <div className={styles.changeActions}>
         <Button size="sm" variant="secondary" onClick={onKeep}>
-          Keep
+          Beibehalten
         </Button>
         <Button size="sm" variant="primary" onClick={onUpdate}>
-          Update entry
+          Eintrag aktualisieren
         </Button>
       </div>
     </div>
@@ -294,9 +294,13 @@ function BilledNote({ slug, entryId }: { slug: string; entryId: string }) {
   const locked = mark.state !== "draft";
   return (
     <p className={styles.billedNote} role="note">
-      {locked ? "Billed on invoice " : "On draft invoice "}
+      {locked ? "Auf Rechnung verbucht: " : "Auf Rechnungsentwurf: "}
       {mark.invoiceId ? <a href={`/w/${slug}/invoices/${mark.invoiceId}`}>{mark.number}</a> : mark.number}.
-      {locked ? (mark.canRemove ? " Remove it from the invoice to change it." : " An owner or admin can remove it from the invoice.") : " Sending the invoice locks it."}
+      {locked
+        ? mark.canRemove
+          ? " Entfern den Eintrag von der Rechnung, um ihn zu ändern."
+          : " Ein Inhaber oder Administrator kann den Eintrag von der Rechnung entfernen."
+        : " Nach dem Versand der Rechnung ist der Eintrag gesperrt."}
       {locked && mark.canRemove ? (
         <button
           type="button"
@@ -307,7 +311,7 @@ function BilledNote({ slug, entryId }: { slug: string; entryId: string }) {
             });
           }}
         >
-          Remove from invoice
+          Von Rechnung entfernen
         </button>
       ) : null}
     </p>

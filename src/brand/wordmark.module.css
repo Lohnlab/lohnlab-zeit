@@ -11,24 +11,25 @@
   object-fit: contain;
 }
 
-.dark {
+/* Must beat `.wordmark img` (0,1,1), otherwise both marks show stacked in light mode. */
+.wordmark .dark {
   display: none;
 }
 
-:global(:root[data-theme="dark"]) .dark {
+:global(:root[data-theme="dark"]) .wordmark .dark {
   display: block;
 }
 
-:global(:root[data-theme="dark"]) .light {
+:global(:root[data-theme="dark"]) .wordmark .light {
   display: none;
 }
 
 @media (prefers-color-scheme: dark) {
-  :global(:root:not([data-theme="light"])) .dark {
+  :global(:root:not([data-theme="light"])) .wordmark .dark {
     display: block;
   }
 
-  :global(:root:not([data-theme="light"])) .light {
+  :global(:root:not([data-theme="light"])) .wordmark .light {
     display: none;
   }
 }

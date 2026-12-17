@@ -56,11 +56,11 @@ export function QuickEntry({
   function submit(e: FormEvent) {
     e.preventDefault();
     const next: typeof errors = {};
-    if (!project) next.project = "Choose a project.";
-    else if (!taskId || !tasks.some((t) => t.id === taskId)) next.project = "Choose a task.";
+    if (!project) next.project = "Bitte wähl ein Projekt.";
+    else if (!taskId || !tasks.some((t) => t.id === taskId)) next.project = "Bitte wähl eine Aufgabe.";
     const parsed = parseDuration(duration);
     if (!parsed.ok) next.duration = parsed.error;
-    if (notesRequired && note.trim() === "") next.note = "Add a note.";
+    if (notesRequired && note.trim() === "") next.note = "Bitte gib eine Notiz ein.";
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsed.ok || !project || !taskId) {
       if (next.duration) durationRef.current?.focus();
@@ -78,14 +78,14 @@ export function QuickEntry({
   const error = errors.project ?? errors.duration ?? errors.note;
 
   return (
-    <form className={styles.quick} onSubmit={submit} aria-label="Quick entry" noValidate>
+    <form className={styles.quick} onSubmit={submit} aria-label="Schnellerfassung" noValidate>
       <div className={styles.quickFields}>
         <div className={styles.quickProject}>
           <Combobox
-            aria-label="Project"
+            aria-label="Projekt"
             options={projectOptions(projects)}
             value={projectId}
-            placeholder="Project"
+            placeholder="Projekt"
             aria-invalid={errors.project ? true : undefined}
             onChange={(id) => {
               onProjectChange(id, taskForProject(projects.find((x) => x.id === id), taskId));
@@ -94,14 +94,14 @@ export function QuickEntry({
             }}
             action={
               create?.canCreate
-                ? { label: () => "New project", onSelect: () => create.openProject({ onCreated: (p) => void onProjectCreated?.(p.id) }) }
+                ? { label: () => "Neues Projekt", onSelect: () => create.openProject({ onCreated: (p) => void onProjectCreated?.(p.id) }) }
                 : undefined
             }
           />
         </div>
         <div className={styles.quickTask}>
           <TaskPicker
-            aria-label="Task"
+            aria-label="Aufgabe"
             project={project}
             value={taskId}
             onChange={(id) => {
@@ -113,7 +113,7 @@ export function QuickEntry({
         <div className={styles.quickDuration}>
           <Input
             ref={durationRef}
-            aria-label="Duration"
+            aria-label="Dauer"
             placeholder="1:30"
             inputMode="decimal"
             autoComplete="off"
@@ -128,8 +128,8 @@ export function QuickEntry({
         </div>
         <div className={styles.quickNote}>
           <Input
-            aria-label="Note"
-            placeholder={notesRequired ? "Note" : "Note (optional)"}
+            aria-label="Notiz"
+            placeholder={notesRequired ? "Notiz" : "Notiz (optional)"}
             autoComplete="off"
             value={note}
             aria-invalid={errors.note ? true : undefined}
@@ -140,7 +140,7 @@ export function QuickEntry({
           />
         </div>
         <Button type="submit" variant="secondary" className={styles.quickSubmit}>
-          Add to {dayTitle(date).split(",")[0]}
+          Auf {dayTitle(date).split(",")[0]} buchen
         </Button>
       </div>
       <AsanaTaskPicker compact projectId={projectId} value={asana} onChange={setAsana} note={note} onNote={setNote} />

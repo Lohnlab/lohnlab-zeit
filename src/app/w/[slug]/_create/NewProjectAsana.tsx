@@ -19,7 +19,7 @@ export function NewProjectAsana({ slug, chosen, onChange }: { slug: string; chos
     let live = true;
     listAsanaProjects(slug).then(
       (r) => live && (r.ok ? setProjects(r.projects) : setError(r.error)),
-      () => live && setError("Could not reach the server. Try again."),
+      () => live && setError("Der Server war nicht erreichbar. Bitte erneut versuchen."),
     );
     return () => {
       live = false;
@@ -30,17 +30,17 @@ export function NewProjectAsana({ slug, chosen, onChange }: { slug: string; chos
     [projects, chosen],
   );
   if (error) return <p className={styles.hint}>{error}</p>;
-  const name = (gid: string) => projects?.find((p) => p.gid === gid)?.name ?? "Asana project";
+  const name = (gid: string) => projects?.find((p) => p.gid === gid)?.name ?? "Asana-Projekt";
   return (
     <div className={styles.asana}>
       <Combobox
-        aria-label="Add an Asana project"
+        aria-label="Asana-Projekt hinzufügen"
         options={options}
         value={null}
         onChange={(gid) => onChange([...chosen, gid])}
-        placeholder={projects ? "Search Asana projects" : "Reading Asana projects"}
+        placeholder={projects ? "Asana-Projekte suchen" : "Asana-Projekte werden gelesen"}
         disabled={!projects}
-        emptyText="No Asana project matches."
+        emptyText="Kein Asana-Projekt passt."
       />
       {chosen.length ? (
         <ul className={styles.asanaList}>
@@ -48,12 +48,12 @@ export function NewProjectAsana({ slug, chosen, onChange }: { slug: string; chos
             <li key={gid}>
               <AsanaMark size={14} />
               <span>{name(gid)}</span>
-              <IconButton size="sm" label={`Remove ${name(gid)}`} icon={<IconClose />} onClick={() => onChange(chosen.filter((g) => g !== gid))} />
+              <IconButton size="sm" label={`${name(gid)} entfernen`} icon={<IconClose />} onClick={() => onChange(chosen.filter((g) => g !== gid))} />
             </li>
           ))}
         </ul>
       ) : null}
-      <p className={styles.hint}>Their open tasks become choices on entries for this project.</p>
+      <p className={styles.hint}>Offene Aufgaben daraus werden Auswahlmöglichkeiten auf Einträgen für dieses Projekt.</p>
     </div>
   );
 }

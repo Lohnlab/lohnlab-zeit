@@ -23,7 +23,7 @@ import { feeSourceWord, feeWord, ProjectStatusLabel } from "./status";
 import styles from "./budget.module.css";
 
 function longDate(d: string): string {
-  return new Date(`${d}T00:00:00Z`).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
+  return new Date(`${d}T00:00:00Z`).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric", year: "numeric" });
 }
 
 export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; row: ProjectReportRow; canEdit: boolean; seesCost: boolean }) {
@@ -35,10 +35,10 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
   const expected = row.budgetMinutes !== null && row.scheduleShare !== null ? Math.round(row.budgetMinutes * row.scheduleShare) : null;
   const label =
     row.budgetMinutes === null
-      ? `${hours(row.usedMinutes)} hours used`
-      : `${hours(row.usedMinutes)} of ${hours(row.budgetMinutes)} hours used` +
-        (row.scheduleShare !== null ? `, ${percent(row.scheduleShare)} of the schedule elapsed` : "") +
-        (row.projection && row.projection.minutes > row.usedMinutes ? `, ${hours(row.projection.minutes)} projected at the end date` : "");
+      ? `${hours(row.usedMinutes)} Stunden erfasst`
+      : `${hours(row.usedMinutes)} von ${hours(row.budgetMinutes)} Stunden erfasst` +
+        (row.scheduleShare !== null ? `, ${percent(row.scheduleShare)} des Zeitplans vergangen` : "") +
+        (row.projection && row.projection.minutes > row.usedMinutes ? `, ${hours(row.projection.minutes)} zum Enddatum prognostiziert` : "");
 
   async function useEstimate() {
     if (!row.estimate) return;
@@ -49,12 +49,12 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
       source: "estimated",
       startsOn: row.startsOn ?? "",
       endsOn: row.endsOn ?? "",
-      note: "Estimate from the fee accepted",
-    }).catch(() => ({ ok: false as const, error: "Could not reach the server. Try again." }));
+      note: "Schätzung aus der Gebühr übernommen",
+    }).catch(() => ({ ok: false as const, error: "Der Server war nicht erreichbar. Bitte erneut versuchen." }));
     setUsing(false);
     if (!r.ok) toast.show({ message: r.error, tone: "error" });
     else {
-      toast.show({ message: `Hours budget set to ${hoursShort(row.estimate.minutes)}.` });
+      toast.show({ message: `Stundenbudget auf ${hoursShort(row.estimate.minutes)} gesetzt.` });
       router.refresh();
     }
   }
@@ -68,13 +68,13 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
             {hoursShort(row.usedMinutes)}
           </Link>
           <span className={styles.summaryOf}>
-            {row.budgetMinutes !== null ? ` of ${hoursShort(row.budgetMinutes)} hours` : " hours to date"}
+            {row.budgetMinutes !== null ? ` von ${hoursShort(row.budgetMinutes)} Stunden` : " Stunden bisher"}
           </span>
           {row.budgetSource === "estimated" ? (
-            <Tooltip label="Estimated from the fee. Edit the budget to confirm it.">
+            <Tooltip label="Aus der Gebühr geschätzt. Budget bearbeiten, um es zu bestätigen.">
               <span className={styles.estimated} tabIndex={0}>
                 {" "}
-                estimated
+                geschätzt
               </span>
             </Tooltip>
           ) : null}
@@ -84,34 +84,34 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
         ) : row.estimate && canEdit ? (
           <span className={styles.estimate}>
             <span>
-              About {hoursShort(row.estimate.minutes)} hours at {money(row.estimate.rate.rateCents)} an hour ({estimateRateLabel(row.estimate.rate)})
+              Etwa {hoursShort(row.estimate.minutes)} Stunden zu {money(row.estimate.rate.rateCents)} pro Stunde ({estimateRateLabel(row.estimate.rate)})
             </span>
             <button type="button" className={styles.use} onClick={useEstimate} disabled={using}>
-              Use {hoursShort(row.estimate.minutes)} hours
+              {hoursShort(row.estimate.minutes)} Stunden übernehmen
             </button>
           </span>
         ) : null}
       </div>
       <dl className={styles.figures}>
         <div>
-          <dt>Dates</dt>
+          <dt>Daten</dt>
           <dd>
-            {row.startsOn ? longDate(row.startsOn) : "No start"} to {row.endsOn ? longDate(row.endsOn) : "no end"}
+            {row.startsOn ? longDate(row.startsOn) : "Kein Start"} bis {row.endsOn ? longDate(row.endsOn) : "kein Ende"}
           </dd>
         </div>
         <div>
           <dt>{feeWord(row.type)}</dt>
-          <dd>{row.feeCents !== null ? money(row.feeCents) : <span className={styles.noBudget}>None</span>}</dd>
+          <dd>{row.feeCents !== null ? money(row.feeCents) : <span className={styles.noBudget}>Keine</span>}</dd>
         </div>
         {row.feePerHourCents !== null ? (
           <div>
-            <dt>Fee per hour, {feeSourceWord(row.feeSource).toLowerCase()}</dt>
+            <dt>Gebühr pro Stunde, {feeSourceWord(row.feeSource).toLowerCase()}</dt>
             <dd>{money(row.feePerHourCents)}</dd>
           </div>
         ) : null}
         {seesCost && row.marginCents !== null ? (
           <div>
-            <dt>Margin</dt>
+            <dt>Marge</dt>
             <dd className={row.marginCents < 0 ? reports.negative : undefined}>{money(row.marginCents)}</dd>
           </div>
         ) : null}
@@ -126,7 +126,7 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
             setEditing(true);
           }}
         >
-          Edit budget
+          Budget bearbeiten
         </Button>
       ) : null}
       {editing ? (

@@ -28,12 +28,12 @@ function utc(date: string): Date {
 }
 
 function md(date: string): string {
-  return utc(date).toLocaleDateString("en-US", { timeZone: "UTC", month: "short", day: "numeric" });
+  return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", month: "short", day: "numeric" });
 }
 
 /** "November 2026", or a week as "Nov 30 to Dec 6, 2026". */
 export function periodLabel(period: Period, from: string, to: string): string {
-  if (period === "month") return utc(from).toLocaleDateString("en-US", { timeZone: "UTC", month: "long", year: "numeric" });
+  if (period === "month") return utc(from).toLocaleDateString("de-DE", { timeZone: "UTC", month: "long", year: "numeric" });
   if (from.slice(0, 4) !== to.slice(0, 4)) return `${md(from)}, ${from.slice(0, 4)} to ${md(to)}, ${to.slice(0, 4)}`;
   if (from.slice(0, 7) === to.slice(0, 7)) return `${md(from)} to ${Number(to.slice(8))}, ${to.slice(0, 4)}`;
   return `${md(from)} to ${md(to)}, ${to.slice(0, 4)}`;
@@ -41,7 +41,7 @@ export function periodLabel(period: Period, from: string, to: string): string {
 
 /** "Tue, Nov 4". */
 export function shortDate(date: string): string {
-  return utc(date).toLocaleDateString("en-US", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
+  return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 }
 
 /** Typed dollars as cents: "12", "$1,204.50" and "0.5" read; anything else is null. */
@@ -62,7 +62,7 @@ export function parseUnits(text: string): number | null {
 
 /** Cents as dollars with cents: 2975 is "$29.75", 123456 is "$1,234.56". */
 export function dollars(cents: number): string {
-  const text = `$${(Math.abs(cents) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const text = `$${(Math.abs(cents) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
   return cents < 0 ? `-${text}` : text;
 }
 
@@ -70,7 +70,7 @@ export function dollars(cents: number): string {
 export function unitPrice(cents: number): string {
   const whole = Math.round(cents * 100) / 100;
   const digits = Number.isInteger(whole) ? 2 : Number.isInteger(whole * 10) ? 3 : 4;
-  return `$${(whole / 100).toLocaleString("en-US", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  return `$${(whole / 100).toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
 }
 
 /** The amount of a unit expense, as the database rounds it. */
@@ -85,7 +85,7 @@ export function unitPlural(unit: string): string {
 
 /** "42.5 miles", "1 mile". */
 export function unitText(units: number, unit: string): string {
-  const n = units.toLocaleString("en-US", { maximumFractionDigits: 2 });
+  const n = units.toLocaleString("de-DE", { maximumFractionDigits: 2 });
   return `${n} ${units === 1 ? unit : unitPlural(unit)}`;
 }
 

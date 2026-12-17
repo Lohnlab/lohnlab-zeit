@@ -31,10 +31,10 @@ export type ProjectFormValues = {
 };
 
 export const ROLLOVER_OPTIONS = [
-  { value: "0", label: "None" },
-  { value: "1", label: "1 month" },
-  { value: "2", label: "2 months" },
-  { value: "3", label: "3 months" },
+  { value: "0", label: "Keine" },
+  { value: "1", label: "1 Monat" },
+  { value: "2", label: "2 Monate" },
+  { value: "3", label: "3 Monate" },
 ];
 
 function thisMonth(): string {
@@ -133,7 +133,7 @@ export function ProjectDialog({
           }
           return r;
         },
-        { success: "Project saved.", onOk: onClose, onError: setError },
+        { success: "Projekt gespeichert.", onOk: onClose, onError: setError },
       );
       return;
     }
@@ -145,7 +145,7 @@ export function ProjectDialog({
           terms: type === "retainer" ? { startMonth, monthlyHours, monthlyFee, rolloverMonths: Number(rollover) } : undefined,
         }),
       {
-        success: `Created ${name.trim()}.`,
+        success: `${name.trim()} angelegt.`,
         onOk: (r) => {
           onClose();
           router.push(`/w/${slug}/projects/${r.id}`);
@@ -159,14 +159,14 @@ export function ProjectDialog({
     <Dialog
       open={open}
       onClose={onClose}
-      title={editing ? "Edit project" : "New project"}
+      title={editing ? "Projekt bearbeiten" : "Neues Projekt"}
       footer={
         <>
           <Button variant="quiet" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="project-form" loading={pending}>
-            {editing ? "Save project" : "Create project"}
+            {editing ? "Projekt speichern" : "Projekt anlegen"}
           </Button>
         </>
       }
@@ -179,19 +179,19 @@ export function ProjectDialog({
           save();
         }}
       >
-        <Field label="Client">
+        <Field label="Kunde">
           <Select
             value={clientId}
             onChange={(e) => setClientId(e.target.value)}
-            placeholder="Choose a client"
+            placeholder="Kunde wählen"
             options={clientOptions}
           />
         </Field>
-        <Field label="Project name">
+        <Field label="Projektname">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
         {!editing ? (
-          <Field label="Type">
+          <Field label="Typ">
             <Select
               value={type}
               onChange={(e) => setType(e.target.value as ProjectType)}
@@ -200,14 +200,14 @@ export function ProjectDialog({
           </Field>
         ) : typeChangeable ? (
           <Field
-            label="Type"
+            label="Typ"
             hint={
               type === project?.type
                 ? undefined
                 : type === "retainer"
-                  ? "Add its monthly hours and fee on the Terms tab after saving."
+                  ? "Trag nach dem Speichern monatliche Stunden und Honorar auf dem Tab Konditionen ein."
                   : project?.type === "retainer"
-                    ? "Its retainer terms stay on record but no longer count."
+                    ? "Die Retainer-Konditionen bleiben gespeichert, zählen aber nicht mehr."
                     : undefined
             }
           >
@@ -222,18 +222,18 @@ export function ProjectDialog({
         {type === "retainer" && !editing ? (
           <>
             <div className={styles.formRow}>
-              <Field label="Monthly hours">
+              <Field label="Monatliche Stunden">
                 <Input value={monthlyHours} onChange={(e) => setMonthlyHours(e.target.value)} inputMode="decimal" placeholder="20" />
               </Field>
-              <Field label="Monthly fee" hint="Optional.">
-                <Input value={monthlyFee} onChange={(e) => setMonthlyFee(e.target.value)} inputMode="decimal" placeholder="$0.00" />
+              <Field label="Monatliches Honorar" hint="Optional.">
+                <Input value={monthlyFee} onChange={(e) => setMonthlyFee(e.target.value)} inputMode="decimal" placeholder="0,00 €" />
               </Field>
             </div>
             <div className={styles.formRow}>
-              <Field label="Start month">
+              <Field label="Startmonat">
                 <Input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} />
               </Field>
-              <Field label="Rollover" hint="Unused hours added to later months.">
+              <Field label="Übertrag" hint="Nicht genutzte Stunden werden auf spätere Monate angerechnet.">
                 <Select value={rollover} onChange={(e) => setRollover(e.target.value)} options={ROLLOVER_OPTIONS} />
               </Field>
             </div>
@@ -243,9 +243,9 @@ export function ProjectDialog({
         {dated ? <BudgetFields type={type as "fixed_fee" | "hourly"} values={budget} onChange={setBudget} rate={rate} idPrefix="project-budget" /> : null}
 
         {editing && groups && groups.all.length ? (
-          <Field label="Project groups">
+          <Field label="Projektgruppen">
             <InlineChecks
-              label="Project groups"
+              label="Projektgruppen"
               items={groups.all.filter((g) => !g.archived || groupIds.includes(g.id)).map((g) => ({ id: g.id, label: g.name, color: g.color }))}
               chosen={groupIds}
               onChange={setGroupIds}
@@ -253,7 +253,7 @@ export function ProjectDialog({
           </Field>
         ) : null}
         {editing && teams && teams.all.length ? (
-          <Field label="Teams" hint="Each team's people can log time here, and people added to the team later too.">
+          <Field label="Teams" hint="Personen jedes Teams können hier Zeit buchen, auch nachträglich hinzugefügte Personen.">
             <InlineChecks
               label="Teams"
               items={teams.all.filter((t) => !t.archived || teamIds.includes(t.id)).map((t) => ({ id: t.id, label: t.name, color: t.color }))}
@@ -264,8 +264,8 @@ export function ProjectDialog({
         ) : null}
 
         <Check
-          label="Open to the whole workspace"
-          hint="Anyone in the workspace can log time here, not only the people assigned."
+          label="Für den gesamten Workspace offen"
+          hint="Jede Person im Workspace kann hier Zeit buchen, nicht nur zugewiesene Personen."
           checked={openToAll}
           onChange={setOpenToAll}
         />

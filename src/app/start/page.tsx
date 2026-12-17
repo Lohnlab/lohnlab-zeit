@@ -38,8 +38,8 @@ export default async function StartPage() {
         {canCreate ? (
           <>
             <div className={styles.intro}>
-              <h1 className={styles.title}>Create a workspace</h1>
-              <p className={styles.lede}>A workspace holds one agency&apos;s clients, projects and team.</p>
+              <h1 className={styles.title}>Workspace anlegen</h1>
+              <p className={styles.lede}>Ein Workspace enthält die Kunden, Projekte und das Team einer Agentur.</p>
             </div>
             <div className={styles.card}>
               <StartForm />
@@ -47,19 +47,19 @@ export default async function StartPage() {
           </>
         ) : (
           <div className={styles.intro}>
-            <h1 className={styles.title}>{session.memberships.length ? "Your workspaces" : "No workspace yet"}</h1>
+            <h1 className={styles.title}>{session.memberships.length ? "Deine Workspaces" : "Noch kein Workspace"}</h1>
             <p className={styles.lede}>
-              New workspaces are by invitation on this installation.
+              Neue Workspaces sind auf dieser Installation nur auf Einladung.
               {session.memberships.length
-                ? " Open one of your workspaces below."
-                : ` When someone invites ${session.email} to a workspace, sign in again to open it.`}
+                ? " Öffne unten einen deiner Workspaces."
+                : ` Wenn jemand ${session.email} in einen Workspace einlädt, melde dich erneut an, um ihn zu öffnen.`}
             </p>
           </div>
         )}
         {session.memberships.length > 0 ? (
           <section className={styles.section} aria-labelledby="your-workspaces">
             <h2 id="your-workspaces" className={styles.sectionTitle}>
-              Your workspaces
+              Deine Workspaces
             </h2>
             <ul className={styles.list}>
               {session.memberships.map((m) => (
@@ -74,10 +74,10 @@ export default async function StartPage() {
           </section>
         ) : null}
         <div className={styles.footer}>
-          <span>Signed in as {session.email}</span>
+          <span>Angemeldet als {session.email}</span>
           <form action="/auth/sign-out" method="post">
             <Button type="submit" variant="quiet" size="sm">
-              Sign out
+              Abmelden
             </Button>
           </form>
         </div>

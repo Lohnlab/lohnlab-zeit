@@ -77,8 +77,49 @@ describe("serveMcp", () => {
     };
     const read = await names(["reports:read"]);
     expect(read).toContain("list_time_entries");
+    expect(read).toContain("list_retainer_terms");
+    expect(read).toContain("report_retainers");
     expect(read).not.toContain("create_time_entry");
+    expect(read).not.toContain("create_retainer_project");
     expect(await names(["reports:read", "time:write"])).toContain("create_time_entry");
+    expect(await names(["reports:read", "projects:write"])).toContain("close_month");
+  });
+
+  it("runs an app tool through deps.runApp", async () => {
+    const calls: { name: string; args: unknown }[] = [];
+    const { d } = deps({ scopes: ["reports:read", "projects:write"] });
+    d.runApp = async (_id, name, args) => {
+      calls.push({ name, args });
+      return { ok: true, text: JSON.stringify({ id: "p1" }) };
+    };
+    const r = (await serveMcp(
+      post(rpc("tools/call", { name: "create_retainer_project", arguments: { client_id: "c1", name: "Retainer", start_month: "2026-01", monthly_hours: "40" } })),
+      d,
+    )).body as Body;
+    expect(r.result).toEqual({ content: [{ type: "text", text: '{"id":"p1"}' }] });
+    expect(calls).toEqual([
+      { name: "create_retainer_project", args: { client_id: "c1", name: "Retainer", start_month: "2026-01", monthly_hours: "40" } },
+    ]);
+  });
+
+  it("returns an app tool refusal as a tool error", async () => {
+    const { d } = deps({ scopes: ["reports:read", "projects:write"] });
+    d.runApp = async () => ({ ok: false, error: "This month is closed." });
+    const r = (await serveMcp(post(rpc("tools/call", { name: "close_month", arguments: { month: "2026-11" } })), d)).body as Body;
+    expect(r.result).toEqual({ content: [{ type: "text", text: "This month is closed." }], isError: true });
+  });
+
+  it("refuses an app tool when the token lacks its scope", async () => {
+    let ran = false;
+    const { d } = deps({ scopes: ["reports:read"] });
+    d.runApp = async () => {
+      ran = true;
+      return { ok: true, text: "{}" };
+    };
+    const r = (await serveMcp(post(rpc("tools/call", { name: "close_month", arguments: { month: "2026-11" } })), d)).body as Body;
+    expect(r.result?.isError).toBe(true);
+    expect(JSON.stringify(r.result)).toContain("projects:write");
+    expect(ran).toBe(false);
   });
 
   it("runs a tool as an /api/v2 request with the token, the account id and the arguments", async () => {

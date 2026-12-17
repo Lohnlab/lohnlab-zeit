@@ -20,16 +20,17 @@ describe("Connect an AI assistant", () => {
   });
 
   it("names a connection so the screen can list it", () => {
-    expect(connectionName("claude-code")).toBe("Claude Code connection");
-    expect(connectionName("other")).toBe("AI assistant connection");
+    expect(connectionName("claude-code")).toBe("Claude Code Verbindung");
+    expect(connectionName("other")).toBe("KI-Assistent Verbindung");
+    expect(isConnection("Cursor Verbindung")).toBe(true);
     expect(isConnection("Cursor connection")).toBe(true);
     expect(isConnection("Report agent")).toBe(false);
   });
 
   it("labels a connection's access from its scopes", () => {
-    expect(accessLabel(["reports:read"])).toBe("Read only");
-    expect(accessLabel(["reports:read", "rates:read", "time:write"])).toBe("Read, and log time, with rates");
-    expect(accessLabel(["reports:read", "time:write", "clients:write"])).toBe("Read and change");
+    expect(accessLabel(["reports:read"])).toBe("Nur lesen");
+    expect(accessLabel(["reports:read", "rates:read", "time:write"])).toBe("Lesen und Zeit erfassen, mit Sätzen");
+    expect(accessLabel(["reports:read", "time:write", "clients:write"])).toBe("Lesen und ändern");
   });
 
   it("writes setup text with the address and the token for each assistant", () => {

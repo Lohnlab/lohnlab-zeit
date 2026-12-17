@@ -7,7 +7,7 @@ import styles from "./asana-picker.module.css";
 /** A small Asana mark linking to an entry's task, opened in a new tab. */
 export function AsanaTaskLink({ task, size = 12, placement }: { task: { gid: string; name: string }; size?: number; placement?: "dayRow" }) {
   // Pointer and key events stop here, so the link never starts a drag or opens the entry around it.
-  const label = `Open Asana task ${task.name}`;
+  const label = `Asana-Aufgabe ${task.name} öffnen`;
   return (
     <Tooltip label={label} wrap>
       <a

@@ -58,7 +58,7 @@ describe("exchange", () => {
     expect(r.body).toMatchObject({ token_type: "Bearer", scope: "reports:read time:write" });
     expect(String(r.body.access_token)).toMatch(/^tt_/);
     expect(f.tokens).toHaveLength(1);
-    expect(f.tokens[0]).toMatchObject({ workspace_id: "w1", created_by: "m1", name: "Claude connection", scopes: ["reports:read", "time:write"] });
+    expect(f.tokens[0]).toMatchObject({ workspace_id: "w1", created_by: "m1", name: "Claude Verbindung", scopes: ["reports:read", "time:write"] });
     expect(f.tokens[0].token_hash).toBe(createHash("sha256").update(String(r.body.access_token)).digest("hex"));
   });
 

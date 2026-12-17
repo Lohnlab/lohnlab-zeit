@@ -4,6 +4,7 @@
 // itself, so a tool reads and writes exactly what the endpoint does, with the same scopes, roles,
 // row-level security, rate limits and audit log.
 
+import { appToolsFor } from "./app-tools";
 import { ROUTES, type Param, type Route } from "../harvest-api/routes";
 
 export type JsonSchema = {
@@ -108,7 +109,7 @@ export function toolDef(name: string): ToolDef | null {
 
 /** The tools a token with these scopes can call. A token without a tool's scope is not shown the tool. */
 export function toolsFor(scopes: readonly string[]): McpTool[] {
-  return TOOL_DEFS.filter((d) => scopes.includes(d.route.scope)).map((d) => d.tool);
+  return [...TOOL_DEFS.filter((d) => scopes.includes(d.route.scope)).map((d) => d.tool), ...appToolsFor(scopes)];
 }
 
 export type ToolRequest = { method: Route["method"]; path: string; query: [string, string][]; body: Record<string, unknown> | null };

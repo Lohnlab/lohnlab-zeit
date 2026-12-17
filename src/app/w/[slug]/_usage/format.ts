@@ -4,7 +4,7 @@ export { formatTokens } from "@/domain/usage/prices";
 
 /** Cents per million tokens as dollars, cents always and up to 4 decimals when needed: 300 is "$3.00", 12.5 is "$0.125", 0.5 is "$0.005". */
 export function perMillion(cents: number): string {
-  return `$${(cents / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  return `$${(cents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
 }
 
 /** A typed dollar price per million tokens ("3", "$0.30", "0.015") as cents, or null. */
@@ -28,7 +28,7 @@ export function parseCount(text: string): number | null {
 export function aiMoney(cents: number): string {
   const dollars = cents / 100;
   if (dollars !== 0 && Math.abs(dollars) < 0.01) return "<$0.01";
-  return `$${dollars.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  return `$${dollars.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 }
 
 export type UsageFilter = { from: string; to: string; project?: string | null; client?: string | null; model?: string | null };

@@ -52,7 +52,7 @@ export function idempotencyKey(noticeId: string, memberId: string): string {
 }
 
 function months(n: number | null): string {
-  return n === null ? "" : `${n} ${n === 1 ? "month" : "months"}`;
+  return n === null ? "" : `${n} ${n === 1 ? "Monat" : "Monate"}`;
 }
 
 /** The subject and plain-text body for one notice. */
@@ -64,37 +64,37 @@ export function noticeEmail(n: NoticeEmailInput): { subject: string; text: strin
   let lines: string[];
   switch (n.kind) {
     case "contract_notice_deadline":
-      subject = `Notice due by ${due}: ${who}`;
+      subject = `Kündigungsfrist bis ${due}: ${who}`;
       lines =
         n.renewal === "auto"
           ? [
-              `The contract for ${who} ends on ${end} and renews automatically for ${months(n.renewalTermMonths)} unless notice is given by ${due}.`,
-              "Decide: let it renew, renegotiate, or give notice that it ends.",
+              `Der Vertrag für ${who} endet am ${end} und verlängert sich automatisch um ${months(n.renewalTermMonths)}, sofern bis ${due} nicht gekündigt wird.`,
+              "Entscheide: verlängern lassen, nachverhandeln oder kündigen.",
             ]
           : [
-              `The contract for ${who} ends on ${end}. Notice is due by ${due}.`,
-              "Decide: agree on a renewal with the client, or give notice that it ends.",
+              `Der Vertrag für ${who} endet am ${end}. Die Kündigungsfrist endet am ${due}.`,
+              "Entscheide: mit dem Kunden eine Verlängerung vereinbaren oder kündigen.",
             ];
       break;
     case "contract_ending":
-      subject = `Contract ends on ${end}: ${who}`;
+      subject = `Vertrag endet am ${end}: ${who}`;
       lines =
         n.renewal === "none"
-          ? [`The contract for ${who} ends on ${end} and does not renew.`, "Decide: offer a new contract, or let it end."]
-          : [`The contract for ${who} ends on ${end}. No renewal is recorded.`, "Decide: record the renewal, or let it end."];
+          ? [`Der Vertrag für ${who} endet am ${end} und verlängert sich nicht.`, "Entscheide: neuen Vertrag anbieten oder auslaufen lassen."]
+          : [`Der Vertrag für ${who} endet am ${end}. Es ist keine Verlängerung hinterlegt.`, "Entscheide: Verlängerung erfassen oder auslaufen lassen."];
       break;
     case "contract_expired":
-      subject = `Contract ended on ${end}: ${who}`;
+      subject = `Vertrag endete am ${end}: ${who}`;
       lines = [
-        `The contract for ${who} ended on ${end}, and no later contract is recorded.`,
-        "Decide: record a renewal or a new contract, or archive the project.",
+        `Der Vertrag für ${who} endete am ${end}. Es ist kein späterer Vertrag hinterlegt.`,
+        "Entscheide: Verlängerung oder neuen Vertrag erfassen oder das Projekt archivieren.",
       ];
       break;
     case "contract_auto_renewed":
-      subject = `Contract renewed: ${who}`;
+      subject = `Vertrag verlängert: ${who}`;
       lines = [
-        `The contract for ${who} renewed automatically on ${due} for ${months(n.renewalTermMonths)}${end ? `, to ${end}` : ""}.`,
-        "Nothing to decide now. The next notice deadline is on the contract.",
+        `Der Vertrag für ${who} hat sich am ${due} automatisch um ${months(n.renewalTermMonths)}${end ? ` bis ${end}` : ""} verlängert.`,
+        "Jetzt ist nichts zu entscheiden. Die nächste Frist steht am Vertrag.",
       ];
       break;
     case "project_budget_80":
@@ -104,12 +104,12 @@ export function noticeEmail(n: NoticeEmailInput): { subject: string; text: strin
       lines = [
         n.body ?? "",
         n.kind === "project_end_date"
-          ? "Decide: move the end date, close the project, or agree on more work with the client."
-          : "Decide: raise the hours budget with a change of scope, or plan the remaining work within it.",
+          ? "Entscheide: Enddatum verschieben, Projekt schließen oder weiteres Arbeitspaket mit dem Kunden vereinbaren."
+          : "Entscheide: Stundenbudget bei Scope-Änderung erhöhen oder die Restarbeit darin planen.",
       ];
-      return { subject, text: [...lines, "", `Open the project: ${n.link}`, ""].join("\n") };
+      return { subject, text: [...lines, "", `Projekt öffnen: ${n.link}`, ""].join("\n") };
   }
-  return { subject, text: [...lines, "", `Open the contract: ${n.link}`, ""].join("\n") };
+  return { subject, text: [...lines, "", `Vertrag öffnen: ${n.link}`, ""].join("\n") };
 }
 
 /** A plain HTML version of the text: one paragraph per line and the link as a link. No images. */
@@ -117,10 +117,10 @@ export function noticeHtml(n: NoticeEmailInput): string {
   const { text } = noticeEmail(n);
   const paragraphs = text
     .split("\n")
-    .filter((l) => l.trim() !== "" && !l.startsWith("Open the contract: ") && !l.startsWith("Open the project: "))
+    .filter((l) => l.trim() !== "" && !l.startsWith("Vertrag öffnen: ") && !l.startsWith("Projekt öffnen: "))
     .map((l) => `<p style="margin:0 0 12px">${escapeHtml(l)}</p>`)
     .join("");
-  return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#1f201b">${paragraphs}<p style="margin:16px 0 0"><a href="${escapeHtml(n.link)}" style="color:#1f201b">${n.kind.startsWith("project_") ? "Open the project" : "Open the contract"}</a></p></body></html>`;
+  return `<!doctype html><html><body style="font-family:Arial,Helvetica,sans-serif;font-size:14px;line-height:20px;color:#1f201b">${paragraphs}<p style="margin:16px 0 0"><a href="${escapeHtml(n.link)}" style="color:#1f201b">${n.kind.startsWith("project_") ? "Projekt öffnen" : "Vertrag öffnen"}</a></p></body></html>`;
 }
 
 /** Sends one notice email to one workspace member. Without a provider it sends nothing. */

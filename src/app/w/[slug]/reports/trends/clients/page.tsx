@@ -8,7 +8,7 @@ import { param } from "../../_parts/format";
 import { ReportError } from "../../_parts/states";
 import { ClientHealth } from "./ClientHealth";
 
-export const metadata: Metadata = { title: "Client health" };
+export const metadata: Metadata = { title: "Kundenstatus" };
 
 export const instant = false;
 
@@ -18,6 +18,6 @@ export default async function ClientHealthPage({ params, searchParams }: PagePro
   const m = await requireMember(slug);
   if (!atLeast(m.role, "manager")) notFound();
   const result = await loadClientTrends(slug, parseRange(param(query.range)), param(query.rollup) === "1");
-  if (!result.ok) return <ReportError title="Client health" message={result.error} />;
+  if (!result.ok) return <ReportError title="Kundenstatus" message={result.error} />;
   return <ClientHealth slug={slug} role={m.role} trends={result.trends} />;
 }

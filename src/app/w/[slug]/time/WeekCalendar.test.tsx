@@ -38,14 +38,14 @@ function draw(entries: Entry[]) {
 describe("WeekCalendar entries over 24 hours", () => {
   it("draws an imported 30 hour entry in the No start row with its full duration, even when it has times", () => {
     draw([entry("long", 1800, 0)]);
-    const chip = screen.getByRole("button", { name: /over 24 hours/ });
-    expect(chip.getAttribute("aria-label")).toContain("30:00, no start time");
+    const chip = screen.getByRole("button", { name: /über 24 Stunden/ });
+    expect(chip.getAttribute("aria-label")).toContain("30:00, ohne Startzeit");
     expect(chip.textContent).toContain("30:00");
   });
 
   it("opens the entry on a click and never starts a drag", () => {
     const { onOpen, onChange } = draw([entry("long", 1800, null)]);
-    const chip = screen.getByRole("button", { name: /over 24 hours/ });
+    const chip = screen.getByRole("button", { name: /über 24 Stunden/ });
     fireEvent.pointerDown(chip, { button: 0, pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 10 });
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 60, clientY: 90 });
     fireEvent.pointerUp(window, { pointerId: 1, clientX: 60, clientY: 90 });
@@ -55,7 +55,7 @@ describe("WeekCalendar entries over 24 hours", () => {
 
   it("keeps an entry of 24 hours or less in the hour grid", () => {
     draw([entry("day", 60, 540)]);
-    expect(screen.getByRole("button", { name: /9:00 AM to 10:00 AM/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /9:00 AM bis 10:00 AM/ })).toBeTruthy();
   });
 });
 
@@ -64,7 +64,7 @@ describe("WeekCalendar Asana task link", () => {
 
   it("links the entry's Asana task in a new tab, for timed and untimed entries", () => {
     draw([withTask(540), { ...withTask(null), id: "b" }]);
-    const links = screen.getAllByRole("link", { name: "Open Asana task Draft the brief" });
+    const links = screen.getAllByRole("link", { name: "Asana-Aufgabe Draft the brief öffnen" });
     expect(links).toHaveLength(2);
     for (const link of links) {
       expect(link.getAttribute("href")).toBe("https://app.asana.com/0/0/1205");
@@ -75,14 +75,14 @@ describe("WeekCalendar Asana task link", () => {
 
   it("does not start a drag or open the entry from the link, and the entry opens with Enter", () => {
     const { onOpen, onChange } = draw([withTask(540)]);
-    const link = screen.getByRole("link", { name: "Open Asana task Draft the brief" });
+    const link = screen.getByRole("link", { name: "Asana-Aufgabe Draft the brief öffnen" });
     fireEvent.pointerDown(link, { button: 0, pointerId: 1, pointerType: "mouse", clientX: 10, clientY: 10 });
     fireEvent.pointerMove(window, { pointerId: 1, clientX: 60, clientY: 90 });
     fireEvent.pointerUp(window, { pointerId: 1, clientX: 60, clientY: 90 });
     fireEvent.keyDown(link, { key: "Enter" });
     expect(onChange).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
-    const block = screen.getByRole("button", { name: /9:00 AM to 10:00 AM/ });
+    const block = screen.getByRole("button", { name: /9:00 AM bis 10:00 AM/ });
     expect(block.tabIndex).toBe(0);
     fireEvent.keyDown(block, { key: "Enter" });
     expect(onOpen).toHaveBeenCalledTimes(1);

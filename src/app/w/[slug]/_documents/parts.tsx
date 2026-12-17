@@ -62,7 +62,7 @@ export function Timeline({ items }: { items: TimelineItem[] }) {
 
 function when(at: string): string {
   const d = new Date(at.length === 10 ? `${at}T12:00:00Z` : at);
-  return d.toLocaleString("en-US", at.length === 10 ? { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return d.toLocaleString("de-DE", at.length === 10 ? { month: "short", day: "numeric", year: "numeric", timeZone: "UTC" } : { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 /** A bar pinned at the bottom of the page while the sheet has unsaved changes. */

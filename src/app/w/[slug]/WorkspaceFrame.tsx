@@ -33,7 +33,7 @@ function AssistantButton() {
   if (!a) return null;
   return (
     <IconButton
-      label={a.open ? "Close assistant" : "Open assistant"}
+      label={a.open ? "Assistent schließen" : "Assistent öffnen"}
       icon={<IconAssistant />}
       shortcut={shortcut}
       tooltipSide="bottom"
@@ -97,12 +97,12 @@ export function WorkspaceFrame({
           <>
             <a href="/docs" target="_blank" rel="noopener" role="menuitem" className={className}>
               <IconDocs size={16} />
-              <span>Docs</span>
+              <span>Dokumentation</span>
             </a>
             {demo.signedIn ? null : (
               <Link href="/sign-in" role="menuitem" className={className}>
                 <IconSignIn size={16} />
-                <span>Sign in</span>
+                <span>Anmelden</span>
               </Link>
             )}
           </>
@@ -111,7 +111,7 @@ export function WorkspaceFrame({
           {calendarEnabled ? (
             <Link href={`/w/${props.workspace.slug}/calendar`} role="menuitem" className={className}>
               <GoogleMark size={16} />
-              <span>Google Calendar</span>
+              <span>Google Kalender</span>
             </Link>
           ) : null}
           <TimerWindowSetting className={className} />
@@ -119,11 +119,11 @@ export function WorkspaceFrame({
           {/* Every role creates its own API tokens; members reach the page only from here. */}
           <Link href={`/w/${props.workspace.slug}/settings/api-tokens`} role="menuitem" className={className}>
             <IconApiToken size={16} />
-            <span>API tokens</span>
+            <span>API-Token</span>
           </Link>
           <a href="/docs" target="_blank" rel="noopener" role="menuitem" className={className}>
             <IconDocs size={16} />
-            <span>Docs</span>
+            <span>Dokumentation</span>
           </a>
           {installAdmin ? (
             <Link href="/install" role="menuitem" className={className}>
@@ -133,11 +133,11 @@ export function WorkspaceFrame({
           ) : null}
           <button type="button" role="menuitem" className={className} onClick={() => setDialog("leave")}>
             <IconRemovePerson size={16} />
-            <span>Leave workspace</span>
+            <span>Workspace verlassen</span>
           </button>
           <button type="button" role="menuitem" className={className} onClick={() => setDialog("account")}>
             <IconDeleteAccount size={16} />
-            <span>Delete account</span>
+            <span>Konto löschen</span>
           </button>
         </>
         )

@@ -52,13 +52,13 @@ const STATUSES = ["active", "inactive", "all"] as const;
  * leaves its sentence out.
  */
 function clientStateMessage(name: string, active: boolean, projects: number, children = 0): string {
-  let text = `${name} is ${active ? "active" : "inactive"}.`;
-  if (projects > 0) text += ` ${projects} ${projects === 1 ? "project" : "projects"} ${active ? "restored" : "archived"}.`;
-  if (children > 0) text += ` ${children} child ${children === 1 ? "client" : "clients"} made ${active ? "active" : "inactive"}.`;
+  let text = `${name} ist ${active ? "aktiv" : "inaktiv"}.`;
+  if (projects > 0) text += ` ${projects} ${projects === 1 ? "Projekt" : "Projekte"} ${active ? "wiederhergestellt" : "archiviert"}.`;
+  if (children > 0) text += ` ${children} untergeordnete ${children === 1 ? "Kunde" : "Kunden"} ${active ? "aktiv gesetzt" : "inaktiv gesetzt"}.`;
   return text;
 }
 
-const byText = (a: string, b: string) => a.localeCompare(b, "en", { sensitivity: "base" });
+const byText = (a: string, b: string) => a.localeCompare(b, "de", { sensitivity: "base" });
 
 function sortClients(rows: ClientRow[], sort: string, dir: SortDir): ClientRow[] {
   const value = (r: ClientRow): number | string | null =>
@@ -122,7 +122,7 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
       onOk: (r) => {
         toast.show({
           message: clientStateMessage(row.name, active, r.projects, r.clients),
-          action: { label: "Undo", onClick: () => setActive({ ...row, archived: !active }, !active, children === true) },
+          action: { label: "Rückgängig", onClick: () => setActive({ ...row, archived: !active }, !active, children === true) },
         });
       },
       onError: (error) => {
@@ -165,38 +165,41 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
   const sizing = useColumnSizing("clients.list", specs);
   const sort = (col: string, dir: SortDir) => setView({ sort: col, dir });
   const openClient = (r: ClientRow) => router.push(`/w/${slug}/projects?client=${r.id}&status=all`);
-  const monthTitle = role === "manager" ? "Hours logged this month. On projects you do not manage, only your own hours." : "Hours logged this month by everyone.";
+  const monthTitle =
+    role === "manager"
+      ? "Gebuchte Stunden in diesem Monat. Bei Projekten ohne deine Verwaltung nur deine eigenen Stunden."
+      : "Gebuchte Stunden in diesem Monat von allen Personen.";
 
   return (
     <div className={styles.page} ref={pageRef}>
       <div className={styles.stickyHead} ref={headRef}>
         <div className={styles.headRow}>
-          <h1 className={styles.title}>Clients</h1>
+          <h1 className={styles.title}>Kunden</h1>
           <div className={styles.headActions}>
             <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openClient()}>
-              New client
+              Neuer Kunde
             </Button>
           </div>
         </div>
-        <div className={styles.toolbar} role="search" aria-label="Find clients">
-          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Search clients" placeholder="Search clients" />
+        <div className={styles.toolbar} role="search" aria-label="Kunden finden">
+          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Kunden suchen" placeholder="Kunden suchen" />
           <Tabs
-            aria-label="Client status"
+            aria-label="Kundenstatus"
             size="sm"
             value={status}
             onChange={(next) => setView({ status: next })}
             items={[
-              { value: "active", label: "Active", count: active.length },
-              { value: "inactive", label: "Inactive", count: inactive.length },
-              { value: "all", label: "All", count: matches.length },
+              { value: "active", label: "Aktiv", count: active.length },
+              { value: "inactive", label: "Inaktiv", count: inactive.length },
+              { value: "all", label: "Alle", count: matches.length },
             ]}
           />
           {hasChildren.size > 0 ? (
             <div className={styles.toolbarGroup}>
               <Switch
                 checked={view.tree === "1"}
-                text="Show as tree"
-                label="Show child clients under their parent"
+                text="Als Baum anzeigen"
+                label="Untergeordnete Kunden unter dem übergeordneten Kunden anzeigen"
                 disabled={view.sort !== "client"}
                 onChange={(v) => setView({ tree: v ? "1" : "0" })}
               />
@@ -204,29 +207,29 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           ) : null}
           <div className={styles.toolbarEnd}>
             <span className={styles.count} aria-live="polite">
-              {countText(shown.length, "client", "clients")}
+              {countText(shown.length, "Kunde", "Kunden")}
             </span>
           </div>
         </div>
       </div>
 
       {shown.length > 0 ? (
-        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="Clients">
+        <SizedTable sizing={sizing} cardClassName={tableStyles.scroller} className={`${tableStyles.table} ${tableStyles.clickable} ${styles.table}`} caption="Kunden">
           <thead>
             <tr>
-              <SortHead sizing={sizing} col="client" label="Client" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="client" label="Kunde" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
               <HeadCell sizing={sizing} col="status" label="Status">
                 Status
               </HeadCell>
-              <SortHead sizing={sizing} col="projects" label="Active projects" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <SortHead sizing={sizing} col="month" label="This month" title={monthTitle} numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              <SortHead sizing={sizing} col="last" label="Last entry" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
-              {seesFees ? <SortHead sizing={sizing} col="fees" label="Monthly fees" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
+              <SortHead sizing={sizing} col="projects" label="Aktive Projekte" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="month" label="Dieser Monat" title={monthTitle} numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              <SortHead sizing={sizing} col="last" label="Letzter Eintrag" firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} />
+              {seesFees ? <SortHead sizing={sizing} col="fees" label="Monatsgebühren" numeric firstDir="desc" sort={view.sort} dir={view.dir as SortDir} onSort={sort} /> : null}
               <HeadCell sizing={sizing} col="website" label="Website">
                 Website
               </HeadCell>
-              <HeadCell sizing={sizing} col="menu" label="Actions">
-                <span className="visually-hidden">Actions</span>
+              <HeadCell sizing={sizing} col="menu" label="Aktionen">
+                <span className="visually-hidden">Aktionen</span>
               </HeadCell>
             </tr>
           </thead>
@@ -248,10 +251,10 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                     <span className={styles.rowLogo}>
                       <Logo name={r.name} src={r.logoUrl} size={20} />
                     </span>
-                    <Tooltip label={r.parentId && r.depth === 0 ? `${r.name}, under ${nameOf.get(r.parentId) ?? ""}` : r.name} ifTruncated>
+                    <Tooltip label={r.parentId && r.depth === 0 ? `${r.name}, unter ${nameOf.get(r.parentId) ?? ""}` : r.name} ifTruncated>
                       <span className={styles.names} data-truncate="">
                         <span className={styles.primary}>{r.name}</span>
-                        {r.parentId && r.depth === 0 ? <span className={styles.secondary}>under {nameOf.get(r.parentId)}</span> : null}
+                        {r.parentId && r.depth === 0 ? <span className={styles.secondary}>unter {nameOf.get(r.parentId)}</span> : null}
                       </span>
                     </Tooltip>
                   </span>
@@ -260,13 +263,13 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                   <Switch
                     checked={!r.archived}
                     onChange={(next) => setActive(r, next)}
-                    label={`${r.name} is ${r.archived ? "inactive" : "active"}`}
-                    text={r.archived ? "Inactive" : "Active"}
+                    label={`${r.name} ist ${r.archived ? "inaktiv" : "aktiv"}`}
+                    text={r.archived ? "Inaktiv" : "Aktiv"}
                   />
                 </td>
                 <td {...sizing.cell("projects", tableStyles.numeric)}>
                   {r.activeProjects ? r.activeProjects : null}
-                  {r.archivedProjects ? <span className={styles.faint}>{r.activeProjects ? " " : ""}+{r.archivedProjects} archived</span> : null}
+                  {r.archivedProjects ? <span className={styles.faint}>{r.activeProjects ? " " : ""}+{r.archivedProjects} archiviert</span> : null}
                 </td>
                 <td {...sizing.cell("month", tableStyles.numeric)}>{r.monthMinutes > 0 ? formatHours(r.monthMinutes) : null}</td>
                 <td {...sizing.cell("last")}>
@@ -278,17 +281,17 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                 <td {...sizing.cell("website")}>{r.websiteDomain ? <span className={styles.muted}>{r.websiteDomain}</span> : null}</td>
                 <td {...sizing.cell("menu")}>
                   <RowMenu
-                    label={`Actions for ${r.name}`}
+                    label={`Aktionen für ${r.name}`}
                     items={[
                       ...(r.archived
                         ? []
-                        : [{ kind: "button" as const, label: "Add project", icon: <IconAdd size={16} />, onSelect: () => create?.openProject({ clientId: r.id }) }]),
-                      { kind: "link", label: "Show projects", href: `/w/${slug}/projects?client=${r.id}&status=all`, icon: <IconProjects size={16} /> },
-                      { kind: "link", label: "Contacts", href: `/w/${slug}/clients/${r.id}`, icon: <IconContacts size={16} /> },
-                      { kind: "button", label: "Edit", icon: <IconEdit size={16} />, onSelect: () => editing.start(r) },
+                        : [{ kind: "button" as const, label: "Projekt hinzufügen", icon: <IconAdd size={16} />, onSelect: () => create?.openProject({ clientId: r.id }) }]),
+                      { kind: "link", label: "Projekte anzeigen", href: `/w/${slug}/projects?client=${r.id}&status=all`, icon: <IconProjects size={16} /> },
+                      { kind: "link", label: "Kontakte", href: `/w/${slug}/clients/${r.id}`, icon: <IconContacts size={16} /> },
+                      { kind: "button", label: "Bearbeiten", icon: <IconEdit size={16} />, onSelect: () => editing.start(r) },
                       r.archived
-                        ? { kind: "button", label: "Make active", icon: <IconRestore size={16} />, onSelect: () => setActive(r, true) }
-                        : { kind: "button", label: "Make inactive", icon: <IconArchive size={16} />, onSelect: () => setActive(r, false) },
+                        ? { kind: "button", label: "Aktiv setzen", icon: <IconRestore size={16} />, onSelect: () => setActive(r, true) }
+                        : { kind: "button", label: "Inaktiv setzen", icon: <IconArchive size={16} />, onSelect: () => setActive(r, false) },
                     ]}
                   />
                 </td>
@@ -297,17 +300,17 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           </tbody>
         </SizedTable>
       ) : view.q ? (
-        <EmptyState title="No matching clients" description={`No client name matches "${view.q}".`} />
+        <EmptyState title="Keine passenden Kunden" description={"Kein Kundenname passt zu „" + view.q + "“."} />
       ) : status === "inactive" ? (
-        <EmptyState title="No inactive clients" description="Clients you make inactive are listed here and can be made active again." />
+        <EmptyState title="Keine inaktiven Kunden" description="Kunden, die du inaktiv setzt, erscheinen hier und können wieder aktiv gesetzt werden." />
       ) : (
         <EmptyState
-          title="No clients"
-          description="Add a client, then create its projects."
+          title="Keine Kunden"
+          description="Leg einen Kunden an und erstell anschließend dessen Projekte."
           footnote={<HelpTextLink topic="setUp" />}
           action={
             <Button variant="primary" size="sm" onClick={() => create?.openClient()}>
-              New client
+              Neuer Kunde
             </Button>
           }
         />
@@ -330,16 +333,16 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           open
           onClose={() => setAsking(null)}
           width="md"
-          title={asking.active ? `Make ${asking.row.name} active` : `Make ${asking.row.name} inactive`}
+          title={asking.active ? `${asking.row.name} aktiv setzen` : `${asking.row.name} inaktiv setzen`}
           description={
             asking.active
-              ? `${asking.children.length === 1 ? "1 child client is" : `${asking.children.length} child clients are`} inactive: ${asking.children.map((c) => c.name).join(", ")}. Making them active restores only the ones made inactive with ${asking.row.name}, and their projects archived with them.`
-              : `${asking.row.name} has ${asking.children.length === 1 ? "1 active child client" : `${asking.children.length} active child clients`}: ${asking.children.map((c) => c.name).join(", ")}. Making them inactive archives their active projects too.`
+              ? `${asking.children.length === 1 ? "1 untergeordneter Kunde ist" : `${asking.children.length} untergeordnete Kunden sind`} inaktiv: ${asking.children.map((c) => c.name).join(", ")}. Wenn du sie aktiv setzt, werden nur die Kunden wiederhergestellt, die zusammen mit ${asking.row.name} inaktiv gesetzt wurden, und die mit ihnen archivierten Projekte.`
+              : `${asking.row.name} hat ${asking.children.length === 1 ? "1 aktiven untergeordneten Kunden" : `${asking.children.length} aktive untergeordnete Kunden`}: ${asking.children.map((c) => c.name).join(", ")}. Wenn du sie inaktiv setzt, werden auch deren aktive Projekte archiviert.`
           }
           footer={
             <>
               <Button variant="quiet" onClick={() => setAsking(null)}>
-                Cancel
+                Abbrechen
               </Button>
               <Button
                 onClick={() => {
@@ -347,7 +350,7 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                   setAsking(null);
                 }}
               >
-                Only this client
+                Nur dieser Kunde
               </Button>
               <Button
                 variant="primary"
@@ -356,7 +359,7 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                   setAsking(null);
                 }}
               >
-                {asking.children.length === 1 ? "With 1 child client" : `With ${asking.children.length} child clients`}
+                {asking.children.length === 1 ? "Mit 1 untergeordnetem Kunden" : `Mit ${asking.children.length} untergeordneten Kunden`}
               </Button>
             </>
           }
@@ -403,7 +406,7 @@ function ClientDialog({
   const isParent = client ? rows.some((r) => r.parentId === client.id) : false;
   // A parent is a top-level client: one level deep only.
   const parentOptions = [
-    { value: "", label: "No parent" },
+    { value: "", label: "Kein übergeordneter Kunde" },
     ...rows
       .filter((r) => !r.parentId && r.id !== client?.id && (!r.archived || r.id === parentId))
       .map((r) => ({ value: r.id, label: r.name, leading: <Logo name={r.name} src={r.logoUrl} size={16} /> })),
@@ -439,10 +442,10 @@ function ClientDialog({
       {
         onOk: (r) => {
           if (r.missing) {
-            setNotice(`No icon found at ${r.missing}. Upload a logo instead.`);
+            setNotice(`Kein Symbol unter ${r.missing} gefunden. Lad stattdessen ein Logo hoch.`);
             return;
           }
-          toast(client ? "Client saved." : `Added ${name.trim()}.`);
+          toast(client ? "Kunde gespeichert." : `${name.trim()} hinzugefügt.`);
           onClose();
         },
         onError: setError,
@@ -456,21 +459,21 @@ function ClientDialog({
     setNotice(null);
     const data = new FormData();
     data.set("file", file);
-    run(() => uploadClientLogo(slug, client.id, data), { success: "Logo uploaded.", onError: setError });
+    run(() => uploadClientLogo(slug, client.id, data), { success: "Logo hochgeladen.", onError: setError });
   }
 
   const source =
     client?.logoUrl && client.logoSource === "fetched" && client.websiteDomain
-      ? `From ${client.websiteDomain}`
+      ? `Von ${client.websiteDomain}`
       : client?.logoUrl
-        ? "Uploaded image"
-        : "No logo";
+        ? "Hochgeladenes Bild"
+        : "Kein Logo";
 
   return (
     <Dialog
       open={open}
       onClose={onClose}
-      title={client ? "Edit client" : "Add client"}
+      title={client ? "Kunde bearbeiten" : "Kunde hinzufügen"}
       width="sm"
       footer={
         <div className={manageStyles.footerSplit}>
@@ -483,17 +486,17 @@ function ClientDialog({
                 onClose();
               }}
             >
-              {client.archived ? "Make active" : "Make inactive"}
+              {client.archived ? "Aktiv setzen" : "Inaktiv setzen"}
             </Button>
           ) : (
             <span />
           )}
           <div className={manageStyles.footerEnd}>
             <Button variant="quiet" onClick={onClose}>
-              Cancel
+              Abbrechen
             </Button>
             <Button variant="primary" type="submit" form="client-form" loading={pending}>
-              {client ? "Save client" : "Add client"}
+              {client ? "Kunde speichern" : "Kunde hinzufügen"}
             </Button>
           </div>
         </div>
@@ -507,10 +510,10 @@ function ClientDialog({
           save();
         }}
       >
-        <Field label="Client name">
+        <Field label="Kundenname">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
-        <Field label="Website" hint="The logo is this website's icon.">
+        <Field label="Website" hint="Das Logo ist das Symbol dieser Website.">
           <Input
             value={website}
             placeholder="example.com"
@@ -522,20 +525,20 @@ function ClientDialog({
         </Field>
         {canSetParent ? (
           <Field
-            label="Parent client"
+            label="Übergeordneter Kunde"
             hint={
               isParent
-                ? "This client has child clients, so it cannot have a parent."
-                : "An agency partner or parent company. Reports can total it with its child clients."
+                ? "Dieser Kunde hat untergeordnete Kunden und kann deshalb keinen übergeordneten Kunden haben."
+                : "Agenturpartner oder Muttergesellschaft. Berichte können ihn mit seinen untergeordneten Kunden zusammenfassen."
             }
           >
             <Combobox
               options={parentOptions}
               value={parentId}
               onChange={setParentId}
-              placeholder="No parent"
+              placeholder="Kein übergeordneter Kunde"
               disabled={isParent}
-              aria-label="Parent client"
+              aria-label="Übergeordneter Kunde"
             />
           </Field>
         ) : null}
@@ -559,20 +562,20 @@ function ClientDialog({
             />
             <IconButton
               size="sm"
-              label="Upload logo"
+              label="Logo hochladen"
               icon={<IconUploadImage size={16} />}
               disabled={pending}
               onClick={() => fileRef.current?.click()}
             />
             <IconButton
               size="sm"
-              label="Remove logo"
+              label="Logo entfernen"
               icon={<IconDelete size={16} />}
               disabled={pending || !client.logoUrl}
               onClick={() => {
                 setError(null);
                 setNotice(null);
-                run(() => removeClientLogo(slug, client.id), { success: "Logo removed.", onError: setError });
+                run(() => removeClientLogo(slug, client.id), { success: "Logo entfernt.", onError: setError });
               }}
             />
           </div>

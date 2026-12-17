@@ -37,15 +37,15 @@ const TOKEN_PAGE = "https://id.getharvest.com/developers";
 /** done: finished; current: the step to do now; open: available later; waiting: needs an earlier step. */
 type StepState = "done" | "current" | "open" | "waiting";
 
-const n = (v: number) => v.toLocaleString("en-US");
-const hours = (minutes: number) => (minutes / 60).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const n = (v: number) => v.toLocaleString("de-DE");
+const hours = (minutes: number) => (minutes / 60).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 /** Tenths of a minute (the comparison's unit) as hours. */
-const tenthsHours = (t: number) => (t / 600).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const tenthsHours = (t: number) => (t / 600).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const plural = (count: number, one: string, many: string) => `${n(count)} ${count === 1 ? one : many}`;
 const KIND_LABEL: Record<TaskKind, string> = { client: "Client work", internal: "Internal", time_off: "Time off" };
 
 function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("en-US", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleString("de-DE", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
 }
 
 function duration(seconds: number): string {

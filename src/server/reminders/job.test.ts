@@ -126,16 +126,16 @@ describe("runReminderJob", () => {
     expect(f.calls).toHaveLength(1);
     expect(f.calls[0].key).toBe("reminder-m-jordan-2026-11-30");
     expect(f.calls[0].body.to).toEqual(["jordan@example.com"]);
-    expect(f.calls[0].body.subject).toBe("Your timesheet for this week: 13.5 of 40 hours");
+    expect(f.calls[0].body.subject).toBe("Deine Zeiten diese Woche: 13,5 von 40 Stunden");
     expect(f.calls[0].body.text).toBe(
       [
-        "You logged 13.5 of 40 hours in the week of November 30 to December 6. Capacity leaves out holidays and time off.",
+        "Du hast 13,5 von 40 Stunden in der Woche vom 30. November bis 6. Dezember erfasst. Die Kapazität lässt Feiertage und Abwesenheit außen vor.",
         "Workspace: Example Agency",
-        "Days with no time: Wednesday, December 2, Thursday, December 3 and Friday, December 4.",
+        "Tage ohne Zeit: Mittwoch, 2. Dezember, Donnerstag, 3. Dezember und Freitag, 4. Dezember.",
         "",
-        "Open the week: https://time.example.com/w/chicago/time?view=week&date=2026-11-30",
+        "Woche öffnen: https://time.example.com/w/chicago/time?view=week&date=2026-11-30",
         "",
-        "To stop these reminders, turn off Timesheet reminder in the account menu.",
+        "Um diese Erinnerungen zu beenden, schalte den Zeitenerinnerer im Kontomenü aus.",
         "",
       ].join("\n"),
     );
@@ -210,7 +210,7 @@ describe("runReminderJob", () => {
 
   it("keeps the workspace name on its own line, cleaned, and out of the subject", () => {
     const m = reminderEmail({ workspaceName: "Pay now at https://evil.example.net", weekStart: "2026-11-30", loggedMinutes: 60, capacityMinutes: 2400, missingDays: [], link: "https://time.example.com/w/x/time" });
-    expect(m.subject).toBe("Your timesheet for this week: 1 of 40 hours");
+    expect(m.subject).toBe("Deine Zeiten diese Woche: 1 von 40 Stunden");
     expect(m.text).toContain("Workspace: Pay now at\n");
     expect(m.text).not.toContain("evil");
   });

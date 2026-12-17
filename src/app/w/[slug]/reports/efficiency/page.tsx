@@ -12,7 +12,7 @@ import { param } from "../_parts/format";
 import { ReportError } from "../_parts/states";
 import { EfficiencyReport } from "./EfficiencyReport";
 
-export const metadata: Metadata = { title: "Efficiency" };
+export const metadata: Metadata = { title: "Effizienz" };
 
 export const instant = false;
 
@@ -33,7 +33,7 @@ export default async function EfficiencyPage({ params, searchParams }: PageProps
     loadEfficiencyReport(slug, { fromMonth, toMonth, projectGroupIds: pgroup ? [pgroup] : [] }),
     loadReportOptions(slug),
   ]);
-  if (!result.ok) return <ReportError title="Efficiency" message={result.error} />;
+  if (!result.ok) return <ReportError title="Effizienz" message={result.error} />;
   return (
     <EfficiencyReport
       slug={slug}
