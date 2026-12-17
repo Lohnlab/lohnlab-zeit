@@ -6,7 +6,8 @@ import { getSession, requireMember } from "@/lib/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { askData, logData } from "@/server/assistant/data";
 import { MAX_OUTPUT_TOKENS, MAX_STEPS, type ScreenContext } from "@/server/assistant/agents/shared";
-import { AGENT_MODEL, estimateInputTokens, MAX_INPUT_TOKENS, requestReserveCents, ROUTER_MODEL } from "@/server/assistant/models";
+import { estimateInputTokens, MAX_INPUT_TOKENS, requestReserveCents } from "@/server/assistant/models";
+import { assistantModels } from "@/server/assistant/provider";
 import { assistantLimiter } from "@/server/assistant/rate-limit";
 import { runAssistant } from "@/server/assistant/run";
 import { LIMIT_MESSAGE, recordUsage, reserveSpend, settleSpend } from "@/server/assistant/usage";
@@ -161,12 +162,7 @@ export async function POST(request: Request, ctx: RouteContext<"/api/w/[slug]/as
       },
       messages,
       budgetCents,
-      models: {
-        agent: AGENT_MODEL,
-        agentId: AGENT_MODEL,
-        router: ROUTER_MODEL,
-        routerId: ROUTER_MODEL,
-      },
+      models: assistantModels(),
       logData: logData(slug, membership.memberId),
       askData: askData(slug),
       recordUsage: (agent, tally) =>
