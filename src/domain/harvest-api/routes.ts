@@ -157,7 +157,7 @@ export const ROUTES: Route[] = [
   r({ method: "GET", path: "/v2/users/{user_id}/billable_rates", page: "billable-rates", summary: "List a user's billable rates", support: "differences", notes: ["Needs rates:read, and an owner, admin or manager token, as in the app."], query: PAGE, response: { kind: "list", key: "billable_rates", object: "billable_rate" }, handler: "listBillableRates" }),
   r({ method: "GET", path: "/v2/users/{user_id}/billable_rates/{billable_rate_id}", page: "billable-rates", summary: "Retrieve a billable rate", support: "differences", response: { kind: "object", object: "billable_rate" }, handler: "getBillableRate" }),
   r({ method: "POST", path: "/v2/users/{user_id}/billable_rates", page: "billable-rates", summary: "Create a billable rate", support: "differences", scope: "people:write", notes: ["start_date is required here: the app keeps rate history from a date and does not replace it."], body: [
-    { name: "amount", type: "number", required: true, text: "The hourly rate in dollars." },
+    { name: "amount", type: "number", required: true, text: "The hourly rate in euros." },
     { name: "start_date", type: "date", required: true, text: "The first day the rate applies." },
   ], response: { kind: "object", object: "billable_rate" }, handler: "createBillableRate" }),
   r({ method: "GET", path: "/v2/users/{user_id}/cost_rates", page: "billable-rates", summary: "List a user's cost rates", support: "not_supported", notes: [NO_COST], query: PAGE, response: { kind: "list", key: "cost_rates", object: "cost_rate" }, handler: "emptyList" }),
@@ -169,7 +169,7 @@ export const ROUTES: Route[] = [
   r({ method: "PATCH", path: "/v2/users/{user_id}/teammates", page: "users", summary: "Set a manager's teammates", support: "not_supported", notes: ["Use roles (teams) instead."], response: { kind: "empty" }, handler: "unsupportedWrite" }),
 
   // Clients
-  r({ method: "GET", path: "/v2/clients", page: "clients", summary: "List clients", support: "differences", notes: ["Owners, admins and managers; a member is refused (403). address is null and currency is USD."], query: [IS_ACTIVE, UPDATED_SINCE, ...PAGE], response: { kind: "list", key: "clients", object: "client" }, handler: "listClients" }),
+  r({ method: "GET", path: "/v2/clients", page: "clients", summary: "List clients", support: "differences", notes: ["Owners, admins and managers; a member is refused (403). address is null and currency is EUR."], query: [IS_ACTIVE, UPDATED_SINCE, ...PAGE], response: { kind: "list", key: "clients", object: "client" }, handler: "listClients" }),
   r({ method: "GET", path: "/v2/clients/{client_id}", page: "clients", summary: "Retrieve a client", support: "differences", response: { kind: "object", object: "client" }, handler: "getClient" }),
   r({ method: "POST", path: "/v2/clients", page: "clients", summary: "Create a client", support: "differences", scope: "clients:write", notes: ["address and currency are ignored."], body: [
     { name: "name", type: "string", required: true, text: "The client's name, up to 200 characters." },
@@ -210,7 +210,7 @@ export const ROUTES: Route[] = [
     { name: "bill_by", type: "string", required: true, text: "Accepted and ignored." },
     { name: "budget_by", type: "string", required: true, text: "project to keep budget as an hours budget; none for no budget." },
     { name: "is_fixed_fee", type: "boolean", text: "true makes a fixed fee project." },
-    { name: "fee", type: "number", text: "A fixed fee project's total fee in dollars." },
+    { name: "fee", type: "number", text: "A fixed fee project's total fee in euros." },
     { name: "budget", type: "number", text: "The hours budget." },
     { name: "starts_on", type: "date", text: "The start date." },
     { name: "ends_on", type: "date", text: "The end date." },
@@ -235,7 +235,7 @@ export const ROUTES: Route[] = [
     { name: "user_id", type: "integer", required: true, text: "The person." },
     { name: "is_project_manager", type: "boolean", text: "true makes them a manager of the project." },
     { name: "use_default_rates", type: "boolean", text: "false to use hourly_rate on this project." },
-    { name: "hourly_rate", type: "number", text: "Their billable rate on this project, in dollars." },
+    { name: "hourly_rate", type: "number", text: "Their billable rate on this project, in euros." },
   ], response: { kind: "object", object: "user_assignment" }, handler: "createUserAssignment" }),
   r({ method: "PATCH", path: "/v2/projects/{project_id}/user_assignments/{user_assignment_id}", page: "user-assignments", summary: "Update a user assignment", support: "differences", scope: "projects:write", notes: ["is_active and budget are ignored: remove the assignment to take the person off the project."], body: [
     { name: "is_project_manager", type: "boolean", text: "true makes them a manager of the project." },

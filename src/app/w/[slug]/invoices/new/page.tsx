@@ -8,7 +8,7 @@ import { loadBillingSettings } from "@/server/invoicing/settings";
 import { loadWorkspace } from "@/server/time-data";
 import { NewInvoiceScreen } from "./NewInvoiceScreen";
 
-export const metadata: Metadata = { title: "New invoice" };
+export const metadata: Metadata = { title: "Neue Rechnung" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

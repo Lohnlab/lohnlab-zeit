@@ -8,6 +8,8 @@
  * Titles and attendee addresses are text other people typed: they are stored and shown as data.
  */
 
+import { linkHosts, meetingKind, type MeetingKind } from "./meeting";
+
 export type GoogleEvent = {
   id?: string;
   status?: string;
@@ -22,6 +24,12 @@ export type GoogleEvent = {
   recurringEventId?: string;
   iCalUID?: string;
   updated?: string;
+  location?: string;
+  hangoutLink?: string;
+  conferenceData?: {
+    conferenceSolution?: { key?: { type?: string }; name?: string };
+    entryPoints?: { uri?: string }[];
+  };
 };
 
 export type ResponseStatus = "accepted" | "tentative" | "needsAction";
@@ -45,6 +53,8 @@ export type CachedEvent = {
   organizerEmail: string | null;
   responseStatus: ResponseStatus;
   updatedAt: string | null;
+  /** Teams, Meet, a place, a drive. Null is a block with no such property. */
+  meeting: MeetingKind | null;
 };
 
 export const TITLE_MAX = 500;
@@ -109,5 +119,10 @@ export function parseGoogleEvent(raw: GoogleEvent, calendarId: string): CachedEv
     organizerEmail: cut(raw.organizer?.email, 320),
     responseStatus,
     updatedAt: typeof raw.updated === "string" && Number.isFinite(Date.parse(raw.updated)) ? new Date(raw.updated).toISOString() : null,
+    meeting: meetingKind({
+      provider: raw.conferenceData?.conferenceSolution?.key?.type ?? raw.conferenceData?.conferenceSolution?.name,
+      location: raw.location,
+      hosts: [...linkHosts(raw.location), ...linkHosts(raw.hangoutLink), ...(raw.conferenceData?.entryPoints ?? []).flatMap((p) => linkHosts(p.uri))],
+    }),
   };
 }

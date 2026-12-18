@@ -39,10 +39,12 @@ export function ReportNav({ slug, role, expenses = false, invoices = false }: { 
   const shown: { key: string; label: string }[] = REPORTS.filter((r) => allowed.includes(r.key));
   if (expenses && role !== "member") shown.push(EXPENSES_REPORT);
   if (invoices && (role === "owner" || role === "admin")) shown.push(INVOICES_REPORT);
+  const timeAt = shown.findIndex((r) => r.key === "time");
+  shown.splice(timeAt + 1, 0, { key: "usage", label: "KI-Nutzung" });
   return (
     <nav className={styles.subnav} aria-label="Berichte">
       {shown.map((r) => {
-        const href = `/w/${slug}/reports/${r.key}`;
+        const href = r.key === "usage" ? `/w/${slug}/time/usage` : `/w/${slug}/reports/${r.key}`;
         const current = pathname === href || pathname?.startsWith(`${href}/`);
         return (
           <Link key={r.key} href={href} className={styles.subnavLink} aria-current={current ? "page" : undefined}>

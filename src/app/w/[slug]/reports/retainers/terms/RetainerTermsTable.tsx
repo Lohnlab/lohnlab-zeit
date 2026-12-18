@@ -6,10 +6,10 @@
 
 import Link from "next/link";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { formatHours, formatMoney, moneyInputValue } from "@/domain/money";
+import { completeMoneyInput, formatHours, formatMoney, moneyInputValue } from "@/domain/money";
 import { saveRetainerTerms, type RetainerTermsRow, type RetainerTermsTable as Table } from "@/server/retainer-terms";
 import { EmptyState } from "@/ui/EmptyState";
-import { Input } from "@/ui/Field";
+import { Input, MoneyInput } from "@/ui/Field";
 import { Logo } from "@/ui/Logo";
 import { Select } from "@/ui/Select";
 import { useToast } from "@/ui/Toast";
@@ -170,7 +170,22 @@ function TermsRow({ slug, row, currentMonth }: { slug: string; row: RetainerTerm
             <Input {...field("hours")} aria-label={`Monatsstunden, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
           </td>
           <td className={own.cell}>
-            <Input {...field("fee")} aria-label={`Monatsgebühr, ${name}`} inputMode="decimal" autoComplete="off" className={own.numInput} />
+            <MoneyInput
+              value={draft.fee}
+              onChange={(fee) => setDraft((d) => ({ ...d, fee }))}
+              onBlur={(e) => {
+                const fee = completeMoneyInput(e.target.value);
+                const next = { ...draft, fee };
+                setDraft(next);
+                commit(next);
+              }}
+              onKeyDown={keys("fee")}
+              aria-label={`Monatsgebühr, ${name}`}
+              aria-invalid={invalid === "fee" ? true : undefined}
+              disabled={pending}
+              className={own.numInput}
+              placeholder="0,00"
+            />
           </td>
           <td className={own.cell}>
             <Input

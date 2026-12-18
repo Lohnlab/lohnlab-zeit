@@ -6,6 +6,7 @@ import type { BillingInfo } from "@/domain/reports/revenue";
 import type { ProjectType } from "@/domain/reports/filter";
 import { PROJECT_TYPES, type EntryFilter } from "@/domain/reports/filter";
 import { atLeast, context, isDate, isId, type Ctx, type Result } from "../act";
+import { loadWorkspaceHolidays } from "../holiday-calendar";
 import type { Role } from "@/lib/session";
 
 // Shared parts of the report loaders. Each loader takes the workspace slug first, finds the
@@ -121,14 +122,8 @@ export function filterArgs(ws: string, filter: EntryFilter): Record<string, unkn
  * the people whose "Tracks time" setting is off, for the capacity figures (personCapacity in src/domain/reports/capacity.ts).
  */
 export async function loadCapacityAdjustments(db: SupabaseClient, wsId: string, from: string, to: string): Promise<CapacityAdjustments> {
-  const { data, error } = await db
-    .from("workspace_holidays")
-    .select("holiday_on")
-    .eq("workspace_id", wsId)
-    .gte("holiday_on", from)
-    .lte("holiday_on", to);
-  if (error) throw new Error(`workspace_holidays: ${error.message}`);
-  const holidays = (data ?? []).map((r) => String(r.holiday_on).slice(0, 10));
+  const { holidays: rows } = await loadWorkspaceHolidays(db, wsId, from, to);
+  const holidays = rows.map((row) => row.date);
   const off = await db.from("members").select("id").eq("workspace_id", wsId).eq("tracks_time", false);
   if (off.error) throw new Error(`members: ${off.error.message}`);
   const notTracking = new Set((off.data ?? []).map((r) => r.id as string));

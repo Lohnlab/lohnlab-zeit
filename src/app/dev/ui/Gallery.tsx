@@ -78,7 +78,7 @@ const PEOPLE: PersonRow[] = [
 ];
 
 const dollars = (cents: number) =>
-  (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
+  (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR", maximumFractionDigits: 0 });
 
 export function Gallery() {
   const [role, setRole] = useState<ShellRole>("owner");
@@ -338,7 +338,7 @@ function Kit({ role, setRole }: { role: ShellRole; setRole: (r: ShellRole) => vo
             <Input defaultValue="1:75" />
           </Field>
           <Field label="Billable rate" hint="Set by the owner.">
-            <Input defaultValue="$150.00" disabled />
+            <Input defaultValue="150,00 €" disabled />
           </Field>
           <Field label="Note">
             <Textarea defaultValue="Revised the homepage hero and the services page layout." rows={3} />

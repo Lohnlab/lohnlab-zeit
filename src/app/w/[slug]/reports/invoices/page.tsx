@@ -41,5 +41,5 @@ export default async function InvoicesReportPage({ params, searchParams }: PageP
   const invoices: ReportInvoice[] = rows.map((r) => ({ id: r.id, clientId: r.client_id, clientName: r.client.name, issueDate: r.issue_date, state: r.state, totalCents: Number(r.total_cents), dueCents: Number(r.due_cents), paidDate: r.paid_date }));
   const payments: ReportPayment[] = ((pays.data ?? []) as { invoice_id: string; amount_cents: number; paid_date: string }[]).map((p) => ({ invoiceId: p.invoice_id, amountCents: Number(p.amount_cents), paidDate: p.paid_date }));
   const report = invoiceReport({ invoices, payments, months });
-  return <InvoicesReport fromMonth={fromMonth} toMonth={toMonth} today={today} currency={rows[0]?.currency ?? "USD"} report={report} />;
+  return <InvoicesReport fromMonth={fromMonth} toMonth={toMonth} today={today} currency={rows[0]?.currency ?? "EUR"} report={report} />;
 }

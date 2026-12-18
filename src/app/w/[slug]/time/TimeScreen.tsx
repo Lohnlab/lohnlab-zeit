@@ -1,47 +1,49 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { capacityOn } from "@/domain/calendar";
 import { formatDuration } from "@/domain/duration";
-import { todayIn, weekOf } from "@/domain/week";
+import { todayIn, weekOf, workdaysOf } from "@/domain/week";
 import { addDays, isIsoDate, utcToZoned, zonedToUtc } from "@/domain/zoned";
-import { copyEntries, copyFromLastDay, deleteEntry, listEntries, pickerFor, saveEntry } from "@/server/entries";
+import { deleteEntry, listEntries, pickerFor, saveEntry } from "@/server/entries";
 import type { Entry, Labels, Person, PickerProject, SaveEntryInput } from "@/server/time-types";
 import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
 import { IconButton } from "@/ui/IconButton";
-import { IconAdd, IconCopy, IconFetch, IconMarkAllRead, IconNext, IconPrevious } from "@/ui/icons";
-import { buttonClass } from "@/ui/Button";
+import { IconCalendarUp, IconExpenses, IconMarkAllRead, IconNext, IconPrevious } from "@/ui/icons";
 import Link from "next/link";
-import { IconAiUsage, IconExpenses } from "@/ui/icons";
-import { Tooltip } from "@/ui/Tooltip";
 import type { Suggestion } from "@/domain/gcal/suggest";
 import { applyCalendarChange, dismissCalendarEvent, hideCalendarTitle, logCalendarEvents } from "@/server/calendar/actions";
 import type { CalendarData, LogItem } from "@/server/calendar/types";
-import { DaySuggestions } from "./calendar/DaySuggestions";
 import { GoogleMark } from "./calendar/GoogleMark";
+import { OutlookMark } from "./calendar/OutlookMark";
 import { LogAllDialog } from "./calendar/LogAllDialog";
 import { SuggestionPanel, type LogValues } from "./calendar/SuggestionPanel";
 import type { SuggestionActions } from "./calendar/SuggestionBlock";
 import { useCalendar } from "./calendar/useCalendar";
+import { ActivityBanner } from "./activity/ActivityBanner";
+import { ActivityPanel, type ActivityLogValues } from "./activity/ActivityPanel";
+import { useActivity } from "./activity/useActivity";
+import type { ActivitySuggestionView } from "@/server/activity/actions";
 import calStyles from "./calendar/calendar.module.css";
+import { HeaderSlot } from "@/ui/HeaderSlot";
 import { Select } from "@/ui/Select";
 import { Tabs } from "@/ui/Tabs";
 import { useToast } from "@/ui/Toast";
 import { ASSISTANT_ENTRIES_EVENT, type AssistantEntriesDetail } from "../assistant/AssistantProvider";
 import { TIMER_ENTRY_EVENT, useTimer } from "../timer/Timer";
-import { DayList, WeekStrip } from "./DayList";
 import { EntryDialog, type DialogState, type EntryValues } from "./EntryDialog";
-import { QuickEntry } from "./QuickEntry";
-import { DemoReadOnly, useDemo } from "../_demo/DemoContext";
+import { DemoReadOnly } from "../_demo/DemoContext";
 import { taskForProject } from "./TaskPicker";
 import { WeekCalendar, type EntryPatch } from "./WeekCalendar";
-import { addMonthsTo, dayTitle, monthGrid, monthTitle, weekTitle } from "./format";
+import { bindPeriodSwipe } from "./periodSwipe";
+import { addMonthsTo, dayHeading, dayHeadingCompact, dayTitle, monthGrid, monthTitle, monthTitleCompact, rangeTitle, rangeTitleCompact } from "./format";
+import { HolidayNotice } from "./HolidayNotice";
 import { MonthCalendar } from "./MonthCalendar";
 import { ExpenseDialog, type ExpenseCategoryOption, type ExpenseDialogState } from "../expenses/ExpenseDialog";
 import styles from "./time.module.css";
 
-export type View = "day" | "week" | "month";
+export type View = "day" | "work" | "week" | "month";
 
 type Picker = { projects: PickerProject[]; labels: Labels };
 
@@ -70,6 +72,10 @@ const CALENDAR_MESSAGES: Record<string, { message: string; tone?: "error" }> = {
   denied: { message: "Google Kalender wurde nicht verbunden." },
   scope: { message: "Google Kalender wurde nicht verbunden: Erlaub auf dem Google-Bildschirm das Lesen von Kalendereinträgen.", tone: "error" },
   failed: { message: "Google Kalender konnte nicht verbunden werden. Bitte versuch es erneut.", tone: "error" },
+  "ms-connected": { message: "Outlook Kalender verbunden." },
+  "ms-denied": { message: "Outlook Kalender wurde nicht verbunden." },
+  "ms-scope": { message: "Outlook Kalender wurde nicht verbunden: Erlaub auf dem Microsoft-Bildschirm das Lesen des Kalenders.", tone: "error" },
+  "ms-failed": { message: "Outlook Kalender konnte nicht verbunden werden. Bitte versuch es erneut.", tone: "error" },
 };
 
 const PHONE = "(max-width: 767px)";
@@ -128,24 +134,33 @@ export function TimeScreen(props: Props) {
   const [expenseDialog, setExpenseDialog] = useState<ExpenseDialogState | null>(null);
   const [quickProject, setQuickProject] = useState<string | null>(null);
   const [quickTask, setQuickTask] = useState<string | null>(null);
-  const [copying, setCopying] = useState(false);
-  // The public demo: the controls that add entries are disabled, with the reason on hover.
-  const demo = useDemo();
   const [today, setToday] = useState(props.today);
   const [nowMinutes, setNowMinutes] = useState(() => utcToZoned(new Date().toISOString(), timezone).minutes);
 
-  const view: View = viewParam ?? (isPhone ? "day" : "week");
+  const view: View = viewParam ?? (isPhone ? "day" : "work");
   const days = useMemo(() => weekOf(date, weekStartsOn), [date, weekStartsOn]);
+  // Day is one full-width column; work hides the weekend; week shows all seven.
+  const gridDays = useMemo(() => {
+    if (view === "day") return [date];
+    if (view === "week") return days;
+    return workdaysOf(days);
+  }, [view, date, days]);
   // The days whose entries are loaded: the week, or in month view the month's whole weeks.
   const range = useMemo(() => (view === "month" ? monthGrid(date, weekStartsOn) : days), [view, date, weekStartsOn, days]);
-  const weekKey = `${range[0]}|${range[range.length - 1]}|${personId}`;
-  const loadedWeek = useRef(weekKey);
+  const loadFrom = view === "month" ? monthGrid(addMonthsTo(date, -1), weekStartsOn)[0] : addDays(range[0], -7);
+  const loadTo = view === "month" ? monthGrid(addMonthsTo(date, 1), weekStartsOn).at(-1)! : addDays(range[range.length - 1], 7);
+  const covered = useRef({ from: range[0], to: range[range.length - 1], personId });
   const loadedPerson = useRef(personId);
   const request = useRef(0);
 
   const person = people.find((p) => p.id === personId);
   const weekly = person?.weeklyCapacityMinutes ?? 2400;
-  const capacities = useMemo(() => days.map((d) => capacityOn(d, weekly)), [days, weekly]);
+  const holidays = props.holidays ?? EMPTY_HOLIDAYS;
+  const capacities = useMemo(() => days.map((d) => (holidays[d] ? 0 : capacityOn(d, weekly))), [days, weekly, holidays]);
+  const gridCaps = useMemo(
+    () => gridDays.map((d) => (holidays[d] ? 0 : capacityOn(d, weekly))),
+    [gridDays, holidays, weekly],
+  );
 
   const totals = useMemo(() => {
     const t: Record<string, number> = {};
@@ -155,20 +170,32 @@ export function TimeScreen(props: Props) {
   const weekEntries = entries.filter((e) => e.entryDate >= days[0] && e.entryDate <= days[6]);
   const monthKey = date.slice(0, 7);
   const monthEntries = view === "month" ? entries.filter((e) => e.entryDate.startsWith(monthKey)) : weekEntries;
-  const holidays = props.holidays ?? EMPTY_HOLIDAYS;
-  const weekTotal = (view === "month" ? monthEntries : weekEntries).reduce((s, e) => s + e.minutes, 0);
+  const weekTotal = (
+    view === "month"
+      ? monthEntries
+      : view === "day"
+        ? weekEntries.filter((e) => e.entryDate === date)
+        : view === "work"
+          ? weekEntries.filter((e) => gridDays.includes(e.entryDate))
+          : weekEntries
+  ).reduce((s, e) => s + e.minutes, 0);
   const weekCapacity =
     view === "month"
       ? range.filter((d) => d.startsWith(monthKey) && !holidays[d]).reduce((s, d) => s + capacityOn(d, weekly), 0)
-      : capacities.reduce((s, c) => s + c, 0);
-  const dayTotal = totals[date] ?? 0;
+      : view === "day"
+        ? holidays[date]
+          ? 0
+          : capacityOn(date, weekly)
+        : view === "work"
+          ? gridCaps.reduce((s, c) => s + c, 0)
+          : capacities.reduce((s, c) => s + c, 0);
 
   // ---- Google Calendar suggestions: the viewer's own events, on their own screen only.
   const ownScreen = personId === viewerId;
   const cal = useCalendar({
     slug,
-    from: range[0],
-    to: range[range.length - 1],
+    from: loadFrom,
+    to: loadTo,
     active: ownScreen && props.calendar !== null,
     timezone,
     entries,
@@ -176,24 +203,38 @@ export function TimeScreen(props: Props) {
     initial: props.calendar,
   });
   const calStatus = props.calendar === null ? "off" : (cal.data?.status ?? "disconnected");
+  const googleStatus = props.calendar === null ? "off" : (cal.data?.googleStatus ?? calStatus);
+  const outlookStatus = props.calendar === null ? "off" : (cal.data?.outlookStatus ?? "off");
   const [panel, setPanel] = useState<{ s: Suggestion; rect: DOMRect; el: HTMLElement } | null>(null);
+  const [activityPanel, setActivityPanel] = useState<{ s: ActivitySuggestionView; rect: DOMRect; el: HTMLElement } | null>(null);
   const [logAll, setLogAll] = useState(false);
+  const activity = useActivity({
+    slug,
+    from: loadFrom,
+    to: loadTo,
+    day: date,
+    active: ownScreen,
+  });
   const [logAllErrors, setLogAllErrors] = useState<Record<string, string>>({});
   const [logAllBusy, setLogAllBusy] = useState(false);
+  const [activityLogBusy, setActivityLogBusy] = useState(false);
   const changedIds = useMemo(() => new Set(cal.changes.keys()), [cal.changes]);
   const recentProjectIds = useMemo(() => picker.projects.filter((p) => (p.recentTaskIds?.length ?? 0) > 0).map((p) => p.id), [picker.projects]);
 
-  // The quick entry row is this screen's project picker, so the idle top bar timer is one start
-  // button that starts from the row's project and task.
+  // The last project from the entry dialog prefills the header's start dialog.
   useEffect(() => {
     if (!setTimerQuick) return;
-    setTimerQuick({
-      projectId: quickProject,
-      taskId: quickTask,
-      askProject: () => document.querySelector<HTMLInputElement>('form[aria-label="Schnellerfassung"] input[aria-label="Projekt"]')?.focus(),
-    });
+    setTimerQuick({ projectId: quickProject, taskId: quickTask });
   }, [setTimerQuick, quickProject, quickTask]);
   useEffect(() => () => setTimerQuick?.(null), [setTimerQuick]);
+
+  // Deep link from the extension popup: /time?activity=1 scrolls to the browser block.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    if (!new URLSearchParams(window.location.search).has("activity")) return;
+    const el = document.getElementById("activity-review");
+    if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [activity.segmentCount, activity.suggestions.length]);
 
   // The clock: the now line and "today" follow the workspace zone.
   useEffect(() => {
@@ -238,21 +279,23 @@ export function TimeScreen(props: Props) {
       const v = q.get("view");
       const p = q.get("person");
       setDate(w && isIsoDate(w) ? w : props.today);
-      setViewParam(v === "day" || v === "week" || v === "month" ? v : null);
+      setViewParam(v === "day" || v === "work" || v === "week" || v === "month" ? v : null);
       setPersonId(p && people.some((x) => x.id === p) ? p : viewerId);
     }
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, [people, viewerId, props.today]);
 
-  // Load the week's entries, and the person's projects, when the week or the person changes.
+  // Load the visible span plus the page on either side, so a swipe already has its entries.
   useEffect(() => {
-    if (loadedWeek.current === weekKey) return;
+    const samePerson = covered.current.personId === personId;
+    const visibleCovered = samePerson && range[0] >= covered.current.from && range[range.length - 1] <= covered.current.to;
+    if (samePerson && loadFrom >= covered.current.from && loadTo <= covered.current.to) return;
     const id = ++request.current;
     const personChanged = loadedPerson.current !== personId;
-    setLoading(true);
+    if (!visibleCovered) setLoading(true);
     Promise.all([
-      listEntries(slug, personId, range[0], range[range.length - 1]),
+      listEntries(slug, personId, loadFrom, loadTo),
       personChanged ? pickerFor(slug, personId) : Promise.resolve(null),
     ]).then(([list, nextPicker]) => {
       if (id !== request.current) return;
@@ -261,7 +304,7 @@ export function TimeScreen(props: Props) {
         toast.show({ message: list.error, tone: "error" });
         return;
       }
-      loadedWeek.current = weekKey;
+      covered.current = { from: loadFrom, to: loadTo, personId };
       setEntries(list.entries);
       if (nextPicker) {
         loadedPerson.current = personId;
@@ -272,7 +315,7 @@ export function TimeScreen(props: Props) {
         } else toast.show({ message: nextPicker.error, tone: "error" });
       }
     });
-  }, [weekKey, personId, range, slug, toast]);
+  }, [loadFrom, loadTo, personId, range, slug, toast]);
 
   // A stopped timer (this tab or another) adds its entry when it belongs to the shown person.
   useEffect(() => {
@@ -444,7 +487,7 @@ export function TimeScreen(props: Props) {
       if (choice.remember) void cal.reload();
       const label = picker.labels.projects[choice.projectId]?.name ?? "dem Projekt";
       toast.show({
-        message: `${formatDuration(choice.minutes)} auf ${label} gebucht.`,
+        message: `${formatDuration(choice.minutes)} auf ${label} erfasst.`,
         duration: 6000,
         action: { label: "Rückgängig", onClick: () => undoAdded(added) },
       });
@@ -533,17 +576,19 @@ export function TimeScreen(props: Props) {
   const openNew = useCallback(
     (day: string, start: number | null = null, end: number | null = null) => {
       const p = picker.projects.find((x) => x.id === quickProject);
+      // A click on the grid brings its own range. Every other new entry starts at the current time.
+      const clockStart = start ?? utcToZoned(new Date().toISOString(), timezone).minutes;
       setDialog({
         entry: null,
         projectId: p?.id ?? null,
         taskId: p && quickTask && p.tasks.some((t) => t.id === quickTask) ? quickTask : (p?.tasks[0]?.id ?? null),
         date: day,
         minutes: start !== null && end !== null ? end - start : null,
-        start,
+        start: clockStart,
         note: "",
       });
     },
-    [picker.projects, quickProject, quickTask],
+    [picker.projects, quickProject, quickTask, timezone],
   );
 
   // "Add time" on a project row and "New entry" in the command menu open here with ?new=1 and an
@@ -561,9 +606,9 @@ export function TimeScreen(props: Props) {
     window.history.replaceState(window.history.state, "", `${window.location.pathname}${rest ? `?${rest}` : ""}`);
     if (p) {
       // eslint-disable-next-line react-hooks/set-state-in-effect -- opens the dialog the URL asked for, once
-      setDialog({ entry: null, projectId: p.id, taskId: taskForProject(p, null), date: today, minutes: null, start: null, note: "" });
+      setDialog({ entry: null, projectId: p.id, taskId: taskForProject(p, null), date: today, minutes: null, start: utcToZoned(new Date().toISOString(), timezone).minutes, note: "" });
     } else openNew(today);
-  }, [picker.projects, today, openNew]);
+  }, [picker.projects, today, openNew, timezone]);
 
   const openEdit = useCallback((entry: Entry) => {
     setDialog({
@@ -587,12 +632,10 @@ export function TimeScreen(props: Props) {
 
   function onDuplicate(values: EntryValues) {
     setDialog(null);
-    // A timed copy goes right after the original when it fits the day; otherwise it has no time.
-    if (values.start !== null && values.end !== null && values.end + values.minutes <= 1440) {
-      void create({ ...values, start: values.end, end: values.end + values.minutes });
-    } else {
-      void create({ ...values, start: null, end: null });
-    }
+    // The copy starts when the original ends. If that would pass midnight, it ends at midnight instead.
+    const after = values.end !== null && values.end + values.minutes <= 1440 ? values.end : Math.max(0, 1440 - Math.min(values.minutes, 1440));
+    const minutes = Math.min(values.minutes, 1440 - after);
+    void create({ ...values, start: after, end: after + minutes, minutes });
     toast.show({ message: "Eintrag dupliziert." });
   }
 
@@ -610,6 +653,35 @@ export function TimeScreen(props: Props) {
     },
     [view, date, go],
   );
+  const stepRef = useRef(step);
+  const dialogRef = useRef(dialog);
+  const monthClip = useRef<HTMLDivElement>(null);
+  const monthTrack = useRef<HTMLDivElement>(null);
+  const resetPeriod = useRef<(() => void) | null>(null);
+  const stageKind = view === "month" ? "month" : "grid";
+
+  useLayoutEffect(() => {
+    stepRef.current = step;
+    dialogRef.current = dialog;
+  });
+
+  // Month slides inside its frame. Day/work/week swipe inside the week card.
+  useEffect(() => {
+    if (view !== "month") return;
+    const clip = monthClip.current;
+    const track = monthTrack.current;
+    if (!clip || !track) return;
+    const binding = bindPeriodSwipe(clip, clip, [track], (dir) => stepRef.current(dir), () => dialogRef.current !== null);
+    resetPeriod.current = binding.reset;
+    return () => {
+      binding.destroy();
+      resetPeriod.current = null;
+    };
+  }, [view]);
+
+  useLayoutEffect(() => {
+    resetPeriod.current?.();
+  }, [date, view]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -638,40 +710,8 @@ export function TimeScreen(props: Props) {
     return () => window.removeEventListener("keydown", onKey);
   }, [openNew, go, step, days, date, today]);
 
-  // ---- Copy
-
-  // Day view copies from the last earlier day that has entries; week view copies the week before.
-  const weekFrom = days.map((d) => addDays(d, -7));
-  const targetHasEntries = view === "day" ? dayTotal > 0 : weekEntries.length > 0;
-
-  async function copy() {
-    setCopying(true);
-    const res = view === "day" ? await copyFromLastDay(slug, personId, date) : await copyEntries(slug, personId, weekFrom, days);
-    setCopying(false);
-    if (!res.ok) {
-      toast.show({ message: res.error, tone: "error" });
-      return;
-    }
-    setEntries((list) => [...list, ...res.entries]);
-    const from: string | null = "from" in res && typeof res.from === "string" ? res.from : null;
-    const parts: string[] = [];
-    if (view === "day" && from === null) parts.push("Kein früherer Tag mit Einträgen zum Kopieren.");
-    else if (res.copied === 0 && res.skipped === 0) parts.push("Die letzte Woche hat keine Einträge zum Kopieren.");
-    else {
-      const source = view === "day" && from ? dayTitle(from) : "der letzten Woche";
-      parts.push(`${res.copied} ${res.copied === 1 ? "Eintrag" : "Einträge"} von ${source} kopiert.`);
-    }
-    if (res.skipped > 0) parts.push(`${res.skipped} übersprungen, weil der Monat abgeschlossen ist.`);
-    toast.show({ message: parts.join(" ") });
-  }
-
-  function onQuickSubmit(values: { projectId: string; taskId: string; minutes: number; note: string }) {
-    void create({ ...values, entryDate: date, start: null, end: null });
-    return true;
-  }
-
   // "Log all" covers what is on screen: the week, or the selected day in day view.
-  const visibleSuggestions = view === "day" ? cal.suggestions.filter((x) => x.date === date) : cal.suggestions;
+  const visibleSuggestions = view === "day" ? cal.suggestions.filter((x) => x.date === date) : view === "work" ? cal.suggestions.filter((x) => gridDays.includes(x.date)) : cal.suggestions;
   const rememberedCount = visibleSuggestions.filter((x) => x.rule && x.minutes !== null).length;
 
   async function submitLogAll(items: (LogItem & { key: string })[]) {
@@ -691,7 +731,7 @@ export function TimeScreen(props: Props) {
     if (failed === 0) setLogAll(false);
     if (added.length > 0) {
       toast.show({
-        message: `${added.length} ${added.length === 1 ? "Eintrag" : "Einträge"} gebucht.${failed ? ` ${failed} nicht gebucht.` : ""}`,
+        message: `${added.length} ${added.length === 1 ? "Zeit" : "Zeiten"} erfasst.${failed ? ` ${failed} nicht erfasst.` : ""}`,
         duration: 6000,
         action: { label: "Rückgängig", onClick: () => undoAdded(added) },
       });
@@ -700,30 +740,42 @@ export function TimeScreen(props: Props) {
 
   const stepPrev = view === "day" ? "Vorheriger Tag" : view === "month" ? "Vorheriger Monat" : "Vorherige Woche";
   const stepNext = view === "day" ? "Nächster Tag" : view === "month" ? "Nächster Monat" : "Nächste Woche";
+  const periodFull = view === "day" ? dayHeading(date) : view === "month" ? monthTitle(date) : rangeTitle(days);
+  const periodCompact = view === "day" ? dayHeadingCompact(date) : view === "month" ? monthTitleCompact(date) : rangeTitleCompact(days);
   const timeOffProjects = new Set(picker.projects.filter((p) => p.type === "time_off").map((p) => p.id));
   const suggestionCounts: Record<string, number> = {};
   for (const x of cal.suggestions) suggestionCounts[x.date] = (suggestionCounts[x.date] ?? 0) + 1;
-  const isAuto = viewParam === null;
 
   return (
-    <section className={styles.screen} aria-busy={loading || undefined}>
+    <section className={styles.screen} data-fill="" aria-busy={loading || undefined}>
       <header className={styles.toolbar}>
-        <div className={styles.heading}>
-          <h1 className={styles.title}>{view === "day" ? dayTitle(date) : view === "month" ? monthTitle(date) : weekTitle(days)}</h1>
-          {canPickPerson ? (
-            <div className={styles.sub}>
-              <Select
-                size="sm"
-                aria-label="Person"
-                className={styles.personPicker}
-                options={people.map((p) => ({ value: p.id, label: p.id === viewerId ? `${p.name} (du)` : p.name }))}
-                leading={person ? <Avatar name={person.name} src={person.avatarUrl} size={20} /> : undefined}
-                value={personId}
-                onChange={(e) => go({ personId: e.target.value })}
-              />
-            </div>
-          ) : null}
+        <div className={styles.period}>
+          <button type="button" className={styles.todayJump} onClick={() => go({ date: today })}>
+            <IconCalendarUp size={16} />
+            Heute
+          </button>
+          <div className={styles.segment} role="group" aria-label="Zeitraum">
+            <button type="button" className={styles.segmentBtn} aria-label={stepPrev} onClick={() => step(-1)}>
+              <IconPrevious size={16} />
+            </button>
+            <button type="button" className={styles.segmentBtn} aria-label={stepNext} onClick={() => step(1)}>
+              <IconNext size={16} />
+            </button>
+          </div>
+          <PeriodTitle full={periodFull} compact={periodCompact} />
         </div>
+        {canPickPerson ? (
+          <HeaderSlot>
+            <Select
+              aria-label="Person"
+              className={styles.headerPerson}
+              options={people.map((p) => ({ value: p.id, label: p.id === viewerId ? `${p.name} (du)` : p.name }))}
+              leading={person ? <Avatar name={person.name} src={person.avatarUrl} size={20} /> : undefined}
+              value={personId}
+              onChange={(e) => go({ personId: e.target.value })}
+            />
+          </HeaderSlot>
+        ) : null}
         <p className={styles.figure}>
           <span className={styles.figureValue} data-testid="week-total">
             {formatDuration(weekTotal)}
@@ -732,203 +784,230 @@ export function TimeScreen(props: Props) {
             <span style={{ width: `${weekCapacity ? Math.min(100, Math.round((weekTotal / weekCapacity) * 100)) : 0}%` }} />
           </span>
           <span className={styles.figureLabel}>
-            von <span className="tabular">{formatDuration(weekCapacity)}</span> erfasst in {view === "month" ? "diesem Monat" : "dieser Woche"}
+            erfasst, Soll <span className="tabular">{formatDuration(weekCapacity)}</span>
+            {view === "month" ? " in diesem Monat" : ""}
           </span>
         </p>
         <div className={styles.controls}>
-          <div className={styles.step}>
-            <IconButton size="sm" variant="secondary" label={stepPrev} icon={<IconPrevious size={16} />} onClick={() => step(-1)} />
-            <Button variant="secondary" size="sm" onClick={() => go({ date: today })}>
-              Heute
-            </Button>
-            <IconButton size="sm" variant="secondary" label={stepNext} icon={<IconNext size={16} />} onClick={() => step(1)} />
-          </div>
           <div className={styles.views}>
             <Tabs
-              size="sm"
               aria-label="Kalenderansicht"
               value={view}
               onChange={(v) => go({ view: v as View }, "replace")}
               items={[
                 { value: "day", label: "Tag" },
-                { value: "week", label: "Woche" },
+                { value: "work", label: "5 Tage" },
+                { value: "week", label: "7 Tage" },
                 { value: "month", label: "Monat" },
               ]}
             />
           </div>
-          <Tooltip label="KI-Nutzung">
-            <Link href={`/w/${slug}/time/usage`} className={buttonClass("secondary", "sm", true)} aria-label="KI-Nutzung">
-              <IconAiUsage size={16} />
-            </Link>
-          </Tooltip>
-          <span className={styles.spacer} />
-          {calStatus === "disconnected" && ownScreen && !demo ? (
-            <a href={`/api/google/calendar/start?w=${encodeURIComponent(slug)}`} className={buttonClass("secondary", "sm")}>
-              <GoogleMark size={16} className={calStyles.gMark} />
-              <span>Google Kalender verbinden</span>
-            </a>
-          ) : null}
-          {calStatus === "connected" && ownScreen ? (
-            <>
-              {rememberedCount >= 2 && view !== "month" ? (
-                <Button
-                  variant="secondary"
-                  size="sm"
-                  icon={<IconMarkAllRead size={16} />}
-                  onClick={() => {
-                    setLogAllErrors({});
-                    setLogAll(true);
-                  }}
-                >
-                  Alle buchen <span className="tabular">{rememberedCount}</span>
-                </Button>
-              ) : null}
-              <IconButton
-                size="sm"
-                variant="secondary"
-                icon={<IconFetch size={16} />}
-                label="Google-Kalendertermine aktualisieren"
-                loading={cal.syncing}
-                onClick={() => void cal.refresh()}
-              />
-            </>
-          ) : null}
-          <DemoReadOnly>
-          {view === "month" ? null : <IconButton
-            size="sm"
-            variant="secondary"
-            icon={<IconCopy size={16} />}
-            label={
-              targetHasEntries
-                ? `Kopieren funktioniert nur bei ${view === "day" ? "einem leeren Tag" : "einer leeren Woche"}`
-                : view === "day"
-                  ? "Vom letzten Tag mit Einträgen kopieren"
-                  : "Einträge der letzten Woche kopieren"
-            }
-            onClick={() => {
-              if (!targetHasEntries && !loading) void copy();
-            }}
-            loading={copying}
-            aria-disabled={targetHasEntries || loading || undefined}
-          />}
-          {props.expenses ? (
-            <IconButton
-              size="sm"
-              variant="secondary"
-              icon={<IconExpenses size={16} />}
-              label={`Ausgabe am ${dayTitle(date)} hinzufügen`}
-              onClick={() => setExpenseDialog({ expense: null, date, memberId: personId !== viewerId ? personId : undefined })}
-            />
-          ) : null}
-          <Button
-            variant={timerRunning ? "secondary" : "highlight"}
-            size="sm"
-            className={styles.newEntry}
-            icon={<IconAdd size={16} />}
-            shortcut="N"
-            onClick={() => openNew(date)}
-          >
-            Neuer Eintrag
-          </Button>
-          </DemoReadOnly>
+          <div className={styles.trail}>
+            <div className={styles.iconGroup}>
+              <DemoReadOnly>
+                {props.expenses ? (
+                  <IconButton
+                    variant="quiet"
+                    icon={<IconExpenses size={16} />}
+                    label={`Ausgabe am ${dayTitle(date)} hinzufügen`}
+                    onClick={() => setExpenseDialog({ expense: null, date, memberId: personId !== viewerId ? personId : undefined })}
+                  />
+                ) : null}
+                {calStatus === "connected" && ownScreen && rememberedCount >= 2 && view !== "month" ? (
+                  <IconButton
+                    variant="quiet"
+                    icon={<IconMarkAllRead size={16} />}
+                    label={`Alle ${rememberedCount} Termine erfassen`}
+                    onClick={() => {
+                      setLogAllErrors({});
+                      setLogAll(true);
+                    }}
+                  />
+                ) : null}
+              </DemoReadOnly>
+            </div>
+            <DemoReadOnly>
+              <Button
+                variant={timerRunning ? "quiet" : "primary"}
+                className={styles.newEntry}
+                shortcut="N"
+                onClick={() => openNew(date)}
+              >
+                Zeit erfassen
+              </Button>
+            </DemoReadOnly>
+          </div>
         </div>
       </header>
 
-      {calStatus === "reconnect" && ownScreen ? (
+      {googleStatus === "reconnect" && ownScreen ? (
         <p className={calStyles.notice}>
           <GoogleMark size={14} className={calStyles.gMark} />
           <span>Google Kalender teilt deine Termine nicht mehr mit dieser App.</span>
-          <a href={`/api/google/calendar/start?w=${encodeURIComponent(slug)}`} className={buttonClass("secondary", "sm")}>
-            Erneut verbinden
-          </a>
+          <Link href={`/w/${slug}/calendar`}>Kalendereinstellungen</Link>
+        </p>
+      ) : null}
+      {outlookStatus === "reconnect" && ownScreen ? (
+        <p className={calStyles.notice}>
+          <OutlookMark size={14} className={calStyles.gMark} />
+          <span>Outlook teilt deine Termine nicht mehr mit dieser App.</span>
+          <Link href={`/w/${slug}/calendar`}>Kalendereinstellungen</Link>
         </p>
       ) : null}
 
-      <div className={styles.quickWrap}>
-        {/* The public demo leaves the quick entry row out: it only adds entries. */}
-        {demo ? null : (
-        <QuickEntry
-          date={date}
-          projects={picker.projects}
-          projectId={quickProject}
-          taskId={quickTask}
-          notesRequired={notesRequired}
-          onProjectChange={(p, t) => {
-            setQuickProject(p);
-            setQuickTask(t);
-          }}
-          onTaskChange={setQuickTask}
-          onSubmit={onQuickSubmit}
-          onProjectCreated={async (id) => {
-            const next = await refreshPicker();
-            const p = next?.find((x) => x.id === id);
-            setQuickProject(id);
-            setQuickTask(p ? taskForProject(p, null) : null);
-          }}
-        />
-        )}
-        {view === "month" ? (
-          monthEntries.length === 0 && !loading ? (
-            <p className={styles.hint}>Keine Einträge in diesem Monat. Wähl einen Tag, gib oben eine Dauer ein und drück Enter.</p>
-          ) : null
-        ) : weekEntries.length === 0 && !loading ? (
-          <p className={styles.hint}>
-            Keine Einträge in dieser Woche. Gib oben eine Dauer ein und drück Enter, oder zieh im Kalender, um einen zeitgebundenen Eintrag anzulegen.
-          </p>
-        ) : null}
-      </div>
+      <HolidayNotice
+        holidays={holidays}
+        visible={view === "month" ? range.filter((d) => d.startsWith(monthKey)) : view === "day" ? [date] : gridDays}
+      />
 
-      {view === "month" ? (
-        <MonthCalendar
-          days={range}
-          month={monthKey}
-          today={today}
-          selected={date}
-          entries={entries}
+      {ownScreen ? (
+        <ActivityBanner
+          suggestions={activity.suggestions}
+          segmentCount={activity.segmentCount}
+          trackedMinutes={activity.trackedMinutes}
+          day={date}
           labels={picker.labels}
-          capacityOf={(d) => (holidays[d] ? 0 : capacityOn(d, weekly))}
-          holidays={holidays}
-          timeOffProjects={timeOffProjects}
-          suggestionCounts={calStatus === "connected" && ownScreen ? suggestionCounts : null}
-          onSelect={(d) => go({ date: d }, "replace")}
-          onOpen={(d) => go({ date: d, view: "day" })}
+          projects={picker.projects}
+          aiBusy={activity.aiBusy}
+          logBusy={activityLogBusy}
+          onSummarize={() => {
+            void activity.summarize().then((r) => {
+              if (!r.ok) toast.show({ message: r.error, tone: "error" });
+              else toast.show({ message: r.created ? `${r.created} KI-Vorschläge erstellt.` : "Keine neuen KI-Vorschläge." });
+            });
+          }}
+          onLogReady={() => {
+            const ready = activity.suggestions.filter(
+              (s) => s.date === date && s.projectId && s.taskId && picker.projects.some((p) => p.id === s.projectId),
+            );
+            if (ready.length === 0) return;
+            setActivityLogBusy(true);
+            void activity
+              .log(
+                ready.map((s) => ({
+                  key: s.key,
+                  projectId: s.projectId!,
+                  taskId: s.taskId!,
+                  minutes: s.minutes,
+                  note: s.note,
+                  startsAt: s.startsAt,
+                  endsAt: s.endsAt,
+                  segmentIds: s.segmentIds,
+                  suggestionId: s.suggestionId,
+                  rememberHost: s.host,
+                })),
+              )
+              .then(async (r) => {
+                setActivityLogBusy(false);
+                if (!r.ok) {
+                  toast.show({ message: r.error, tone: "error" });
+                  return;
+                }
+                const failed = r.results.filter((x) => !x.ok);
+                if (failed.length) toast.show({ message: `${failed.length} Einträge fehlgeschlagen.`, tone: "error" });
+                else toast.show({ message: `${ready.length} Browser-Zeiten erfasst.` });
+                const listed = await listEntries(slug, personId, loadFrom, loadTo);
+                if (listed.ok) setEntries(listed.entries);
+              });
+          }}
+          onLog={(s) => {
+            if (!s.projectId || !s.taskId) {
+              setActivityPanel({ s, el: document.body, rect: document.body.getBoundingClientRect() });
+              return;
+            }
+            void activity
+              .log([
+                {
+                  key: s.key,
+                  projectId: s.projectId,
+                  taskId: s.taskId,
+                  minutes: s.minutes,
+                  note: s.note,
+                  startsAt: s.startsAt,
+                  endsAt: s.endsAt,
+                  segmentIds: s.segmentIds,
+                  suggestionId: s.suggestionId,
+                  rememberHost: s.host,
+                },
+              ])
+              .then(async (r) => {
+                if (!r.ok) {
+                  toast.show({ message: r.error, tone: "error" });
+                  return;
+                }
+                const failed = r.results.find((x) => !x.ok);
+                if (failed && !failed.ok) toast.show({ message: failed.error, tone: "error" });
+                else {
+                  toast.show({ message: "Browser-Zeit erfasst." });
+                  const listed = await listEntries(slug, personId, loadFrom, loadTo);
+                  if (listed.ok) setEntries(listed.entries);
+                }
+              });
+          }}
+          onDismiss={(s) => {
+            void activity.dismiss(s).then((r) => {
+              if (!r.ok) toast.show({ message: r.error, tone: "error" });
+            });
+          }}
+          onOpen={(s, el) => setActivityPanel({ s, el, rect: el.getBoundingClientRect() })}
         />
       ) : null}
-      {view === "week" || isAuto ? (
-        <div className={isAuto ? styles.autoWeek : undefined} data-view="week">
-          <WeekCalendar
-            days={days}
-            today={today}
-            nowMinutes={nowMinutes}
-            selected={date}
-            entries={entries}
-            labels={picker.labels}
-            capacities={capacities}
-            totals={totals}
-            onSelectDay={(d) => go({ date: d }, "replace")}
-            onCreate={(d, s, e) => openNew(d, s, e)}
-            onOpen={openEdit}
-            onChange={onCalendarChange}
-            suggestions={cal.suggestions}
-            suggestionActions={ownScreen ? suggestionActions : undefined}
-            changed={changedIds}
-          />
+
+      <div className={styles.stage} data-surface={stageKind}>
+        {/* Remount on raster ↔ month so the enter animation runs; day/work/week keep one WeekCalendar. */}
+        <div key={stageKind} className={styles.surface}>
+          {view === "month" ? (
+            <div ref={monthClip} className={styles.monthFrame}>
+              <div ref={monthTrack} className={styles.pagerTrack}>
+                {([-1, 0, 1] as const).map((shift) => {
+                  const at = addMonthsTo(date, shift);
+                  return (
+                    <div key={shift} className={styles.pagerPage} inert={shift === 0 ? undefined : true} aria-hidden={shift === 0 ? undefined : true}>
+                      <MonthCalendar
+                        bare
+                        days={shift === 0 ? range : monthGrid(at, weekStartsOn)}
+                        month={at.slice(0, 7)}
+                        today={today}
+                        selected={date}
+                        entries={entries}
+                        labels={picker.labels}
+                        capacityOf={(d) => (holidays[d] ? 0 : capacityOn(d, weekly))}
+                        holidays={holidays}
+                        timeOffProjects={timeOffProjects}
+                        suggestionCounts={calStatus === "connected" && ownScreen ? suggestionCounts : null}
+                        onSelect={(d) => go({ date: d }, "replace")}
+                        onOpen={(d) => go({ date: d, view: "day" })}
+                      />
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+          ) : (
+            <div className={styles.fill} data-view={view}>
+              <WeekCalendar
+                days={gridDays}
+                today={today}
+                nowMinutes={nowMinutes}
+                selected={date}
+                entries={entries}
+                labels={picker.labels}
+                capacities={gridCaps}
+                totals={totals}
+                capacityOf={(d) => (holidays[d] ? 0 : capacityOn(d, weekly))}
+                onTurn={step}
+                onSelectDay={(d) => go({ date: d }, "replace")}
+                onCreate={(d, s, e) => openNew(d, s, e)}
+                onOpen={openEdit}
+                onChange={onCalendarChange}
+                suggestions={cal.suggestions}
+                suggestionActions={ownScreen ? suggestionActions : undefined}
+                changed={changedIds}
+              />
+            </div>
+          )}
         </div>
-      ) : null}
-      {view === "day" || isAuto ? (
-        <div className={`${styles.dayView} ${isAuto ? styles.autoDay : ""}`} data-view="day">
-          <WeekStrip
-            days={days}
-            today={today}
-            selected={date}
-            totals={totals}
-            capacities={capacities}
-            onSelect={(d) => go({ date: d }, "replace")}
-          />
-          <DayList date={date} entries={entries} labels={picker.labels} capacity={capacityOn(date, weekly)} onOpen={openEdit} />
-          {ownScreen ? <DaySuggestions date={date} suggestions={cal.suggestions} labels={picker.labels} actions={suggestionActions} /> : null}
-        </div>
-      ) : null}
+      </div>
 
       <EntryDialog
         billed={invoicesOn ? { slug } : null}
@@ -998,9 +1077,61 @@ export function TimeScreen(props: Props) {
         />
       ) : null}
 
+      {activityPanel ? (
+        <ActivityPanel
+          key={activityPanel.s.key}
+          suggestion={activityPanel.s}
+          anchor={activityPanel.rect}
+          returnFocus={activityPanel.el}
+          projects={picker.projects}
+          notesRequired={notesRequired}
+          onClose={() => setActivityPanel(null)}
+          onLog={(values: ActivityLogValues) => {
+            const s = activityPanel.s;
+            setActivityPanel(null);
+            void activity
+              .log([
+                {
+                  key: s.key,
+                  projectId: values.projectId,
+                  taskId: values.taskId,
+                  minutes: values.minutes,
+                  note: values.note,
+                  startsAt: s.startsAt,
+                  endsAt: s.endsAt,
+                  segmentIds: s.segmentIds,
+                  suggestionId: s.suggestionId,
+                  rememberHost: values.remember ? s.host : null,
+                },
+              ])
+              .then(async (r) => {
+                if (!r.ok) {
+                  toast.show({ message: r.error, tone: "error" });
+                  return;
+                }
+                toast.show({ message: "Browser-Zeit erfasst." });
+                const listed = await listEntries(slug, personId, loadFrom, loadTo);
+                if (listed.ok) setEntries(listed.entries);
+              });
+          }}
+          onDismiss={() => {
+            const s = activityPanel.s;
+            setActivityPanel(null);
+            void activity.dismiss(s);
+          }}
+          onHideHost={() => {
+            const s = activityPanel.s;
+            setActivityPanel(null);
+            void activity.dismiss(s, true).then((r) => {
+              if (r.ok) toast.show({ message: `Domain ${s.host} wird nicht mehr vorgeschlagen.` });
+            });
+          }}
+        />
+      ) : null}
+
       <LogAllDialog
         open={logAll}
-        title={view === "day" ? `Kalendertermine am ${dayTitle(date)} buchen` : "Kalendertermine dieser Woche buchen"}
+        title={view === "day" ? `Kalendertermine am ${dayTitle(date)} erfassen` : "Kalendertermine dieser Woche erfassen"}
         suggestions={visibleSuggestions}
         labels={picker.labels}
         projects={picker.projects}
@@ -1015,4 +1146,54 @@ export function TimeScreen(props: Props) {
     </section>
   );
 }
+
+/** The period name. The month stays a word while the bar has room, and becomes a number when it does not. */
+function PeriodTitle({ full, compact }: { full: string; compact: string }) {
+  const ref = useRef<HTMLHeadingElement>(null);
+  const [text, setText] = useState(full);
+
+  useLayoutEffect(() => {
+    const title = ref.current;
+    const period = title?.parentElement;
+    const bar = period?.parentElement;
+    if (!title || !period || !bar) return;
+
+    const widthOf = (value: string) => {
+      const probe = document.createElement("span");
+      const cs = getComputedStyle(title);
+      probe.style.position = "absolute";
+      probe.style.visibility = "hidden";
+      probe.style.whiteSpace = "nowrap";
+      probe.style.font = cs.font;
+      probe.style.letterSpacing = cs.letterSpacing;
+      probe.textContent = value;
+      bar.appendChild(probe);
+      const width = probe.offsetWidth;
+      probe.remove();
+      return width;
+    };
+
+    const pick = () => {
+      const barGap = parseFloat(getComputedStyle(bar).columnGap || "0") || 0;
+      const periodGap = parseFloat(getComputedStyle(period).columnGap || "0") || 0;
+      let fixed = barGap * Math.max(0, bar.children.length - 1) + periodGap * Math.max(0, period.children.length - 1);
+      for (const child of bar.children) fixed += (child as HTMLElement).offsetWidth;
+      fixed -= title.offsetWidth;
+      const room = bar.clientWidth - fixed;
+      setText(widthOf(full) <= room ? full : compact);
+    };
+
+    pick();
+    const obs = new ResizeObserver(pick);
+    obs.observe(bar);
+    return () => obs.disconnect();
+  }, [full, compact]);
+
+  return (
+    <h1 ref={ref} className={styles.title}>
+      {text}
+    </h1>
+  );
+}
+
 

@@ -5,8 +5,8 @@
 
 export type CopySource = {
   entryDate: string;
-  projectId: string;
-  taskId: string;
+  projectId: string | null;
+  taskId: string | null;
   minutes: number;
   note: string;
   /** Minutes after midnight in the workspace zone, or null for an untimed entry. */

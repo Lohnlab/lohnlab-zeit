@@ -34,9 +34,11 @@ type Props = {
   suggestionCounts: Record<string, number> | null;
   onSelect: (date: string) => void;
   onOpen: (date: string) => void;
+  /** Drawn inside a frame that already has the card chrome. */
+  bare?: boolean;
 };
 
-export function MonthCalendar({ days, month, today, selected, entries, labels, capacityOf, holidays, timeOffProjects, suggestionCounts, onSelect, onOpen }: Props) {
+export function MonthCalendar({ days, month, today, selected, entries, labels, capacityOf, holidays, timeOffProjects, suggestionCounts, onSelect, onOpen, bare }: Props) {
   const gridRef = useRef<HTMLDivElement>(null);
   const focusNext = useRef(false);
 
@@ -75,7 +77,7 @@ export function MonthCalendar({ days, month, today, selected, entries, labels, c
   const weeks = Array.from({ length: days.length / 7 }, (_, w) => days.slice(w * 7, w * 7 + 7));
 
   return (
-    <div className={styles.month} role="grid" aria-label="Month" aria-readonly="true" ref={gridRef} onKeyDown={onKeyDown}>
+    <div className={styles.month} data-bare={bare ? "" : undefined} role="grid" aria-label="Monat" aria-readonly="true" ref={gridRef} onKeyDown={onKeyDown}>
       <div className={styles.headRow} role="row">
         {days.slice(0, 7).map((d) => (
           <div key={d} className={styles.weekday} role="columnheader">
@@ -90,8 +92,8 @@ export function MonthCalendar({ days, month, today, selected, entries, labels, c
             const total = list.reduce((s, e) => s + e.minutes, 0);
             const capacity = capacityOf(d);
             const holiday = holidays[d];
-            const timeOff = list.filter((e) => timeOffProjects.has(e.projectId)).reduce((s, e) => s + e.minutes, 0);
-            const work = list.filter((e) => !timeOffProjects.has(e.projectId));
+            const timeOff = list.filter((e) => e.projectId && timeOffProjects.has(e.projectId)).reduce((s, e) => s + e.minutes, 0);
+            const work = list.filter((e) => !e.projectId || !timeOffProjects.has(e.projectId));
             const shown = work.slice(0, LINES);
             const more = work.length - shown.length;
             const suggestions = suggestionCounts?.[d] ?? 0;
@@ -103,7 +105,7 @@ export function MonthCalendar({ days, month, today, selected, entries, labels, c
                 data-date={d}
                 tabIndex={d === active ? 0 : -1}
                 aria-selected={d === selected}
-                aria-label={`${dayTitle(d)}, ${formatDuration(total)} of ${formatDuration(capacity)}${holiday ? `, ${holiday}` : ""}${timeOff ? `, time off ${formatDuration(timeOff)}` : ""}, ${list.length} ${list.length === 1 ? "entry" : "entries"}`}
+                aria-label={`${dayTitle(d)}, ${formatDuration(total)} erfasst, Soll ${formatDuration(capacity)}${holiday ? `, ${holiday}` : ""}${timeOff ? `, Abwesenheit ${formatDuration(timeOff)}` : ""}, ${list.length} ${list.length === 1 ? "Zeit" : "Zeiten"}`}
                 className={styles.day}
                 data-today={d === today ? "" : undefined}
                 data-selected={d === selected ? "" : undefined}
@@ -128,11 +130,11 @@ export function MonthCalendar({ days, month, today, selected, entries, labels, c
                 ) : null}
                 <ul className={styles.lines}>
                   {shown.map((e) => {
-                    const p = labels.projects[e.projectId];
+                    const p = e.projectId ? labels.projects[e.projectId] : undefined;
                     return (
                       <li key={e.id} className={styles.line}>
-                        <Logo name={p?.clientName || p?.name || "?"} src={p?.clientLogoUrl ?? null} size={16} />
-                        <span className={styles.project}>{p?.name ?? "Project"}</span>
+                        <Logo name={p?.clientName || p?.name || "Ohne Projekt"} src={p?.clientLogoUrl ?? null} size={16} />
+                        <span className={styles.project}>{p?.name ?? "Ohne Projekt"}</span>
                         <span className={styles.minutes}>{formatDuration(e.minutes)}</span>
                       </li>
                     );

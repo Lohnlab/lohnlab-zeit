@@ -25,11 +25,24 @@ export function openCookie(sealed: string | undefined, key: Buffer, memberId: st
 export const stateKey = (key: Buffer) => subKey(key, "state");
 
 export function cookieOptions(maxAge: number) {
+  return cookieOptionsFor(OAUTH_COOKIE_PATH, maxAge);
+}
+
+export const MS_OAUTH_COOKIE = "tt_ocal_oauth";
+export const MS_OAUTH_COOKIE_PATH = "/api/microsoft/calendar";
+
+export function cookieOptionsFor(path: string, maxAge: number, sameSite: "lax" | "none" = "lax") {
   return {
     httpOnly: true,
-    secure: process.env.NODE_ENV === "production",
-    sameSite: "lax" as const,
-    path: OAUTH_COOKIE_PATH,
+    // SameSite=None is only stored when the cookie is also Secure. Chrome accepts that on localhost.
+    secure: sameSite === "none" || process.env.NODE_ENV === "production",
+    sameSite,
+    path,
     maxAge,
   };
+}
+
+/** Outlook returns the code as a cross-site form post, which does not include a Lax cookie. */
+export function msCookieOptions(maxAge: number) {
+  return cookieOptionsFor(MS_OAUTH_COOKIE_PATH, maxAge, "none");
 }

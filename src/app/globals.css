@@ -78,11 +78,74 @@ button {
   white-space: nowrap;
 }
 
+/* Soft page handoff between workspace sections (React ViewTransition). */
+@keyframes page-fade {
+  from {
+    filter: blur(4px);
+    opacity: 0;
+    translate: 0 6px;
+  }
+  to {
+    filter: blur(0);
+    opacity: 1;
+    translate: 0 0;
+  }
+}
+
+::view-transition {
+  pointer-events: none;
+}
+
+/* Only the named page surface animates; the document root stays put. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+}
+
+::view-transition-old(.page-fade) {
+  animation: var(--duration-page-exit) var(--ease) both page-fade reverse;
+}
+
+::view-transition-new(.page-fade) {
+  animation: var(--duration-page-enter) var(--ease) var(--duration-page-exit) both page-fade;
+}
+
+/* Sliding selection pill: keep its group above the page fade. */
+::view-transition-group(shell-nav-pill) {
+  animation-duration: var(--duration-nav);
+  animation-timing-function: var(--ease);
+  z-index: 110;
+}
+
+/* Top bar and assistant stay anchored while content crossfades. */
+::view-transition-group(shell-top),
+::view-transition-group(shell-aside) {
+  animation: none;
+  z-index: 100;
+}
+
+::view-transition-old(shell-top),
+::view-transition-old(shell-aside) {
+  display: none;
+}
+
+::view-transition-new(shell-top),
+::view-transition-new(shell-aside) {
+  animation: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
     animation-duration: 1ms !important;
     transition-duration: 1ms !important;
+  }
+
+  ::view-transition-old(*),
+  ::view-transition-new(*),
+  ::view-transition-group(*) {
+    animation-duration: 0s !important;
+    animation-delay: 0s !important;
   }
 }

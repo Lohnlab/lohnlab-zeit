@@ -83,6 +83,24 @@
   color: var(--text-faint);
 }
 
+.meetingMark,
+.meetingLogo {
+  display: block;
+  flex: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+}
+
+.meetingLogo {
+  object-fit: cover;
+}
+
+.meetingGlyph {
+  flex: none;
+  color: var(--text-muted);
+}
+
 .suggestionTitle {
   min-width: 0;
   overflow: hidden;
@@ -519,6 +537,11 @@
   flex-wrap: wrap;
   gap: var(--space-3);
   color: var(--text-muted);
+}
+
+.notice a {
+  color: var(--text);
+  font-weight: var(--weight-medium);
 }
 
 /* "Log all" review list. */

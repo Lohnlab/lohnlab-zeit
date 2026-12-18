@@ -23,16 +23,20 @@ describe("timerEntry", () => {
     expect(timerEntry(at("2026-12-01", 540), at("2026-12-01", 560, 29), CHI)).toMatchObject({ minutes: 20 });
   });
 
-  it("23:30 to 01:10 the next day gives the start date and 100 minutes, without a start time", () => {
+  it("23:30 to 01:10 the next day keeps 23:30 and ends at midnight", () => {
     expect(timerEntry(at("2026-12-01", 1410), at("2026-12-02", 70), CHI)).toEqual({
       entryDate: "2026-12-01",
-      minutes: 100,
-      start: null,
+      minutes: 30,
+      start: 1410,
     });
   });
 
-  it("a 30-hour run gives the start date and 1440 minutes", () => {
-    expect(timerEntry(at("2026-12-01", 540), at("2026-12-02", 900), CHI)).toMatchObject({ entryDate: "2026-12-01", minutes: 1440 });
+  it("a 30-hour run keeps the start and ends at midnight", () => {
+    expect(timerEntry(at("2026-12-01", 540), at("2026-12-02", 900), CHI)).toEqual({
+      entryDate: "2026-12-01",
+      minutes: 900,
+      start: 540,
+    });
   });
 
   it("a stop before the start (clock skew) gives 1 minute", () => {

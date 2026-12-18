@@ -17,7 +17,7 @@ import { updateAssistantLimit } from "@/server/assistant/settings";
 import { updateNoticeSettings } from "@/server/notices/settings";
 import { saveStandardRate } from "@/server/project-budgets";
 import type { HolidayRow } from "@/server/holidays";
-import { Holidays } from "./Holidays";
+import { Holidays, type PublicHolidaySettings } from "./Holidays";
 import { ReminderSettings, type ReminderSettingsValue } from "./ReminderSettings";
 import { HelpButton } from "@/app/help/HelpLink";
 import { DeleteWorkspace, type PendingDeletion } from "../_deletion/DeleteWorkspace";
@@ -26,11 +26,12 @@ import { DEADLINE_MILESTONES, END_MILESTONES, type NoticeSettings } from "@/doma
 import { Switch } from "@/ui/Switch";
 import { Button } from "@/ui/Button";
 import { IconButton } from "@/ui/IconButton";
-import { IconAiUsage, IconApiToken, IconConnect, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
+import { IconAiUsage, IconApiToken, IconCalendarEvent, IconConnect, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
 import { AsanaMark } from "@/ui/AsanaMark";
 import { Logo } from "@/ui/Logo";
 import { Dialog } from "@/ui/Dialog";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
+import { moneyInputValue } from "@/domain/money";
 import { Select } from "@/ui/Select";
 import { Check, FormError, formatMonth, useRun } from "../_manage/shared";
 import styles from "../_manage/manage.module.css";
@@ -69,10 +70,12 @@ export function SettingsScreen({
   emailFrom,
   unconfirmedEmails = 0,
   holidays = [],
+  publicHolidays,
   thisYear,
   reminders,
   standardRateCents = null,
   modules,
+  calendar = false,
 }: {
   /** The optional modules; the section shows only when given. */
   modules?: ModuleState;
@@ -80,8 +83,10 @@ export function SettingsScreen({
   standardRateCents?: number | null;
   /** Timesheet reminder settings. */
   reminders?: ReminderSettingsValue;
-  /** The workspace's holidays, every year. */
+  /** The workspace's own holidays, every year. */
   holidays?: HolidayRow[];
+  /** German public holidays and whether the calendar shows them. */
+  publicHolidays: PublicHolidaySettings;
   /** The current year in the workspace's time zone. */
   thisYear: number;
   notices: NoticeSettings;
@@ -108,6 +113,8 @@ export function SettingsScreen({
   domains: string[];
   myDomain: string;
   months: MonthRow[];
+  /** Google and Outlook can be connected. The page itself stays open to every member. */
+  calendar?: boolean;
 }) {
   return (
     <div className={styles.page}>
@@ -140,8 +147,8 @@ export function SettingsScreen({
         <Section title="Geschlossene Monate" note="In einem geschlossenen Monat können Einträge nicht hinzugefügt, geändert oder gelöscht werden.">
           <Months slug={slug} canEdit={canEdit} months={months} />
         </Section>
-        <Section title="Feiertage" note="Tage, an denen das Unternehmen geschlossen ist. Inhaber und Administratoren tragen sie einzeln oder ein ganzes Jahr gesetzlicher Feiertage auf einmal ein.">
-          <Holidays slug={slug} canEdit={canEdit} holidays={holidays} thisYear={thisYear} />
+        <Section title="Feiertage" note="Gesetzliche Feiertage stehen oben im Kalender und zählen nicht zur Kapazität. Allgemeine Feiertage gelten überall, ein Bundesland ergänzt die dortigen. Eigene Tage können dazukommen.">
+          <Holidays slug={slug} canEdit={canEdit} holidays={holidays} thisYear={thisYear} publicHolidays={publicHolidays} />
         </Section>
         <Section
           title="Hinweise"
@@ -168,6 +175,14 @@ export function SettingsScreen({
             note="Der Assistent antwortet im restlichen Kalendermonat nicht mehr, wenn seine Ausgaben dieses Limit erreichen."
           >
             <AssistantLimit slug={slug} assistant={assistant} />
+          </Section>
+        ) : null}
+        {calendar ? (
+          <Section title="Kalender" note="Google und Outlook, nur zum Lesen. Termine erscheinen auf der Zeitseite als Vorschläge.">
+            <Link href={`/w/${slug}/calendar`} className={styles.actionLink}>
+              <IconCalendarEvent size={16} />
+              Kalender verbinden
+            </Link>
           </Section>
         ) : null}
         {canEdit ? (
@@ -372,7 +387,7 @@ function NoticesForm({
 /** "Standard hourly rate for estimates": the last rate an hours budget estimate falls back to. */
 function StandardRate({ slug, cents }: { slug: string; cents: number | null }) {
   const { run, pending } = useRun();
-  const [value, setValue] = useState(cents === null ? "" : dollarsText(cents));
+  const [value, setValue] = useState(moneyInputValue(cents));
   const [error, setError] = useState<string | null>(null);
   return (
     <form
@@ -383,8 +398,8 @@ function StandardRate({ slug, cents }: { slug: string; cents: number | null }) {
         run(() => saveStandardRate(slug, value), { success: "Standardsatz gespeichert.", onError: setError });
       }}
     >
-      <Field label="Standard-Stundensatz für Schätzungen" hint="Optional. In Euro, zum Beispiel 150.">
-        <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" autoComplete="off" />
+      <Field label="Standard-Stundensatz für Schätzungen" hint="Optional. In Euro, zum Beispiel 150,00.">
+        <MoneyInput value={value} onChange={setValue} placeholder="0,00" />
       </Field>
       <FormError error={error} />
       <div>
@@ -397,13 +412,13 @@ function StandardRate({ slug, cents }: { slug: string; cents: number | null }) {
 }
 
 function dollarsText(cents: number): string {
-  return (cents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  return moneyInputValue(cents);
 }
 
 /** The monthly spend limit, with this month's spend beside it. */
 function AssistantLimit({ slug, assistant }: { slug: string; assistant: { spentCents: number; limitCents: number } }) {
   const { run, pending } = useRun();
-  const saved = String(assistant.limitCents / 100);
+  const saved = moneyInputValue(assistant.limitCents);
   const [limit, setLimit] = useState(saved);
   const [error, setError] = useState<string | null>(null);
   return (
@@ -416,12 +431,12 @@ function AssistantLimit({ slug, assistant }: { slug: string; assistant: { spentC
       }}
     >
       <div className={styles.formRow}>
-        <Field label="Monatliches Limit" hint="In US-Dollar.">
-          <Input value={limit} onChange={(e) => setLimit(e.target.value)} inputMode="decimal" style={{ maxWidth: 120 }} />
+        <Field label="Monatliches Limit" hint="In Euro.">
+          <MoneyInput value={limit} onChange={setLimit} placeholder="0,00" style={{ maxWidth: 120 }} />
         </Field>
         <Field label="Assistent-Ausgaben diesen Monat">
           <p className={styles.readout}>
-            ${dollarsText(assistant.spentCents)} von ${dollarsText(assistant.limitCents)}
+            {dollarsText(assistant.spentCents)} € von {dollarsText(assistant.limitCents)} €
           </p>
         </Field>
       </div>
@@ -447,7 +462,7 @@ function Section({ title, note, id, children }: { title: string; note?: string; 
   );
 }
 
-/** The workspace logo: fetched from the workspace's first domain, or uploaded. It is also the browser tab icon. */
+/** The workspace logo: fetched from the workspace's first domain, or uploaded. The browser tab keeps the LohnLab icon. */
 function WorkspaceLogo({
   slug,
   canEdit,

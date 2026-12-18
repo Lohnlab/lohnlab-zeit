@@ -1,23 +1,14 @@
 /*
-  The timer in the top bar's center. The top bar is a size container (Shell.module.css), and the
-  timer's form follows the bar's width, not the window's, from the widths the bar holds:
-  the start side needs about 304px (product name 167, divider, and a workspace name of at least
-  120px) and the end side about 120px, and the timer stays centered between them.
-    1520px and wider  one 32px pill: project 216, task 184, note 168 and a round start button
-                      (636px with the timer window button); running: logo, project, task,
-                      elapsed time, stop and menu, at most 560px
-    1300 to 1519px    the same pill with project 176, task 144, note 128 (516px)
-    1160 to 1519px    running: at most 440px
-    idle under 1300px, running under 1160px
-                      one round button (idle) or the elapsed time (running) that opens the same
-                      controls in a popover (76px), so the workspace name keeps its room
-  Phones use the bottom bar.
+  The timer in the top bar's center. Idle: one round start button that opens the start dialog.
+  Running: a pill with project, task, elapsed time, stop and menu (wide bars), or the elapsed
+  time alone that opens a popover (narrower bars). Phones use the bottom bar.
 */
 
 .top {
   display: flex;
   align-items: center;
   min-width: 0;
+  gap: var(--space-2);
 }
 
 .compact {
@@ -34,88 +25,21 @@
   }
 }
 
-@container (max-width: 1299px) {
-  .top:not([data-running]) .inline {
-    display: none;
-  }
-
-  .top:not([data-running]) .compact {
-    display: flex;
-  }
-}
-
-
-/* One sunken pill holding the fields, so the bar reads as one control. */
-.barIdle,
-.barRunning {
-  display: flex;
-  align-items: center;
-  height: var(--control-height);
-  padding: 0 var(--space-1) 0 0;
-  border-radius: var(--radius-pill);
-  background: color-mix(in oklab, var(--text) 6%, transparent);
-}
-
-.barIdle :global(input),
-.barIdle :global(select) {
-  height: var(--control-height);
-  border-radius: var(--radius-pill);
-  background: transparent;
-  box-shadow: none;
-}
-
-.barIdle :global(input:hover:not(:disabled)),
-.barIdle :global(select:hover:not(:disabled)) {
-  box-shadow: none;
-  background: color-mix(in oklab, var(--text) 5%, transparent);
-}
-
-.barIdle :global(input:focus),
-.barIdle :global(select:focus) {
-  box-shadow: inset 0 0 0 1.5px var(--focus);
-}
-
-.barIdle :global(select:disabled) {
-  background: transparent;
-}
-
-.barIdle .project {
-  width: 216px;
-}
-
-.barIdle .project :global(input) {
-  padding-left: var(--space-4);
-}
-
-.barIdle .task {
-  width: 184px;
-}
-
-.barIdle .note {
-  width: 168px;
-}
-
-.divider {
-  flex: none;
-  width: 1px;
-  height: 16px;
-  background: var(--line-strong);
-}
-
 .round {
   flex: none;
   border-radius: 50%;
 }
 
-.barIdle > :last-child {
-  margin-left: var(--space-1);
-}
-
 /* Running */
 .barRunning {
+  display: flex;
+  align-items: center;
   gap: var(--space-3);
+  height: var(--control-height);
   max-width: 560px;
-  padding-left: var(--space-4);
+  padding: 0 var(--space-1) 0 var(--space-4);
+  border-radius: var(--radius-pill);
+  background: color-mix(in oklab, var(--text) 6%, transparent);
 }
 
 .summary {
@@ -185,7 +109,7 @@
   box-shadow: 0 0 0 1.5px var(--text);
 }
 
-/* Popover and phone sheet */
+/* Popover, phone sheet, start dialog body */
 .panel {
   width: 320px;
 }
@@ -193,6 +117,12 @@
 .panelIdle {
   display: grid;
   gap: var(--space-3);
+}
+
+.panelIdle .project,
+.panelIdle .task,
+.panelIdle .note {
+  min-width: 0;
 }
 
 .panelRunning {
@@ -292,20 +222,7 @@
   }
 }
 
-/* After the base rules, so the narrower widths win. */
 @container (max-width: 1519px) {
-  .barIdle .project {
-    width: 176px;
-  }
-
-  .barIdle .task {
-    width: 144px;
-  }
-
-  .barIdle .note {
-    width: 128px;
-  }
-
   .barRunning {
     max-width: 440px;
   }

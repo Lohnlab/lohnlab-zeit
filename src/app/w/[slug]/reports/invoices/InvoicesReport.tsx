@@ -27,7 +27,7 @@ export function InvoicesReport({ fromMonth, toMonth, today, currency, report }: 
       label: "Eingezogen vom fakturierten Betrag",
       width: 150,
       hide: "tablet",
-      render: (r) => <SplitBar total={Math.max(r.invoicedCents, r.collectedCents)} part={Math.min(r.collectedCents, Math.max(r.invoicedCents, r.collectedCents))} max={bar} label={`${money(r.collectedCents) || "$0"} eingezogen, ${money(r.invoicedCents) || "$0"} in Rechnung gestellt`} />,
+      render: (r) => <SplitBar total={Math.max(r.invoicedCents, r.collectedCents)} part={Math.min(r.collectedCents, Math.max(r.invoicedCents, r.collectedCents))} max={bar} label={`${money(r.collectedCents) || formatCurrency(0, currency)} eingezogen, ${money(r.invoicedCents) || formatCurrency(0, currency)} in Rechnung gestellt`} />,
     },
     { key: "outstanding", header: "Offen", width: 130, numeric: true, render: (r) => money(r.outstandingCents) },
     { key: "off", header: "Abgeschrieben", width: 120, numeric: true, hide: "desktop", render: (r) => money(r.writtenOffCents) },
@@ -57,7 +57,7 @@ export function InvoicesReport({ fromMonth, toMonth, today, currency, report }: 
       ) : (
         <>
           <p className={styles.summary}>
-            {money(report.total.invoicedCents) || "$0"} in Rechnung gestellt und {money(report.total.collectedCents) || "$0"} eingezogen in {period}.
+            {money(report.total.invoicedCents) || formatCurrency(0, currency)} in Rechnung gestellt und {money(report.total.collectedCents) || formatCurrency(0, currency)} eingezogen in {period}.
             {report.total.outstandingCents ? ` Davon sind noch ${money(report.total.outstandingCents)} offen.` : ""}
             {report.total.daysToPay !== null ? ` Bezahlte Rechnungen wurden im Schnitt nach ${days(report.total.daysToPay)} beglichen.` : ""}
           </p>

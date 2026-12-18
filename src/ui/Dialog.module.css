@@ -54,6 +54,39 @@
   animation: enter var(--duration) var(--ease);
 }
 
+/* A form sheet on the trailing edge. On a phone the shared rule below turns it into a bottom sheet. */
+.side {
+  width: min(440px, 100vw);
+  height: 100dvh;
+  max-height: 100dvh;
+  margin: 0 0 0 auto;
+  border-radius: var(--radius-dialog) 0 0 var(--radius-dialog);
+}
+
+.side .panel {
+  height: 100%;
+  min-height: 0;
+  grid-template-rows: auto minmax(0, 1fr);
+}
+
+.side .body {
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.side[open] {
+  animation: sheet-in var(--duration) var(--ease);
+}
+
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    translate: 12px 0;
+  }
+}
+
 @keyframes enter {
   from {
     opacity: 0;
@@ -106,10 +139,13 @@
 }
 
 @media (max-width: 767px) {
-  .dialog {
+  .dialog,
+  .side {
     margin: auto auto 0;
     width: 100vw;
     max-width: 100vw;
+    height: auto;
+    max-height: calc(100dvh - 32px);
     border-radius: var(--radius-dialog) var(--radius-dialog) 0 0;
   }
   .panel {

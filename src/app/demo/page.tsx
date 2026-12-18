@@ -11,7 +11,7 @@ import styles from "../sign-in/entry.module.css";
 
 export function generateMetadata(): Metadata {
   return publicPageMetadata({
-    title: `${brand.name} demo`,
+    title: `Demo | ${brand.name}`,
     description: `A read-only ${brand.name} workspace with sample clients, projects and time entries, open to anyone without an account.`,
     path: "/demo",
   });

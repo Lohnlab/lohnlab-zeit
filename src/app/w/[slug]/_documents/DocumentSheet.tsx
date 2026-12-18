@@ -3,6 +3,7 @@
 import { useId, type ReactNode } from "react";
 import { PAYMENT_TERMS, dueDateFor, type PaymentTerm } from "@/domain/invoices/dates";
 import { longDate } from "@/domain/invoices/templates";
+import { completeMoneyInput, sanitizeMoneyInput } from "@/domain/money";
 import { documentTotals, formatCurrency, lineAmount, parsePercent, parseQuantity, parseUnitPrice, quantityText, unitPriceText } from "@/domain/invoices/totals";
 import { Combobox, type ComboboxOption } from "@/ui/Combobox";
 import { IconAdd, IconDelete, IconMoveDown, IconMoveUp } from "@/ui/icons";
@@ -21,7 +22,7 @@ export type SheetLine = {
   kind: string;
   description: string;
   quantity: string;
-  /** Dollars as typed, such as "150" or "0.655". */
+  /** Euros as typed, such as "150,00" or "0,65". At most two decimals. */
   price: string;
   taxed: boolean;
   taxed2: boolean;
@@ -57,7 +58,7 @@ export function blankLine(category: SheetCategory | undefined): SheetLine {
   return { key: newLineKey(), categoryId: category?.id ?? null, kind: category?.name ?? "Service", description: "", quantity: "1", price: "", taxed: false, taxed2: false, projectId: null, revenueMonth: null };
 }
 
-/** A stored line (cents) as sheet text (dollars). */
+/** A stored line (cents) as sheet text (euros). */
 export function lineFromRow(l: { id: string; category_id: string | null; kind: string; description: string; quantity: number; unit_price_cents: number; taxed: boolean; taxed2: boolean; project_id?: string | null; revenue_month?: string | null }, placed = 0): SheetLine {
   return {
     key: l.id,
@@ -65,8 +66,8 @@ export function lineFromRow(l: { id: string; category_id: string | null; kind: s
     categoryId: l.category_id,
     kind: l.kind,
     description: l.description,
-    quantity: quantityText(String(l.quantity)).replace(/,/g, ""),
-    price: unitPriceText(String(l.unit_price_cents)).replace(/,/g, ""),
+    quantity: quantityText(String(l.quantity)),
+    price: unitPriceText(String(l.unit_price_cents)),
     taxed: l.taxed,
     taxed2: l.taxed2,
     projectId: l.project_id ?? null,
@@ -358,7 +359,15 @@ export function DocumentSheet({
               </div>
               <div role="cell" className={styles.num}>
                 {editable ? (
-                  <input className={`${styles.cellInput} ${styles.numInput}`} aria-label={`${linePrefix} unit price`} value={l.price} onChange={(e) => setLine(i, { price: e.target.value })} inputMode="decimal" placeholder="0.00" />
+                  <input
+                    className={`${styles.cellInput} ${styles.numInput}`}
+                    aria-label={`${linePrefix} unit price`}
+                    value={l.price}
+                    inputMode="decimal"
+                    placeholder="0,00"
+                    onChange={(e) => setLine(i, { price: sanitizeMoneyInput(e.target.value) })}
+                    onBlur={(e) => setLine(i, { price: completeMoneyInput(e.target.value) })}
+                  />
                 ) : (
                   l.price
                 )}

@@ -19,8 +19,9 @@ import { isUuid } from "../entry-rules";
 import { writeEntry } from "../entry-write";
 import { ENTRY_COLUMNS, loadPicker, loadWorkspace, membershipFor, toEntry, type EntryRow, type WorkspaceSettings } from "../time-data";
 import type { Entry, Result } from "../time-types";
-import { calendarConfig } from "./config";
+import { calendarConfig, outlookConfig, outlookEnabled, calendarEnabled } from "./config";
 import { listCalendars, revokeToken, SCOPE_CALENDAR_LIST } from "./google";
+import { syncOutlookRange } from "./microsoft";
 import { deleteConnection, loadConnection, setCalendarIds, dbStore } from "./store";
 import { accessTokenFor, syncRange } from "./sync";
 import type { CalendarData, CalendarSettings, CalendarStatus, LogItem, RuleRow } from "./types";
@@ -53,17 +54,44 @@ async function readPrefs(ctx: Ctx): Promise<CalendarPrefs> {
   return { titleAsNote: data.calendar_title_as_note !== false, includeAllDay: data.calendar_all_day === true, includeFree: data.calendar_free === true };
 }
 
-type StatusRow = { google_email: string | null; needs_reconnect: boolean; last_synced_at: string | null; last_error: string | null; connected_at: string; scopes: string[]; calendar_ids: unknown };
+type StatusRow = {
+  provider: "google" | "microsoft";
+  google_email: string | null;
+  needs_reconnect: boolean;
+  last_synced_at: string | null;
+  last_error: string | null;
+  connected_at: string;
+  scopes: string[];
+  calendar_ids: unknown;
+};
 
-async function readStatus(ctx: Ctx): Promise<{ status: CalendarStatus; row: StatusRow | null }> {
-  if (!calendarConfig("")) return { status: "off", row: null };
+function providerStatus(on: boolean, row: StatusRow | null): CalendarStatus {
+  if (!on) return "off";
+  if (!row) return "disconnected";
+  return row.needs_reconnect ? "reconnect" : "connected";
+}
+
+function combinedStatus(google: CalendarStatus, outlook: CalendarStatus): CalendarStatus {
+  if (google === "off" && outlook === "off") return "off";
+  if (google === "connected" || outlook === "connected") return "connected";
+  if (google === "reconnect" || outlook === "reconnect") return "reconnect";
+  return "disconnected";
+}
+
+async function readStatus(ctx: Ctx): Promise<{ status: CalendarStatus; row: StatusRow | null; googleStatus: CalendarStatus; outlookStatus: CalendarStatus; outlook: StatusRow | null }> {
+  const googleOn = calendarEnabled();
+  const outlookOn = outlookEnabled();
+  if (!googleOn && !outlookOn) return { status: "off", row: null, googleStatus: "off", outlookStatus: "off", outlook: null };
   const { data } = await ctx.supabase
     .from("calendar_connections")
-    .select("google_email, needs_reconnect, last_synced_at, last_error, connected_at, scopes, calendar_ids")
+    .select("provider, google_email, needs_reconnect, last_synced_at, last_error, connected_at, scopes, calendar_ids")
     .eq("member_id", ctx.membership.memberId)
-    .maybeSingle<StatusRow>();
-  if (!data) return { status: "disconnected", row: null };
-  return { status: data.needs_reconnect ? "reconnect" : "connected", row: data };
+    .returns<StatusRow[]>();
+  const google = (data ?? []).find((r) => r.provider === "google") ?? null;
+  const outlook = (data ?? []).find((r) => r.provider === "microsoft") ?? null;
+  const googleStatus = providerStatus(googleOn, google);
+  const outlookStatus = providerStatus(outlookOn, outlook);
+  return { status: combinedStatus(googleStatus, outlookStatus), row: google, googleStatus, outlookStatus, outlook };
 }
 
 type EventRow = {
@@ -82,10 +110,11 @@ type EventRow = {
   response_status: "accepted" | "tentative" | "needsAction";
   updated_at: string | null;
   dismissed_at: string | null;
+  meeting: "teams" | "meet" | "zoom" | "webex" | "place" | "travel" | null;
 };
 
 const EVENT_COLUMNS =
-  "calendar_id, google_event_id, ical_uid, recurring_event_id, title, starts_at, ends_at, all_day, free, attendee_count, attendee_domains, organizer_email, response_status, updated_at, dismissed_at";
+  "calendar_id, google_event_id, ical_uid, recurring_event_id, title, starts_at, ends_at, all_day, free, attendee_count, attendee_domains, organizer_email, response_status, updated_at, dismissed_at, meeting";
 
 function toEvent(r: EventRow): SuggestEvent {
   return {
@@ -104,6 +133,7 @@ function toEvent(r: EventRow): SuggestEvent {
     responseStatus: r.response_status,
     updatedAt: r.updated_at,
     dismissed: r.dismissed_at !== null,
+    meeting: r.meeting,
   };
 }
 
@@ -152,23 +182,51 @@ function checkRange(from: unknown, to: unknown): string | null {
   return null;
 }
 
-/** Reads Google for the range when the cache is old (or always, with "force"). Errors are kept on the connection. */
+/** Reads Google and Outlook for the range when the cache is old (or always, with "force"). Errors stay on the connection. */
 async function refresh(ctx: Ctx, from: string, to: string, force: boolean): Promise<void> {
-  const cfg = calendarConfig("");
-  if (!cfg) return;
-  const conn = await loadConnection(ctx.membership.memberId, cfg.key);
-  if (!conn) return;
   const { timeMin, timeMax } = bounds(from, to, ctx.workspace.timezone);
-  await syncRange({
-    fetch,
-    cfg: cfg.oauth,
-    conn,
-    store: dbStore(ctx.membership.memberId, ctx.membership.workspaceId, cfg.key),
-    timeMin,
-    timeMax,
-    windowKey: `${from}..${to}`,
-    force,
-  });
+  const windowKey = `${from}..${to}`;
+  const google = calendarConfig("");
+  if (google) {
+    try {
+      const conn = await loadConnection(ctx.membership.memberId, google.key, "google");
+      if (conn) {
+        await syncRange({
+          fetch,
+          cfg: google.oauth,
+          conn,
+          store: dbStore(ctx.membership.memberId, ctx.membership.workspaceId, google.key, "google"),
+          timeMin,
+          timeMax,
+          windowKey,
+          force,
+        });
+      }
+    } catch {
+      // The Google row keeps the error. Outlook still syncs.
+    }
+  }
+  const outlook = outlookConfig("");
+  if (outlook) {
+    try {
+      const conn = await loadConnection(ctx.membership.memberId, outlook.key, "microsoft");
+      if (conn) {
+        await syncOutlookRange({
+          fetch,
+          cfg: outlook.oauth,
+          tenant: outlook.tenant,
+          conn,
+          store: dbStore(ctx.membership.memberId, ctx.membership.workspaceId, outlook.key, "microsoft"),
+          timeMin,
+          timeMax,
+          windowKey,
+          force,
+        });
+      }
+    } catch {
+      // The Outlook row keeps the error.
+    }
+  }
 }
 
 /**
@@ -187,9 +245,20 @@ export async function getCalendarData(
   const ctx = await context(slug);
   if (!ctx) return { ok: false, error: NO_ACCESS };
   try {
-    let { status, row } = await readStatus(ctx);
+    let { status, row, googleStatus, outlookStatus, outlook } = await readStatus(ctx);
     const prefs = await readPrefs(ctx);
-    const empty: CalendarData = { status, email: row?.google_email ?? null, lastSyncedAt: row?.last_synced_at ?? null, error: null, events: [], rules: [], prefs, clientDomains: {} };
+    const empty: CalendarData = {
+      status,
+      googleStatus,
+      outlookStatus,
+      email: row?.google_email ?? outlook?.google_email ?? null,
+      lastSyncedAt: row?.last_synced_at ?? outlook?.last_synced_at ?? null,
+      error: null,
+      events: [],
+      rules: [],
+      prefs,
+      clientDomains: {},
+    };
     if (status === "off" || status === "disconnected") return { ok: true, data: empty };
 
     if (status === "connected" && refreshMode !== "none") {
@@ -198,7 +267,7 @@ export async function getCalendarData(
       } catch {
         // The cache still answers; the error shows on the next read of the status.
       }
-      ({ status, row } = await readStatus(ctx));
+      ({ status, row, googleStatus, outlookStatus, outlook } = await readStatus(ctx));
     }
 
     const { timeMin, timeMax } = bounds(from, to, ctx.workspace.timezone);
@@ -223,9 +292,11 @@ export async function getCalendarData(
       ok: true,
       data: {
         status,
-        email: row?.google_email ?? null,
-        lastSyncedAt: row?.last_synced_at ?? null,
-        error: row?.last_error ? "Google did not return one of your calendars. Check the calendars in your Google Calendar settings here." : null,
+        googleStatus,
+        outlookStatus,
+        email: row?.google_email ?? outlook?.google_email ?? null,
+        lastSyncedAt: row?.last_synced_at ?? outlook?.last_synced_at ?? null,
+        error: row?.last_error ? "Google did not return one of your calendars. Check the calendars in your Google Calendar settings here." : outlook?.last_error ? "Outlook hat den Kalender nicht geliefert. Verbind ihn erneut." : null,
         events: (events.data ?? []).map(toEvent),
         rules: rules.map(toRule),
         prefs,
@@ -493,7 +564,8 @@ export async function setCalendarPrefs(slug: string, prefs: Partial<CalendarPref
 export async function getCalendarSettings(slug: string): Promise<Result<{ settings: CalendarSettings }>> {
   const ctx = await context(slug);
   if (!ctx) return { ok: false, error: NO_ACCESS };
-  const { status, row } = await readStatus(ctx);
+  const { row, googleStatus, outlookStatus, outlook } = await readStatus(ctx);
+  const status = googleStatus;
   const [prefs, rules, picker] = await Promise.all([readPrefs(ctx), readRules(ctx), loadPicker(ctx.supabase, ctx.membership.workspaceId, ctx.membership.memberId)]);
   const selected = Array.isArray(row?.calendar_ids) ? (row!.calendar_ids as string[]) : ["primary"];
 
@@ -551,6 +623,8 @@ export async function getCalendarSettings(slug: string): Promise<Result<{ settin
     ok: true,
     settings: {
       status,
+      outlookStatus,
+      outlookEmail: outlook?.google_email ?? null,
       email: row?.google_email ?? null,
       connectedAt: row?.connected_at ?? null,
       lastSyncedAt: row?.last_synced_at ?? null,
@@ -570,8 +644,8 @@ export async function setCalendarSelection(slug: string, ids: string[]): Promise
   if (ids.length > 20 || !ids.every((id) => typeof id === "string" && id.length > 0 && id.length <= 1024)) return { ok: false, error: "Choose up to 20 calendars." };
   const ctx = await context(slug);
   if (!ctx) return { ok: false, error: NO_ACCESS };
-  const { status } = await readStatus(ctx);
-  if (status === "off" || status === "disconnected") return { ok: false, error: "Connect Google Calendar first." };
+  const { googleStatus } = await readStatus(ctx);
+  if (googleStatus === "off" || googleStatus === "disconnected") return { ok: false, error: "Connect Google Calendar first." };
   await setCalendarIds(ctx.membership.memberId, [...new Set(ids)]);
   return { ok: true };
 }
@@ -591,8 +665,18 @@ export async function disconnectCalendar(slug: string): Promise<Result<{ revoked
     const conn = await loadConnection(ctx.membership.memberId, cfg.key).catch(() => null);
     if (conn?.refreshToken) revoked = await revokeToken(fetch, conn.refreshToken);
   }
-  await deleteConnection(ctx.membership.memberId);
+  await deleteConnection(ctx.membership.memberId, "google");
   return { ok: true, revoked };
+}
+
+/** Removes the Outlook connection and its cached events. Microsoft has no per-app token revoke. */
+export async function disconnectOutlook(slug: string): Promise<Result> {
+  const demo = await refuseDemo();
+  if (demo) return demo;
+  const ctx = await context(slug);
+  if (!ctx) return { ok: false, error: NO_ACCESS };
+  await deleteConnection(ctx.membership.memberId, "microsoft");
+  return { ok: true };
 }
 
 /**

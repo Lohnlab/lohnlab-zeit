@@ -12,7 +12,7 @@ import listStyles from "../_lists/lists.module.css";
 import { periodRange, type Period } from "./expenseMath";
 import { ExpensesScreen, type ExpenseScreenRow } from "./ExpensesScreen";
 
-export const metadata: Metadata = { title: "Expenses" };
+export const metadata: Metadata = { title: "Auslagen" };
 
 // Reads the session and the query string, so the page renders per request.
 export const instant = false;

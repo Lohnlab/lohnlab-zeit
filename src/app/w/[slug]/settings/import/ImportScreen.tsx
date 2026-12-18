@@ -45,7 +45,7 @@ const plural = (count: number, one: string, many: string) => `${n(count)} ${coun
 const KIND_LABEL: Record<TaskKind, string> = { client: "Client work", internal: "Internal", time_off: "Time off" };
 
 function dateTime(iso: string): string {
-  return new Date(iso).toLocaleString("de-DE", { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" });
+  return new Date(iso).toLocaleString("de-DE", { month: "short", day: "numeric", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false });
 }
 
 function duration(seconds: number): string {

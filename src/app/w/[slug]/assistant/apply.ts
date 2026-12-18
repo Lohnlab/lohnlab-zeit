@@ -29,17 +29,24 @@ export async function applyProposal(proposal: Proposal, memberId: string, action
 
   if (proposal.kind === "create") {
     for (const [i, r] of proposal.rows.entries()) {
-      const res = r.calendar
-        ? await actions.logCalendar({ link: r.calendar, projectId: r.projectId, taskId: r.taskId, minutes: r.minutes, note: r.note })
-        : await actions.save({
-            memberId,
-            projectId: r.projectId,
-            taskId: r.taskId,
-            entryDate: r.date,
-            minutes: r.minutes,
-            note: r.note,
-            ...(r.asana ? { asanaTaskGid: r.asana.gid } : {}),
-          });
+      let res: Result<{ entry: Entry }>;
+      if (r.calendar) {
+        if (!r.projectId || !r.taskId) {
+          const error = "Wähl ein Projekt und eine Tätigkeit für den Kalendereintrag.";
+          return { outcome: { status: "refused", error }, saved, deletedIds };
+        }
+        res = await actions.logCalendar({ link: r.calendar, projectId: r.projectId, taskId: r.taskId, minutes: r.minutes, note: r.note });
+      } else {
+        res = await actions.save({
+          memberId,
+          projectId: r.projectId,
+          taskId: r.taskId,
+          entryDate: r.date,
+          minutes: r.minutes,
+          note: r.note,
+          ...(r.asana ? { asanaTaskGid: r.asana.gid } : {}),
+        });
+      }
       if (!res.ok) {
         const error = i === 0 ? res.error : `Added ${plural(i, "entry", "entries")} of ${proposal.rows.length}. The next one was refused: ${res.error}`;
         return { outcome: { status: "refused", error }, saved, deletedIds };

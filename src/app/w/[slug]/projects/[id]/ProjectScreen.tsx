@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useOptimistic, useState } from "react";
-import { formatHours, formatMoney, moneyInputValue, parseOptionalMoney } from "@/domain/money";
+import { completeMoneyInput, formatHours, formatMoney, moneyInputValue, parseOptionalMoney, sanitizeMoneyInput } from "@/domain/money";
 import {
   addRetainerTerms,
   archiveProject,
@@ -19,7 +19,7 @@ import { Logo } from "@/ui/Logo";
 import { IconAdd, IconArchive, IconBack, IconEdit, IconInvite, IconRemovePerson, IconRestore } from "@/ui/icons";
 import { Dialog } from "@/ui/Dialog";
 import { EmptyState } from "@/ui/EmptyState";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import { Select } from "@/ui/Select";
 import { Table, type TableColumn } from "@/ui/Table";
 import { Truncate } from "@/ui/columns/Truncate";
@@ -505,10 +505,17 @@ function PeopleTab({
                   className={styles.cellInput}
                   aria-label={`${byId.get(r.memberId)?.name ?? "Person"} rate on this project`}
                   defaultValue={moneyInputValue(r.rateCents)}
-                  placeholder={projectRateCents !== null ? formatMoney(projectRateCents) : "Default"}
+                  placeholder={projectRateCents !== null ? moneyInputValue(projectRateCents) : "Standard"}
                   inputMode="decimal"
                   disabled={pending}
-                  onBlur={(e) => saveRate(r, e.target.value)}
+                  onChange={(e) => {
+                    const next = sanitizeMoneyInput(e.target.value);
+                    if (next !== e.target.value) e.target.value = next;
+                  }}
+                  onBlur={(e) => {
+                    e.target.value = completeMoneyInput(e.target.value);
+                    saveRate(r, e.target.value);
+                  }}
                   onKeyDown={(e) => {
                     if (e.key === "Enter") (e.target as HTMLInputElement).blur();
                   }}
@@ -573,7 +580,7 @@ function PeopleTab({
             error={rateError ?? undefined}
             hint="One billable rate for everyone on this project. Leave it empty to use each person's own rate."
           >
-            <Input value={projectRate} onChange={(e) => setProjectRateText(e.target.value)} inputMode="decimal" placeholder="$0.00" />
+            <MoneyInput value={projectRate} onChange={setProjectRateText} placeholder="0,00" />
           </Field>
           <Button type="submit" disabled={pending}>
             Save rate
@@ -783,7 +790,7 @@ function TermsDialog({
             <Input value={hours} onChange={(e) => setHours(e.target.value)} inputMode="decimal" placeholder="20" />
           </Field>
           <Field label="Monthly fee" hint="Optional.">
-            <Input value={fee} onChange={(e) => setFee(e.target.value)} inputMode="decimal" placeholder="$0.00" />
+            <MoneyInput value={fee} onChange={setFee} placeholder="0,00" />
           </Field>
         </div>
         <Field label="Rollover" hint="Unused hours added to the next 1 to 3 months.">

@@ -32,7 +32,7 @@ describe("Manage project proposals with a budget", () => {
     });
     const r = resolveProject(input, lookup);
     expect(r.ok && r.value).toMatchObject({ kind: "project", feeCents: 1_200_000, budgetMinutes: 4800, startsOn: "2027-01-04", endsOn: "2027-03-31" });
-    if (r.ok) expect(describeManage(r.value)).toBe("fixed fee project Launch for Example Client A, total fee $12,000, hours budget 80 hours");
+    if (r.ok) expect(describeManage(r.value)).toBe("fixed fee project Launch for Example Client A, total fee 12.000,00\u00a0€, hours budget 80 hours");
   });
 
   it("refuses a fee or hours budget on a retainer, and leaves both empty when not given", () => {

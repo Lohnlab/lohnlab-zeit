@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { dailyCapacity, todayIn, weekOf } from "./week";
+import { calendarWeek, dailyCapacity, todayIn, weekOf, workdaysOf } from "./week";
 
 describe("weekOf", () => {
   it("starts on Monday when weekStartsOn is 1", () => {
@@ -13,6 +13,30 @@ describe("weekOf", () => {
     const week = weekOf("2026-11-30", 0);
     expect(week[0]).toBe("2026-11-29");
     expect(week[6]).toBe("2026-12-05");
+  });
+
+  it("drops Saturday and Sunday and keeps Monday to Friday", () => {
+    expect(workdaysOf(weekOf("2026-12-17", 1))).toEqual([
+      "2026-12-14",
+      "2026-12-15",
+      "2026-12-16",
+      "2026-12-17",
+      "2026-12-18",
+    ]);
+    expect(workdaysOf(weekOf("2026-12-20", 0))).toEqual([
+      "2026-12-21",
+      "2026-12-22",
+      "2026-12-23",
+      "2026-12-24",
+      "2026-12-25",
+    ]);
+  });
+
+  it("numbers the ISO calendar week, including week 53", () => {
+    expect(calendarWeek("2026-12-17")).toBe(51);
+    expect(calendarWeek("2026-12-31")).toBe(53);
+    expect(calendarWeek("2027-01-01")).toBe(53);
+    expect(calendarWeek("2026-01-01")).toBe(1);
   });
 
   it("gives the same week for any day inside it", () => {

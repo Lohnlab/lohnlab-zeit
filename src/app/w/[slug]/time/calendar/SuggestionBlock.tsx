@@ -3,10 +3,12 @@
 import type { CSSProperties } from "react";
 import { formatDuration } from "@/domain/duration";
 import type { Suggestion } from "@/domain/gcal/suggest";
+import { meetingLabel } from "@/domain/gcal/meeting";
 import type { Labels } from "@/server/time-types";
 import { Logo } from "@/ui/Logo";
 import { Tooltip } from "@/ui/Tooltip";
 import { IconCalendarEvent, IconCheck, IconClose } from "@/ui/icons";
+import { MeetingMark } from "./MeetingMark";
 import { projectColorStyle } from "@/ui/projectColors";
 import { clock } from "../format";
 import styles from "./calendar.module.css";
@@ -27,13 +29,24 @@ export function assignmentText(
 ): { project: string; client: string; logo: string | null | undefined; task: string; color: number } | null {
   if (!s.rule) return null;
   const p = labels.projects[s.rule.projectId];
-  return { project: p?.name ?? "Project", client: p?.clientName ?? "", logo: p?.clientLogoUrl, task: labels.tasks[s.rule.taskId] ?? "Task", color: p?.color ?? 10 };
+  return { project: p?.name ?? "Projekt", client: p?.clientName ?? "", logo: p?.clientLogoUrl, task: labels.tasks[s.rule.taskId] ?? "Tätigkeit", color: p?.color ?? 10 };
 }
 
 function accessibleName(s: Suggestion, labels: Labels): string {
   const a = assignmentText(s, labels);
-  const when = s.start !== null && s.end !== null ? `${clock(s.start)} to ${clock(s.end)}` : "all day";
-  return `Calendar event ${s.title}, ${when}${s.tentative ? ", not accepted" : ""}${a ? `, remembered as ${a.project}, ${a.task}` : ", no project yet"}`;
+  const when = s.start !== null && s.end !== null ? `${clock(s.start)} bis ${clock(s.end)}` : "ganztägig";
+  const kind = s.meeting ? `, ${meetingLabel(s.meeting)}` : "";
+  return `Termin ${s.title}${kind}, ${when}${s.tentative ? ", Einladung nicht angenommen" : ""}${a ? `, erfasst als ${a.project}, ${a.task}` : ", noch kein Projekt"}`;
+}
+
+function eventTip(s: Suggestion): string {
+  return s.meeting ? `${s.title} (${meetingLabel(s.meeting)})` : s.title;
+}
+
+function EventMark({ s, assigned, color }: { s: Suggestion; assigned: boolean; color?: number }) {
+  if (s.meeting) return <MeetingMark kind={s.meeting} />;
+  if (assigned && color !== undefined) return <span className={styles.suggestionMarker} style={projectColorStyle(color)} aria-hidden="true" />;
+  return <IconCalendarEvent size={12} aria-hidden="true" className={styles.suggestionGlyph} />;
 }
 
 /**
@@ -63,14 +76,14 @@ export function SuggestionBlock({
   if (narrow) {
     return (
       <div className={styles.suggestion} data-narrow="" data-remembered={a ? "" : undefined} data-tentative={s.tentative ? "" : undefined} style={style}>
-        <Tooltip label={`${s.title}${a ? `\nRemembered: ${a.project}, ${a.task}` : ""}`} side="bottom" wrap>
+        <Tooltip label={`${eventTip(s)}${a ? `\n${a.project}, ${a.task}` : ""}`} side="bottom" wrap>
           <button type="button" className={styles.suggestionOpen} aria-label={name} onClick={(e) => actions.onOpen(s, e.currentTarget)}>
-            {a ? null : <IconCalendarEvent size={12} aria-hidden="true" />}
+            {s.meeting ? <MeetingMark kind={s.meeting} size={12} /> : a ? null : <IconCalendarEvent size={12} aria-hidden="true" />}
           </button>
         </Tooltip>
         {a ? (
-          <Tooltip label={`Log to ${a.project}, ${a.task}`} side="bottom" wrap>
-            <button type="button" className={styles.logButton} aria-label={`Log ${s.title} to ${a.project}, ${a.task}`} onClick={() => actions.onLog(s)}>
+          <Tooltip label={`Auf ${a.project}, ${a.task} erfassen`} side="bottom" wrap>
+            <button type="button" className={styles.logButton} aria-label={`${s.title} auf ${a.project}, ${a.task} erfassen`} onClick={() => actions.onLog(s)}>
               <IconCheck size={12} strokeWidth={2.5} aria-hidden="true" />
             </button>
           </Tooltip>
@@ -81,44 +94,38 @@ export function SuggestionBlock({
 
   return (
     <div className={styles.suggestion} data-size={size} data-remembered={a ? "" : undefined} data-tentative={s.tentative ? "" : undefined} style={style}>
-      <button
-        type="button"
-        className={styles.suggestionOpen}
-        aria-label={name}
-        title={`${s.title}${s.tentative ? "\nYou have not accepted this invitation." : ""}`}
-        onClick={(e) => actions.onOpen(s, e.currentTarget)}
-      >
-        <span className={styles.suggestionTop}>
-          {/* A remembered event shows the color of the project it logs to; the others the calendar glyph. */}
-          {a ? (
-            <span className={styles.suggestionMarker} style={projectColorStyle(a.color)} aria-hidden="true" />
-          ) : (
-            <IconCalendarEvent size={12} aria-hidden="true" className={styles.suggestionGlyph} />
-          )}
-          <span className={styles.suggestionTitle}>{s.title}</span>
-        </span>
-        {size === undefined ? (
-          a ? (
+      <Tooltip label={eventTip(s)} side="bottom" wrap>
+        <button
+          type="button"
+          className={styles.suggestionOpen}
+          aria-label={name}
+          onClick={(e) => actions.onOpen(s, e.currentTarget)}
+        >
+          <span className={styles.suggestionTop}>
+            <EventMark s={s} assigned={Boolean(a)} color={a?.color} />
+            <span className={styles.suggestionTitle}>{s.title}</span>
+          </span>
+          {size === undefined && (a || s.minutes !== null) ? (
             <span className={styles.suggestionMeta}>
-              {a.client ? <Logo name={a.client} src={a.logo} size={16} letter={false} /> : null}
-              <span className={styles.suggestionMetaText}>{a.project}</span>
+              {a?.client ? <Logo name={a.client} src={a.logo} size={16} letter={false} /> : null}
+              <span className={styles.suggestionMetaText}>
+                {a ? a.project : ""}
+                {a && s.minutes !== null ? ", " : ""}
+                {s.minutes !== null ? formatDuration(s.minutes) : ""}
+              </span>
             </span>
-          ) : (
-            <span className={styles.suggestionMeta}>
-              <span className={styles.suggestionMetaText}>{s.minutes !== null ? formatDuration(s.minutes) : "All day"}</span>
-            </span>
-          )
-        ) : null}
-      </button>
+          ) : null}
+        </button>
+      </Tooltip>
       <span className={styles.suggestionActions}>
-        <Tooltip label="Not work: hide this event">
-          <button type="button" className={styles.dismissButton} aria-label={`Not work: hide ${s.title}`} onClick={() => actions.onDismiss(s)}>
+        <Tooltip label="Kein Arbeitstermin, ausblenden">
+          <button type="button" className={styles.dismissButton} aria-label={`${s.title} ausblenden, kein Arbeitstermin`} onClick={() => actions.onDismiss(s)}>
             <IconClose size={12} aria-hidden="true" />
           </button>
         </Tooltip>
         {a ? (
-          <Tooltip label={`Log ${s.minutes !== null ? formatDuration(s.minutes) : ""} to ${a.project}, ${a.task}`} wrap>
-            <button type="button" className={styles.logButton} aria-label={`Log ${s.title} to ${a.project}, ${a.task}`} onClick={() => actions.onLog(s)}>
+          <Tooltip label={`${s.minutes !== null ? `${formatDuration(s.minutes)} ` : ""}auf ${a.project}, ${a.task} erfassen`} wrap>
+            <button type="button" className={styles.logButton} aria-label={`${s.title} auf ${a.project}, ${a.task} erfassen`} onClick={() => actions.onLog(s)}>
               <IconCheck size={12} strokeWidth={2.5} aria-hidden="true" />
             </button>
           </Tooltip>
@@ -128,16 +135,24 @@ export function SuggestionBlock({
   );
 }
 
-/** An all-day suggestion in the No start row. */
+/** An all-day suggestion. The week grid does not reserve a row for it. */
 export function SuggestionChip({ s, labels, actions }: { s: Suggestion; labels: Labels; actions: SuggestionActions }) {
+  const a = assignmentText(s, labels);
   return (
     <div className={styles.suggestionChip}>
-      <button type="button" className={styles.suggestionOpen} aria-label={accessibleName(s, labels)} title={s.title} onClick={(e) => actions.onOpen(s, e.currentTarget)}>
-        <IconCalendarEvent size={12} aria-hidden="true" className={styles.suggestionGlyph} />
-        <span className={styles.suggestionTitle}>{s.title}</span>
-      </button>
-      <Tooltip label="Not work: hide this event">
-        <button type="button" className={styles.dismissButton} aria-label={`Not work: hide ${s.title}`} onClick={() => actions.onDismiss(s)}>
+      <Tooltip label={eventTip(s)} side="bottom" wrap>
+        <button
+          type="button"
+          className={styles.suggestionOpen}
+          aria-label={accessibleName(s, labels)}
+          onClick={(e) => actions.onOpen(s, e.currentTarget)}
+        >
+          <EventMark s={s} assigned={Boolean(a)} color={a?.color} />
+          <span className={styles.suggestionTitle}>{s.title}</span>
+        </button>
+      </Tooltip>
+      <Tooltip label="Kein Arbeitstermin, ausblenden">
+        <button type="button" className={styles.dismissButton} aria-label={`${s.title} ausblenden, kein Arbeitstermin`} onClick={() => actions.onDismiss(s)}>
           <IconClose size={12} aria-hidden="true" />
         </button>
       </Tooltip>

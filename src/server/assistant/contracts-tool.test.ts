@@ -25,8 +25,8 @@ describe("contracts_report", () => {
       starts: "2026-01-01",
       ends: "2026-12-31",
       noticeDeadline: "2026-12-01",
-      renewal: "By agreement",
-      status: "Notice soon",
+      renewal: "Nach Vereinbarung",
+      status: "Kündigung bald fällig",
     });
     expect(out.link).toBe("/w/e2e/reports/renewals");
   });

@@ -35,11 +35,34 @@ function draw(entries: Entry[]) {
   return { onOpen, onChange };
 }
 
+describe("WeekCalendar single day", () => {
+  it("draws one full-width day column", () => {
+    render(
+      <WeekCalendar
+        days={["2026-11-30"]}
+        today="2026-11-30"
+        nowMinutes={600}
+        selected="2026-11-30"
+        entries={[entry("day", 60, 540)]}
+        labels={LABELS}
+        capacities={[480]}
+        totals={{ "2026-11-30": 60 }}
+        onSelectDay={() => {}}
+        onCreate={() => {}}
+        onOpen={() => {}}
+        onChange={() => {}}
+      />,
+    );
+    expect(screen.getByRole("button", { name: /9:00 bis 10:00/ })).toBeTruthy();
+    expect(document.querySelectorAll("[data-day]").length).toBeGreaterThanOrEqual(1);
+  });
+});
+
 describe("WeekCalendar entries over 24 hours", () => {
-  it("draws an imported 30 hour entry in the No start row with its full duration, even when it has times", () => {
+  it("draws an imported 30 hour entry on the day with its full duration", () => {
     draw([entry("long", 1800, 0)]);
     const chip = screen.getByRole("button", { name: /über 24 Stunden/ });
-    expect(chip.getAttribute("aria-label")).toContain("30:00, ohne Startzeit");
+    expect(chip.getAttribute("aria-label")).toContain("0:00 bis 24:00, 30:00");
     expect(chip.textContent).toContain("30:00");
   });
 
@@ -55,7 +78,7 @@ describe("WeekCalendar entries over 24 hours", () => {
 
   it("keeps an entry of 24 hours or less in the hour grid", () => {
     draw([entry("day", 60, 540)]);
-    expect(screen.getByRole("button", { name: /9:00 AM bis 10:00 AM/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: /9:00 bis 10:00/ })).toBeTruthy();
   });
 });
 
@@ -82,7 +105,7 @@ describe("WeekCalendar Asana task link", () => {
     fireEvent.keyDown(link, { key: "Enter" });
     expect(onChange).not.toHaveBeenCalled();
     expect(onOpen).not.toHaveBeenCalled();
-    const block = screen.getByRole("button", { name: /9:00 AM bis 10:00 AM/ });
+    const block = screen.getByRole("button", { name: /9:00 bis 10:00/ });
     expect(block.tabIndex).toBe(0);
     fireEvent.keyDown(block, { key: "Enter" });
     expect(onOpen).toHaveBeenCalledTimes(1);

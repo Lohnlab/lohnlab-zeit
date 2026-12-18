@@ -212,7 +212,7 @@ const TOPICS: ApiPage[] = [
             "Nothing is invoiced or approved here, so is_billed is false, invoice is null and approval_status is unsubmitted.",
             "Hours are not rounded. rounded_hours is the same as hours.",
             "Teams are listed as roles. Retainers are projects with a monthly budget in hours.",
-            "Money is in US dollars.",
+            "Money is in euros.",
             "A person's timezone is the Rails time zone name Harvest uses, such as Central Time (US & Canada). A zone Rails has no name for is written as its IANA name.",
             "A path with a trailing slash is redirected (308) to the path without it; Harvest answers it directly. Clients follow the redirect.",
             "A contact has one name and one phone number, and needs an email address: the app sends invoices to contacts by email.",

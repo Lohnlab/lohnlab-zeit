@@ -29,8 +29,8 @@ export type ResolveProject = {
 export type ExistingEntry = {
   id: string;
   memberId: string;
-  projectId: string;
-  taskId: string;
+  projectId: string | null;
+  taskId: string | null;
   entryDate: string;
   minutes: number;
   note: string;
@@ -63,12 +63,12 @@ export type DraftRow = {
   /** The Asana task the person named, attached when the entry is saved. */
   asana?: { gid: string; name: string };
   date: string;
-  projectId: string;
+  projectId: string | null;
   projectName: string;
   clientName: string;
   clientLogoUrl: string | null;
   color: number;
-  taskId: string;
+  taskId: string | null;
   taskName: string;
   minutes: number;
   note: string;
@@ -247,16 +247,31 @@ export function resolveTimeOff(input: ProposeTimeOffInput, env: ResolveEnv): Res
 }
 
 function labelled(entry: ExistingEntry, env: ResolveEnv): DraftRow {
+  if (!entry.projectId || !entry.taskId) {
+    const empty: DraftRow = {
+      date: entry.entryDate,
+      projectId: null,
+      projectName: "Ohne Projekt",
+      clientName: "",
+      clientLogoUrl: null,
+      color: 5,
+      taskId: null,
+      taskName: "Keine Tätigkeit",
+      minutes: entry.minutes,
+      note: entry.note,
+    };
+    return entry.asana ? { ...empty, asana: { gid: entry.asana.gid, name: entry.asana.name } } : empty;
+  }
   const live = env.projects.find((p) => p.id === entry.projectId);
   const label = env.labels?.projects[entry.projectId];
   const project = live ?? {
     id: entry.projectId,
-    name: label?.name ?? "Project",
+    name: label?.name ?? "Projekt",
     clientName: label?.clientName ?? "",
     color: label?.color ?? 5,
     clientLogoUrl: label?.clientLogoUrl ?? null,
   };
-  const taskName = live?.tasks.find((t) => t.id === entry.taskId)?.name ?? env.labels?.tasks[entry.taskId] ?? "Task";
+  const taskName = live?.tasks.find((t) => t.id === entry.taskId)?.name ?? env.labels?.tasks[entry.taskId] ?? "Tätigkeit";
   const r = row(project, { id: entry.taskId, name: taskName }, entry.entryDate, entry.minutes, entry.note);
   return entry.asana ? { ...r, asana: { gid: entry.asana.gid, name: entry.asana.name } } : r;
 }

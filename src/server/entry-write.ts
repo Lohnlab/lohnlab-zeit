@@ -17,11 +17,14 @@ export type EntryContext = { membership: Membership; supabase: SupabaseClient; w
  * `source`. Shared by saveEntry (manual or assistant), stopTimer (timer) and the calendar
  * suggestions (calendar), which pass the event the new entry is logged from as `link`.
  */
+export type EntryActivityLink = { suggestionId: string };
+
 export async function writeEntry(
   ctx: EntryContext,
   input: SaveEntryInput,
-  source: "manual" | "timer" | "assistant" | "calendar",
+  source: "manual" | "timer" | "assistant" | "calendar" | "activity",
   link?: EntryCalendarLink,
+  activityLink?: EntryActivityLink,
 ): Promise<Result<{ entry: Entry }>> {
   // An imported entry over one day (migration 0011) may keep a duration up to one week when it is
   // edited. Every other entry, and every new one, stays within one day.
@@ -46,24 +49,30 @@ export async function writeEntry(
     if (start.date !== e.entryDate) return { ok: false, error: "The start time must be on the entry's date." };
   }
 
-  const { data: allowed, error: taskError } = await ctx.supabase
-    .from("project_tasks")
-    .select("task_id")
-    .eq("project_id", e.projectId)
-    .eq("task_id", e.taskId)
-    .eq("workspace_id", ctx.membership.workspaceId)
-    .maybeSingle();
-  if (taskError) return { ok: false, error: "The entry could not be saved. Try again." };
-  if (!allowed) return { ok: false, error: "Choose a task that belongs to this project." };
+  if (e.projectId && e.taskId) {
+    const { data: allowed, error: taskError } = await ctx.supabase
+      .from("project_tasks")
+      .select("task_id")
+      .eq("project_id", e.projectId)
+      .eq("task_id", e.taskId)
+      .eq("workspace_id", ctx.membership.workspaceId)
+      .maybeSingle();
+    if (taskError) return { ok: false, error: "The entry could not be saved. Try again." };
+    if (!allowed) return { ok: false, error: "Choose a task that belongs to this project." };
+  }
 
   // The Asana task: from the picker (checked against the project's links, name from the cache),
-  // or from an Asana task URL pasted into the note when the picker sent nothing.
+  // or from an Asana task URL pasted into the note when the picker sent nothing. Needs a project.
   let asana: { asana_task_gid: string | null; asana_task_name: string | null } | null = null;
-  const pastedGid = input.asanaTaskGid === undefined ? taskGidFromUrl(e.note) : null;
-  if (input.asanaTaskGid !== undefined || pastedGid) {
-    const checked = await checkAsanaTask(ctx.supabase, ctx.membership.workspaceId, e.projectId, input.asanaTaskGid ?? pastedGid);
-    if (!checked.ok && input.asanaTaskGid !== undefined) return checked;
-    if (checked.ok) asana = { asana_task_gid: checked.task?.gid ?? null, asana_task_name: checked.task?.name ?? null };
+  if (e.projectId) {
+    const pastedGid = input.asanaTaskGid === undefined ? taskGidFromUrl(e.note) : null;
+    if (input.asanaTaskGid !== undefined || pastedGid) {
+      const checked = await checkAsanaTask(ctx.supabase, ctx.membership.workspaceId, e.projectId, input.asanaTaskGid ?? pastedGid);
+      if (!checked.ok && input.asanaTaskGid !== undefined) return checked;
+      if (checked.ok) asana = { asana_task_gid: checked.task?.gid ?? null, asana_task_name: checked.task?.name ?? null };
+    }
+  } else if (input.asanaTaskGid) {
+    return { ok: false, error: "Wähl ein Projekt, bevor du eine Asana-Aufgabe zuordnest." };
   }
 
   const row = {
@@ -102,10 +111,12 @@ export async function writeEntry(
       ...(link
         ? { calendar_id: link.calendarId, calendar_event_id: link.eventId, calendar_starts_at: link.startsAt, calendar_ends_at: link.endsAt }
         : {}),
+      ...(activityLink ? { activity_suggestion_id: activityLink.suggestionId } : {}),
     })
     .select(ENTRY_COLUMNS)
     .returns<EntryRow[]>();
   if (error?.code === "23505" && link) return { ok: false, error: "This calendar event is already logged." };
+  if (error?.code === "23505" && activityLink) return { ok: false, error: "This browser activity is already logged." };
   if (error) return { ok: false, error: friendlyDbError(error, "The entry could not be saved. Try again.") };
   if (!data || data.length === 0) return { ok: false, error: "The entry could not be saved. Try again." };
   return { ok: true, entry: toEntry(data[0], ctx.workspace.timezone) };

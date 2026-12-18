@@ -45,8 +45,10 @@ import { monthEndOf } from "@/domain/reports/dates";
 import { buildRetainersReport, historyStart, type RetainerMonthSql } from "@/domain/reports/retainers";
 import { buildProjectsReport, PROJECT_STATUS_WORDS, type ProjectBudgetSql, type ProjectReportRow } from "@/domain/reports/projects";
 import { billingLookup } from "@/domain/reports/revenue";
+import { isPublicHolidayRegion, PUBLIC_HOLIDAY_NATIONWIDE } from "@/domain/public-holidays";
 import { todayIn } from "@/domain/week";
 import { createRateLimiter, type RateLimiter } from "../assistant/rate-limit";
+import { loadGermanPublicHolidays } from "../public-holidays";
 
 export const READ_REQUESTS_PER_MINUTE = 120;
 const defaultLimiter = createRateLimiter(READ_REQUESTS_PER_MINUTE, 60_000);
@@ -63,6 +65,8 @@ export type ReadDeps = {
   limiter?: RateLimiter;
   /** Today's date in a time zone; tests fix it. */
   today?: (timezone: string) => string;
+  /** Whether German public holidays count, and for which state. Absent in tests that only seed custom days. */
+  holidayPrefs?: (workspaceId: string) => Promise<{ enabled: boolean; region: string }>;
 };
 
 export type ApiResult = { status: number; body: unknown; headers?: Record<string, string> };
@@ -319,7 +323,15 @@ async function projectsBudget(c: Ctx): Promise<ApiResult> {
     last_entry_on: day(r.last_entry_on),
     months: (r.months ?? []).map((m) => ({ ...m, month: day(m.month)!, cost_cent_minutes: null })),
   }));
-  const report = buildProjectsReport(clean, today, new Set(holidays.map((h) => day(h.holiday_on)!)), [], false);
+  const holidayDates = new Set(holidays.map((h) => day(h.holiday_on)!));
+  const prefs = c.deps.holidayPrefs ? await c.deps.holidayPrefs(c.ws) : null;
+  if (prefs?.enabled) {
+    const region = isPublicHolidayRegion(prefs.region) ? prefs.region : PUBLIC_HOLIDAY_NATIONWIDE;
+    const year = Number(today.slice(0, 4));
+    const loaded = await loadGermanPublicHolidays(region, `${year - 10}-01-01`, `${year + 2}-12-31`);
+    for (const holiday of loaded.holidays) holidayDates.add(holiday.date);
+  }
+  const report = buildProjectsReport(clean, today, holidayDates, [], false);
   const data = report.rows.map((r) => projectBudgetJson(r, c.grants));
   return { status: 200, body: { ...pageOf(data, page.value.page, page.value.perPage), today } };
 }

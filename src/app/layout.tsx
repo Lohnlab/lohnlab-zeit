@@ -31,7 +31,7 @@ export const metadata: Metadata = {
   // the Vercel production domain) there is none: pages send no canonical URL, and Next.js writes
   // preview image URLs against its own fallback address (src/app/_public/share.ts).
   ...(origin ? { metadataBase: new URL(origin) } : {}),
-  title: brand.name,
+  title: { default: brand.name, template: `%s | ${brand.name}` },
   description: DESCRIPTION,
   applicationName: brand.name,
   icons: { icon: brand.iconUrl, apple: brand.appleIconUrl },

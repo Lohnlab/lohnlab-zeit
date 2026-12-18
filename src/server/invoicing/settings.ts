@@ -42,7 +42,7 @@ export const SETTINGS_COLUMNS =
   "currency, invoice_prefix, invoice_next_number, estimate_prefix, estimate_next_number, payment_term, tax_name, tax_percent, tax2_name, tax2_percent, compound_tax, invoice_notes, estimate_notes, payment_instructions, payment_url, address, tax_id, invoice_email_subject, invoice_email_body, reminder_email_subject, reminder_email_body, thanks_email_subject, thanks_email_body, estimate_email_subject, estimate_email_body, managers_read_documents, daily_send_limit";
 
 export const DEFAULT_SETTINGS: BillingSettings = {
-  currency: "USD",
+  currency: "EUR",
   invoice_prefix: "",
   invoice_next_number: 1,
   estimate_prefix: "",

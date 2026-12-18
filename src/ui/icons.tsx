@@ -49,6 +49,8 @@ import {
   Pencil,
   Plus,
   Search,
+  Compass,
+  Puzzle,
   Settings2,
   Trash2,
   UserMinus,
@@ -81,6 +83,7 @@ import {
   CircleDashed,
   ChartLine,
   Globe,
+  CalendarArrowUp,
   CalendarDays,
   Eye,
   EyeOff,
@@ -97,6 +100,10 @@ import {
   Sun,
   Moon,
   Monitor,
+  MapPin,
+  Route,
+  Pin,
+  PinOff,
 } from "lucide-react";
 
 function make(Glyph: LucideIcon, defaultSize = 16) {
@@ -124,6 +131,8 @@ export const IconMoveDown = make(ChevronDown);
 export const IconCheck = make(Check, 16);
 export const IconBack = make(ArrowLeft, 16);
 export const IconSearch = make(Search);
+export const IconCompass = make(Compass);
+export const IconPuzzle = make(Puzzle);
 export const IconArchive = make(Archive);
 export const IconRestore = make(ArchiveRestore);
 export const IconRemove = make(Minus);
@@ -184,6 +193,14 @@ export const IconTree = make(ListTree);
 
 /* Google Calendar suggestions */
 export const IconCalendarEvent = make(CalendarDays);
+/** Calendar with an arrow up: jump back to today. */
+export const IconCalendarUp = make(CalendarArrowUp);
+export const IconMapPin = make(MapPin);
+export const IconRoute = make(Route);
+/** Pin the side navigation open. */
+export const IconPin = make(Pin, 15);
+/** Unpin the side navigation (collapse to icons when the viewport is compact). */
+export const IconPinOff = make(PinOff, 15);
 export const IconEye = make(Eye);
 export const IconEyeOff = make(EyeOff);
 /** "Not work": hide one calendar event. */

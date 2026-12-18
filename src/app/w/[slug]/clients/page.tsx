@@ -6,7 +6,7 @@ import { loadWorkspace } from "@/server/time-data";
 import { pageAccess } from "../_manage/access";
 import { ClientsScreen, type ClientRow } from "./ClientsScreen";
 
-export const metadata: Metadata = { title: "Clients" };
+export const metadata: Metadata = { title: "Kunden" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { useMemo, useState, type ReactNode } from "react";
 import { lastMonthRange, monthEndDay, monthStartOf, PAYMENT_TERMS, type PaymentTerm } from "@/domain/invoices/dates";
 import { EXPENSE_GROUPS, TIME_GROUPS, type DraftLine, type ExpenseGroup, type TimeGroup } from "@/domain/invoices/lines";
+import { parseMoney } from "@/domain/money";
 import { formatCurrency, quantityText, unitPriceText } from "@/domain/invoices/totals";
 import {
   createFixedFeeInvoiceAction,
@@ -20,7 +21,7 @@ import type { DocClient, DocProject } from "@/server/invoicing/pages";
 import type { ClientContact } from "@/server/invoicing/settings";
 import { Button } from "@/ui/Button";
 import { Combobox, type ComboboxOption } from "@/ui/Combobox";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import { IconAdd, IconBack } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
 import { Select } from "@/ui/Select";
@@ -201,7 +202,7 @@ function FromTime({
   const { run, pending } = useRun();
   const chosen = mine.filter((p) => picked === null || picked.has(p.id)).map((p) => p.id);
   const input = { clientId, projectIds: chosen, from, to, timeGroup, expenseGroup, includeTime: withTime, includeExpenses: withExpenses };
-  const money = (c: number) => formatCurrency(c, "USD");
+  const money = (c: number) => formatCurrency(c, "EUR");
   return (
     <div className={styles.form}>
       {clientField}
@@ -378,12 +379,21 @@ function FixedFee({ slug, projects, clients, initialProject, common, issueDate, 
   const { run, pending } = useRun();
   function submit() {
     setError(null);
-    const n = Number(value.replace(/[$,%\s]/g, ""));
-    if (!Number.isFinite(n) || n <= 0) {
-      setError(by === "percent" ? "Enter a percent from 0 to 100." : "Enter an amount over $0.");
+    if (by === "percent") {
+      const n = Number(value.replace(/[$,%\s]/g, "").replace(",", "."));
+      if (!Number.isFinite(n) || n <= 0 || n > 100) {
+        setError("Enter a percent from 0 to 100.");
+        return;
+      }
+      run(() => createFixedFeeInvoiceAction(slug, { projectId, mode: by, percent: n, issueDate, paymentTerm: term }), { onOk: (r) => onCreated(r.id), onError: setError });
       return;
     }
-    run(() => createFixedFeeInvoiceAction(slug, { projectId, mode: by, percent: by === "percent" ? n : undefined, amountCents: by === "amount" ? Math.round(n * 100) : undefined, issueDate, paymentTerm: term }), { onOk: (r) => onCreated(r.id), onError: setError });
+    const parsed = parseMoney(value);
+    if (!parsed.ok || parsed.value <= 0) {
+      setError("Enter an amount over 0 €.");
+      return;
+    }
+    run(() => createFixedFeeInvoiceAction(slug, { projectId, mode: by, amountCents: parsed.value, issueDate, paymentTerm: term }), { onOk: (r) => onCreated(r.id), onError: setError });
   }
   return (
     <div className={styles.form}>
@@ -395,7 +405,11 @@ function FixedFee({ slug, projects, clients, initialProject, common, issueDate, 
           <Select value={by} onChange={(e) => setBy(e.target.value as "percent" | "amount")} options={[{ value: "percent", label: "A percent of the total fee" }, { value: "amount", label: "An amount" }]} />
         </Field>
         <Field label={by === "percent" ? "Percent" : "Amount"}>
-          <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" />
+          {by === "percent" ? (
+            <Input value={value} onChange={(e) => setValue(e.target.value)} inputMode="decimal" />
+          ) : (
+            <MoneyInput value={value} onChange={setValue} placeholder="0,00" />
+          )}
         </Field>
       </div>
       {common}

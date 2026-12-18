@@ -15,6 +15,7 @@ import { atLeast, type Result } from "../act";
 import { loadCapacityReport } from "./capacity";
 import { loadRetainersReport } from "./retainers";
 import { loadBudgetRowsFor } from "./projects";
+import { loadWorkspaceHolidays } from "../holiday-calendar";
 import { reportContext } from "./shared";
 
 // The Forecast report: expected hours per person and per client for the next eight weeks from the
@@ -112,7 +113,7 @@ export async function loadForecast(slug: string): Promise<Result<{ result: Forec
       ),
       db.rpc("asana_task_minutes", { p_ws: ws.id }),
       db.from("members").select("id, name, email").eq("workspace_id", ws.id).is("archived_at", null).is("removed_at", null).eq("tracks_time", true).order("name"),
-      db.from("workspace_holidays").select("holiday_on").eq("workspace_id", ws.id).gte("holiday_on", today).lte("holiday_on", last),
+      loadWorkspaceHolidays(db, ws.id, today, last),
       loadCapacityReport(slug, { from: first, to: last, period: "week" }),
       loadRetainersReport(slug, monthOf(today)),
     ]);
@@ -201,7 +202,7 @@ export async function loadForecast(slug: string): Promise<Result<{ result: Forec
     const forecast = buildForecast({
       today,
       weekStartsOn: ws.weekStartsOn,
-      holidays: (holidaysRes.data ?? []).map((h) => String(h.holiday_on).slice(0, 10)),
+      holidays: holidaysRes.holidays.map((h) => h.date),
       tasks: open,
       history,
       people,

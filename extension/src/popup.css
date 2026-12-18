@@ -336,3 +336,141 @@ textarea.control {
   flex-direction: column;
   gap: 10px;
 }
+
+.status-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: var(--radius-ui);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.status-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--faint);
+  flex-shrink: 0;
+}
+
+.status-bar[data-state="tracking"] .status-dot {
+  background: #0d9488;
+}
+.status-bar[data-state="idle"],
+.status-bar[data-state="paused"],
+.status-bar[data-state="locked"],
+.status-bar[data-state="unfocused"] {
+  color: var(--muted);
+}
+.status-bar[data-state="idle"] .status-dot,
+.status-bar[data-state="paused"] .status-dot,
+.status-bar[data-state="locked"] .status-dot,
+.status-bar[data-state="unfocused"] .status-dot {
+  background: #94a3b8;
+}
+.status-bar[data-state="error"] .status-dot {
+  background: var(--danger);
+}
+.status-bar[data-state="setup"] .status-dot {
+  background: #f59e0b;
+}
+
+.status-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.linkish {
+  background: none;
+  border: none;
+  color: var(--accent);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 0;
+  text-decoration: none;
+}
+
+.linkish:hover {
+  text-decoration: underline;
+}
+
+.live-dur {
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.today-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+.mini-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 4px;
+}
+
+.mini-head h2 {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+.mini-timeline {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 140px;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.mini-timeline li {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 6px 8px;
+  border-radius: 6px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 12px;
+}
+
+.mini-timeline .mh {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-timeline .mt {
+  color: var(--muted);
+  grid-column: 1 / -1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.mini-timeline .md {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}

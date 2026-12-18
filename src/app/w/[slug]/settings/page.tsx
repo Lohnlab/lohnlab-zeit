@@ -4,7 +4,9 @@ import { atLeast } from "@/server/act";
 import { logoUrl } from "@/server/logos/url";
 import { pageAccess, readFailed } from "../_manage/access";
 import { emailConfig } from "@/server/notices/email";
+import { loadPublicHolidayView } from "@/server/holiday-calendar";
 import { SettingsScreen } from "./SettingsScreen";
+import { anyCalendarEnabled } from "@/server/calendar/config";
 import { readModules } from "@/server/invoicing/context";
 
 export const metadata: Metadata = { title: "Einstellungen" };
@@ -78,6 +80,8 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
   );
   const timezone = ws.data.timezone as string;
   const months = lastMonths(timezone).map((month) => ({ month, lock: lockByMonth.get(month) ?? null }));
+  const holidayYear = Number(months[0].month.slice(0, 4));
+  const publicHolidayView = await loadPublicHolidayView(db, m.workspaceId, `${holidayYear - 1}-01-01`, `${holidayYear + 2}-12-31`);
   const email = session?.email ?? "";
 
   // A scheduled deletion (migration 0040) and the name of the owner who asked.
@@ -132,7 +136,13 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
       teams={(teams.data ?? []).map((t) => ({ id: t.id as string, name: t.name as string }))}
       emailFrom={emailConfig()?.from ?? null}
       holidays={(holidays.data ?? []).map((h) => ({ date: h.holiday_on as string, name: h.name as string }))}
-      thisYear={Number(months[0].month.slice(0, 4))}
+      publicHolidays={{
+        enabled: publicHolidayView.enabled,
+        region: publicHolidayView.region,
+        statutory: publicHolidayView.statutory,
+        source: publicHolidayView.source,
+      }}
+      thisYear={holidayYear}
       reminders={{
         enabled: ws.data.reminder_enabled === true,
         weekday: Number(ws.data.reminder_weekday ?? 5),
@@ -140,6 +150,7 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
         thresholdPercent: Number(ws.data.reminder_threshold_percent ?? 10),
       }}
       unconfirmedEmails={typeof unconfirmed.data === "number" ? unconfirmed.data : 0}
+      calendar={anyCalendarEnabled()}
     />
   );
 }

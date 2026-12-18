@@ -10,7 +10,7 @@ import { logoUrl } from "@/server/logos/url";
 import { loadWorkspace } from "@/server/time-data";
 import { EstimatesScreen, type EstimateListRow } from "./EstimatesScreen";
 
-export const metadata: Metadata = { title: "Estimates" };
+export const metadata: Metadata = { title: "Angebote" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

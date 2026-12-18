@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { WorkspacesScreen } from "../../workspaces/WorkspacesScreen";
 
-export const metadata = { title: "Workspaces (sample)" };
+export const metadata = { title: "Arbeitsbereiche (Beispiel)" };
 
 /**
  * The Workspaces page with invented rows, for checking its layout without belonging to several

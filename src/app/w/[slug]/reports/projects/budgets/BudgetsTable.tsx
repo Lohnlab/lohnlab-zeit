@@ -9,13 +9,13 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, useTransition, type KeyboardEvent } from "react";
-import { formatHours, parseOptionalMoney } from "@/domain/money";
+import { completeMoneyInput, formatHours, parseOptionalMoney } from "@/domain/money";
 import { budgetEstimate, estimateRateLabel, type EstimateRate } from "@/domain/projects/budget";
 import type { ProjectReportRow } from "@/domain/reports/projects";
 import { setProjectBudget } from "@/server/project-budgets";
 import { Button } from "@/ui/Button";
 import { EmptyState } from "@/ui/EmptyState";
-import { Input } from "@/ui/Field";
+import { Input, MoneyInput } from "@/ui/Field";
 import { Logo } from "@/ui/Logo";
 import { Select } from "@/ui/Select";
 import { Tooltip } from "@/ui/Tooltip";
@@ -232,7 +232,7 @@ function BudgetRow({
     }
   };
 
-  const field = (key: "fee" | "hours" | "startsOn" | "endsOn") => ({
+  const field = (key: "hours" | "startsOn" | "endsOn") => ({
     value: draft[key],
     onChange: (e: React.ChangeEvent<HTMLInputElement>) => setDraft((d) => ({ ...d, [key]: e.target.value, ...(key === "hours" ? { source: "set" as const } : {}) })),
     onBlur: () => commit(),
@@ -255,7 +255,21 @@ function BudgetRow({
         <span className={styles.faint}>{row.type === "hourly" ? "Stundensatz" : "Festpreis"}</span>
       </td>
       <td {...td("fee", `${terms.cell} ${own.cell}`)}>
-        <Input {...field("fee")} aria-label={`${word}, ${name}`} inputMode="decimal" autoComplete="off" className={terms.numInput} />
+        <MoneyInput
+          value={draft.fee}
+          onChange={(fee) => setDraft((d) => ({ ...d, fee }))}
+          onBlur={(e) => {
+            const fee = completeMoneyInput(e.target.value);
+            if (fee !== draft.fee) setDraft((d) => ({ ...d, fee }));
+            commit({ ...draft, fee });
+          }}
+          onKeyDown={keys("fee")}
+          aria-invalid={invalid === "fee" ? true : undefined}
+          disabled={pending || disabled}
+          aria-label={`${word}, ${name}`}
+          className={terms.numInput}
+          placeholder="0,00"
+        />
       </td>
       <td {...td("hours", `${terms.cell} ${own.cell}`)}>
         <span className={own.hoursCell}>

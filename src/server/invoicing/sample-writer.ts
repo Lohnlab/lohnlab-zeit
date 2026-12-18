@@ -181,7 +181,7 @@ export async function sampleWriter(db: Db, wsId: string) {
 export async function samplePdfReceipt(o: { vendor: string; subject: string; date: string; line: string; cents: number }): Promise<Uint8Array> {
   return renderDocumentPdf({
     kind: "invoice", id: "r", number: "R-0000", purchase_order: "", subject: o.subject, notes: "Paid by card.", issue_date: o.date,
-    currency: "USD", tax_percent: null, tax2_percent: null, discount_percent: null, subtotal_cents: o.cents, discount_cents: 0, tax_cents: 0, tax2_cents: 0, total_cents: o.cents,
+    currency: "EUR", tax_percent: null, tax2_percent: null, discount_percent: null, subtotal_cents: o.cents, discount_cents: 0, tax_cents: 0, tax2_cents: 0, total_cents: o.cents,
     state: "paid", sent_at: null, token: "", lines: [{ kind: "Fare", description: o.line, quantity: "2", unit_price_cents: String(o.cents / 2), amount_cents: o.cents, taxed: false, taxed2: false }],
     workspace: { id: "x", name: o.vendor, logo_path: null }, settings: null, client: { id: "y", name: "Traveler", logo_path: null },
   });

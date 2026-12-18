@@ -16,7 +16,7 @@ export type ReminderSchedule = {
   hour: number;
 };
 
-const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const WEEKDAYS = ["so", "mo", "di", "mi", "do", "fr", "sa"];
 
 /** The local date, weekday (0 Sunday) and hour of an instant in a time zone. */
 export function localClock(now: Date, timezone: string): { date: string; weekday: number; hour: number } {
@@ -30,7 +30,11 @@ export function localClock(now: Date, timezone: string): { date: string; weekday
     hourCycle: "h23",
   }).formatToParts(now);
   const get = (type: string) => parts.find((p) => p.type === type)?.value ?? "";
-  return { date: `${get("year")}-${get("month")}-${get("day")}`, weekday: WEEKDAYS.indexOf(get("weekday")), hour: Number(get("hour")) % 24 };
+  return {
+    date: `${get("year")}-${get("month")}-${get("day")}`,
+    weekday: WEEKDAYS.indexOf(get("weekday").replace(/\.$/, "").toLowerCase()),
+    hour: Number(get("hour")) % 24,
+  };
 }
 
 /**

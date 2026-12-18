@@ -67,14 +67,15 @@ describe("typed numbers", () => {
     expect(parseQuantity("7.5")).toEqual({ ok: true, value: "7.5" });
     expect(parseQuantity("1.23456").ok).toBe(false);
     expect(parseUnitPrice("$1,500.00")).toEqual({ ok: true, cents: "150000" });
-    expect(parseUnitPrice("0.655")).toEqual({ ok: true, cents: "65.5" });
+    expect(parseUnitPrice("0.65")).toEqual({ ok: true, cents: "65" });
+    expect(parseUnitPrice("0.655").ok).toBe(false);
     expect(parseUnitPrice("-20")).toEqual({ ok: true, cents: "-2000" });
     expect(parseUnitPrice("abc").ok).toBe(false);
     expect(parsePercent("8.25%")).toEqual({ ok: true, value: 8.25 });
     expect(parsePercent("")).toEqual({ ok: true, value: null });
     expect(parsePercent("101").ok).toBe(false);
-    expect(unitPriceText(65.5)).toBe("0.655");
-    expect(unitPriceText(150000)).toBe("1,500.00");
+    expect(unitPriceText(65.5)).toBe("0,66");
+    expect(unitPriceText(150000)).toBe("1500,00");
     expect(quantityText("1.5000")).toBe("1.5");
   });
 });
@@ -140,7 +141,7 @@ describe("lines from tracked time", () => {
       ["Ads: Ana", "0.62"], ["Website: Ana", "1.5"], ["Website: Ben", "0.5"], ["Website: Ben", "0.75"],
     ]);
     const detailed = timeLines([entry({ note: "Home page" })], "entry", false);
-    expect(detailed[0].description).toBe("Website: Design, Ana, Nov 3, Home page");
+    expect(detailed[0].description).toBe("Website: Design, Ana, 3. Nov., Home page");
   });
 
   it("splits by month when the range crosses months, and sets each line's revenue month", () => {
@@ -149,7 +150,7 @@ describe("lines from tracked time", () => {
       expenses: [], timeGroup: "project", expenseGroup: "project", from: "2026-10-01", to: "2026-11-30",
     });
     expect(lines.map((l) => [l.description, l.revenueMonth])).toEqual([
-      ["Website (October 2026)", "2026-10-01"],
+      ["Website (Oktober 2026)", "2026-10-01"],
       ["Website (November 2026)", "2026-11-01"],
     ]);
     const one = fromTimeLines({ entries: [entry({})], expenses: [], timeGroup: "project", expenseGroup: "project", from: "2026-11-01", to: "2026-11-30" });
@@ -163,7 +164,7 @@ describe("lines from tracked time", () => {
     ];
     expect(expenseLines(xs, "project", false).map((l) => [l.description, l.amountCents, l.expenseIds])).toEqual([["Website: Expenses", 15_050, ["x1", "x2"]]]);
     expect(expenseLines(xs, "category", false).map((l) => l.description)).toEqual(["Website: Meals", "Website: Travel"]);
-    expect(expenseLines(xs, "expense", false)[0].description).toBe("Website: Travel, Ana, Nov 4, Train");
+    expect(expenseLines(xs, "expense", false)[0].description).toBe("Website: Travel, Ana, 4. Nov., Train");
   });
 
   it("rounds hours to two decimals", () => {

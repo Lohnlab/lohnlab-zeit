@@ -5,7 +5,7 @@ import { formatMoney, moneyInputValue, parseOptionalMoney } from "@/domain/money
 import { setProjectBilling, type ProjectBillingMonth } from "@/server/billings";
 import { Button } from "@/ui/Button";
 import { EmptyState } from "@/ui/EmptyState";
-import { Input } from "@/ui/Field";
+import { Input, MoneyInput } from "@/ui/Field";
 import { IconButton } from "@/ui/IconButton";
 import { IconCheck, IconClose, IconEdit } from "@/ui/icons";
 import { Table, type TableColumn } from "@/ui/Table";
@@ -74,13 +74,12 @@ export function BillingTab({
       numeric: true,
       render: (m) =>
         editing === m.month ? (
-          <Input
+          <MoneyInput
             className={styles.cellInput}
             value={amount}
-            onChange={(e) => setAmount(e.target.value)}
-            inputMode="decimal"
+            onChange={setAmount}
             aria-label={`Billed amount for ${monthLabel(m.month)}`}
-            placeholder={m.standingCents !== null ? moneyInputValue(m.standingCents) : "$0.00"}
+            placeholder={m.standingCents !== null ? moneyInputValue(m.standingCents) : "0,00"}
             data-autofocus
             autoFocus
             onKeyDown={(e) => {
@@ -182,7 +181,7 @@ export function BillingTab({
           }}
         >
           <Input type="month" value={newMonth} onChange={(e) => setNewMonth(e.target.value)} aria-label="Month" />
-          <Input className={styles.cellInput} value={newAmount} onChange={(e) => setNewAmount(e.target.value)} inputMode="decimal" placeholder="$0.00" aria-label="Amount billed" />
+          <MoneyInput className={styles.cellInput} value={newAmount} onChange={setNewAmount} placeholder="0,00" aria-label="Amount billed" />
           <Input value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" maxLength={500} />
           <Button type="submit" size="sm" loading={pending}>
             Add billed amount

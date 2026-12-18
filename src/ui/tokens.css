@@ -128,6 +128,8 @@
 
   /* Layout */
   --nav-width: 216px;
+  /* Icon-only rail when the side nav is collapsed (Cockpit-style). */
+  --nav-width-collapsed: 56px;
   /* The assistant panel, docked beside the content from 1100px. */
   --assistant-width: 380px;
   --gutter: 24px;
@@ -203,10 +205,13 @@
   --tracking-display: -0.02em;
   --tracking-figure: -0.03em;
 
-  /* Motion: one curve, 120 to 200 ms. */
+  /* Motion: one curve, 120 to 320 ms (nav pill and page handoff). */
   --ease: cubic-bezier(0.2, 0, 0, 1);
   --duration-fast: 120ms;
   --duration: 180ms;
+  --duration-nav: 320ms;
+  --duration-page-exit: 160ms;
+  --duration-page-enter: 240ms;
 
   /* Layers */
   --z-nav: 20;

@@ -43,7 +43,7 @@ describe("usage_totals", () => {
   });
   it("shows cost to an owner, by model and by month", () => {
     const rows = [row({ costCents: 125 }), row({ entryDate: "2026-12-01", model: "Claude-Sonnet-5.5", costCents: 75 })];
-    expect(shapeUsageTotals("s", rows, "model", "2026-11-01", "2026-12-31").groups).toEqual([{ model: "claude-sonnet-5.5", requests: 4, tokensIn: 3000, tokensOut: 400, cost: "$2.00" }]);
+    expect(shapeUsageTotals("s", rows, "model", "2026-11-01", "2026-12-31").groups).toEqual([{ model: "claude-sonnet-5.5", requests: 4, tokensIn: 3000, tokensOut: 400, cost: "2,00\u00a0€" }]);
     expect(shapeUsageTotals("s", rows, "month", "2026-11-01", "2026-12-31").groups.map((g) => g.month)).toEqual(["2026-11", "2026-12"]);
   });
 });

@@ -6,6 +6,10 @@ export type CalendarStatus = "off" | "disconnected" | "connected" | "reconnect";
 
 export type CalendarData = {
   status: CalendarStatus;
+  /** Google on its own. Missing on older callers means the combined status. */
+  googleStatus?: CalendarStatus;
+  /** Outlook on its own. Missing means the feature is off. */
+  outlookStatus?: CalendarStatus;
   /** The connected Google account, when known. */
   email: string | null;
   lastSyncedAt: string | null;
@@ -55,6 +59,8 @@ export type GoogleCalendarRow = { id: string; name: string; primary: boolean; se
 
 export type CalendarSettings = {
   status: CalendarStatus;
+  outlookStatus: CalendarStatus;
+  outlookEmail: string | null;
   email: string | null;
   connectedAt: string | null;
   lastSyncedAt: string | null;

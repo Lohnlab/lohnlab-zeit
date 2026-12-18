@@ -353,7 +353,7 @@ describe("spend per request", () => {
     }));
     expect(messagesError(long)).toBeNull();
     expect(estimateInputTokens(long)).toBeGreaterThan(MAX_INPUT_TOKENS);
-    expect(messagesError([{ role: "user", parts: [{ type: "text", text: "z".repeat(4_001) }] }])).toMatch(/under 4,000 characters/);
+    expect(messagesError([{ role: "user", parts: [{ type: "text", text: "z".repeat(4_001) }] }])).toMatch(/under 4\.000 characters/);
     expect(messagesError(Array(61).fill(user("hi")))).toMatch(/too long/);
   });
 });

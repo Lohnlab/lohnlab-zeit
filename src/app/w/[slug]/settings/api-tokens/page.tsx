@@ -3,7 +3,7 @@ import { listApiTokens, loadApiSettings } from "@/server/usage/actions";
 import { pageAccess, readFailed } from "../../_manage/access";
 import { ApiTokensScreen } from "./ApiTokensScreen";
 
-export const metadata: Metadata = { title: "API tokens" };
+export const metadata: Metadata = { title: "API-Token" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

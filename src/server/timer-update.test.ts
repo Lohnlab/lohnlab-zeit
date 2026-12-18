@@ -76,8 +76,8 @@ describe("updateTimer", () => {
   });
 
   it("checks the input before reading anything", async () => {
-    expect(await updateTimer("e2e", { projectId: "nope", taskId: T })).toEqual({ ok: false, error: "Choose a project." });
-    expect(await updateTimer("e2e", { projectId: P, taskId: "nope" })).toEqual({ ok: false, error: "Choose a task." });
+    expect(await updateTimer("e2e", { projectId: "nope", taskId: T })).toEqual({ ok: false, error: "Wähl ein Projekt." });
+    expect(await updateTimer("e2e", { projectId: P, taskId: "nope" })).toEqual({ ok: false, error: "Wähl eine Tätigkeit." });
     expect(await updateTimer("e2e", { projectId: P, taskId: T, note: "x".repeat(5000) })).toMatchObject({ ok: false });
     expect(calls).toEqual([]);
   });

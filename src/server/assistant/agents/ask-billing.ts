@@ -26,7 +26,7 @@ const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
 export function billingAskTools(ctx: AssistantContext, data: BillingAskData | undefined) {
   const m = ctx.modules;
   if (!m || !data) return {};
-  const money = (c: number, cur = "USD") => formatCurrency(c, cur);
+  const money = (c: number, cur = "EUR") => formatCurrency(c, cur);
   const link = (path: string) => `/w/${ctx.slug}/${path}`;
   // Each tool keeps its own input type; the map only needs to hold them.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any

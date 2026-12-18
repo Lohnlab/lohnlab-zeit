@@ -13,9 +13,9 @@
   "guides": "Anleitungen",
   "apiReference": "API-Referenz",
   "docs": "Dokumentation",
-  "switchWorkspace": "Workspace wechseln",
-  "newWorkspace": "Neuer Workspace",
-  "manageWorkspaces": "Workspaces verwalten",
+  "switchWorkspace": "Arbeitsbereich wechseln",
+  "newWorkspace": "Neuer Arbeitsbereich",
+  "manageWorkspaces": "Arbeitsbereiche verwalten",
   "signOut": "Abmelden",
   "mainNavigation": "Hauptnavigation"
 }

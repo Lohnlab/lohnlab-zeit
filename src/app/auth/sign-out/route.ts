@@ -1,6 +1,7 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { authOrigin } from "@/lib/auth/request-origin";
+import { AUTH_COOKIE_ENCODE } from "@/lib/supabase/auth-cookies";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
 /**
@@ -14,6 +15,7 @@ export async function POST(request: NextRequest) {
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
+      encode: AUTH_COOKIE_ENCODE,
       getAll() {
         return request.cookies.getAll();
       },

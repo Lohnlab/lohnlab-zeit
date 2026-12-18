@@ -19,7 +19,11 @@ function hoursWord(minutes: number): string {
 }
 
 function dollars(cents: number): string {
-  return `$${Math.round(cents / 100).toLocaleString("de-DE")}`;
+  return Math.round(cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0,
+  });
 }
 
 export function longDateText(date: string): string {

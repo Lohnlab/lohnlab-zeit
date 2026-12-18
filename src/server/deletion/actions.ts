@@ -3,7 +3,7 @@
 import { refuseDemo } from "@/server/demo/guard";
 import type { PostgrestError } from "@supabase/supabase-js";
 import { refresh } from "next/cache";
-import { createServerSupabase } from "@/lib/supabase/server";
+import { createAccountSupabase, createServerSupabase } from "@/lib/supabase/server";
 import { context, fail, isId, type Result } from "@/server/act";
 import { deletionDeps, prepareCalendarRevocation } from "./deps";
 import { carryOutAccountDeletion, carryOutWorkspaceDeletion } from "./run";
@@ -132,7 +132,7 @@ export async function requestAccountDeletion(confirm: string): Promise<Result<{ 
   if (!s) return fail("Sign in first.");
   const { data, error } = await s.db.rpc("request_account_deletion", { confirm: String(confirm ?? "") });
   if (error) return message(error);
-  await s.db.auth.signOut({ scope: "global" });
+  await (await createAccountSupabase({ persistLogout: true })).auth.signOut({ scope: "global" });
   return { ok: true, dueAt: String(data) };
 }
 
@@ -160,7 +160,7 @@ export async function deleteAccountNow(confirm: string): Promise<Result | Fail> 
     console.error("Account delete now failed", e instanceof Error ? e.message : e);
     return fail("The account could not be deleted. It stays scheduled; the daily job tries again.");
   }
-  await s.db.auth.signOut({ scope: "local" }).catch(() => {});
+  await (await createAccountSupabase({ persistLogout: true })).auth.signOut({ scope: "local" }).catch(() => {});
   return { ok: true };
 }
 

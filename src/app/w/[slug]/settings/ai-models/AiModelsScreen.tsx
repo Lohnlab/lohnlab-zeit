@@ -76,7 +76,7 @@ export function AiModelsScreen({
     const i = parsePerMillion(inPrice);
     const o = parsePerMillion(outPrice);
     const c = cachedPrice.trim() === "" ? 0 : parsePerMillion(cachedPrice);
-    if (i === null || o === null || c === null) return setError("Gib Dollar-Preise pro Million Tokens ein, zum Beispiel 3 oder 0,30.");
+    if (i === null || o === null || c === null) return setError("Gib Euro-Preise pro Million Tokens ein, zum Beispiel 3 oder 0,30.");
     setError(null);
     run(
       () => addModelPrice(slug, { model, provider, inputPerMillionCents: i, outputPerMillionCents: o, cachedInputPerMillionCents: c, effectiveFrom: from }),
@@ -126,11 +126,11 @@ export function AiModelsScreen({
       <div className={manage.sections}>
         <Section
           title="Preise"
-          note="Dollar pro Million Tokens. Ein Preis gilt ab seinem Datum bis zum nächsten Preis des Modells. Eine Preisänderung bewertet die betroffenen Einträge neu, außer in geschlossenen Monaten."
+          note="Euro pro Million Tokens. Ein Preis gilt ab seinem Datum bis zum nächsten Preis des Modells. Eine Preisänderung bewertet die betroffenen Einträge neu, außer in geschlossenen Monaten."
         >
           {unpricedModels.length ? (
             <p className={manage.note}>
-              Noch kein Preis für {unpricedModels.join(", ")}. Deren Nutzungseinträge zählen 0 $, bis du einen Preis hinzufügst.
+              Noch kein Preis für {unpricedModels.join(", ")}. Deren Nutzungseinträge zählen 0 €, bis du einen Preis hinzufügst.
             </p>
           ) : null}
           {prices.length ? (
@@ -190,13 +190,13 @@ export function AiModelsScreen({
             </div>
             <div className={styles.row3}>
               <Field label="Eingabe">
-                <Input inputMode="decimal" value={inPrice} onChange={(e) => setInPrice(e.target.value)} placeholder="$3.00" />
+                <Input inputMode="decimal" value={inPrice} onChange={(e) => setInPrice(e.target.value)} placeholder="3,00" />
               </Field>
               <Field label="Ausgabe">
-                <Input inputMode="decimal" value={outPrice} onChange={(e) => setOutPrice(e.target.value)} placeholder="$15.00" />
+                <Input inputMode="decimal" value={outPrice} onChange={(e) => setOutPrice(e.target.value)} placeholder="15,00" />
               </Field>
               <Field label="Gecachte Eingabe">
-                <Input inputMode="decimal" value={cachedPrice} onChange={(e) => setCachedPrice(e.target.value)} placeholder="$0.30" />
+                <Input inputMode="decimal" value={cachedPrice} onChange={(e) => setCachedPrice(e.target.value)} placeholder="0,30" />
               </Field>
             </div>
             <div className={styles.inlineForm}>

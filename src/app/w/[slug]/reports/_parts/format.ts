@@ -1,6 +1,7 @@
 // Number, date and link formats shared by the report screens. Hours are written with two
-// decimals so a column of them lines up; money is whole dollars.
+// decimals so a column of them lines up; money is whole euros.
 
+import { formatMoney } from "@/domain/money";
 import { addMonths, monthEndOf, monthOf, weekStartOf } from "@/domain/reports/dates";
 import { filterToSearchParams, type EntryFilter } from "@/domain/reports/filter";
 import { addDays } from "@/domain/zoned";
@@ -15,11 +16,9 @@ export function hoursShort(minutes: number): string {
   return (Math.round((minutes / 60) * 100) / 100).toLocaleString("de-DE", { maximumFractionDigits: 2 });
 }
 
-/** Cents as whole dollars: 450000 is "$4,500", -1250 is "-$13". */
+/** Cents as euros with two decimals: 450000 is "4.500,00 €". */
 export function money(cents: number): string {
-  const rounded = Math.round(cents / 100);
-  const text = `$${Math.abs(rounded).toLocaleString("de-DE")}`;
-  return rounded < 0 ? `-${text}` : text;
+  return formatMoney(cents);
 }
 
 /** A share between 0 and 1 as a whole percent. */
@@ -135,15 +134,15 @@ export function hoursWhole(minutes: number): string {
   return Math.round(minutes / 60).toLocaleString("de-DE");
 }
 
-/** Cents as short dollars for chart labels: "$950", "$4.5k", "$43k", "$1.2m". */
+/** Cents as short euros for chart labels: "950 €", "4,5k €", "43k €", "1,2m €". */
 export function moneyShort(cents: number): string {
   const d = Math.round(cents / 100);
   const a = Math.abs(d);
   const sign = d < 0 ? "-" : "";
-  if (a < 1000) return `${sign}$${a}`;
-  if (a < 10_000) return `${sign}$${(a / 1000).toFixed(1).replace(/\.0$/, "")}k`;
-  if (a < 1_000_000) return `${sign}$${Math.round(a / 1000)}k`;
-  return `${sign}$${(a / 1_000_000).toFixed(1).replace(/\.0$/, "")}m`;
+  if (a < 1000) return `${sign}${a} €`;
+  if (a < 10_000) return `${sign}${(a / 1000).toFixed(1).replace(".", ",").replace(/,0$/, "")}k €`;
+  if (a < 1_000_000) return `${sign}${Math.round(a / 1000)}k €`;
+  return `${sign}${(a / 1_000_000).toFixed(1).replace(".", ",").replace(/,0$/, "")}m €`;
 }
 
 /** The Time report's groups for a filter, grouped by group. */

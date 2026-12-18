@@ -25,9 +25,9 @@ type Props = {
   workspaces: WorkspaceRow[];
 };
 
-const ROLE: Record<WorkspaceRow["role"], string> = { owner: "Owner", admin: "Admin", manager: "Manager", member: "Member" };
+const ROLE: Record<WorkspaceRow["role"], string> = { owner: "Inhaber", admin: "Administrator", manager: "Manager", member: "Mitglied" };
 
-export const DEFAULT_TIP = "Opens after you sign in. Drag a workspace to the top, or press Make default, to change it. Only you see this order.";
+export const DEFAULT_TIP = "Öffnet sich nach der Anmeldung. Ziehe einen Arbeitsbereich nach oben oder tippe auf Als Standard, um das zu ändern. Die Reihenfolge siehst nur du.";
 
 export function WorkspacesScreen(props: Props) {
   return (
@@ -68,20 +68,20 @@ function Workspaces({ email, canCreate, workspaces }: Props) {
         <Brand />
         <Link href={`/w/${rows[0].slug}/time`} className={styles.back}>
           <IconBack size={16} />
-          <span>Back to {rows[0].name}</span>
+          <span>Zurück zu {rows[0].name}</span>
         </Link>
       </header>
       <main className={styles.main}>
         <div className={styles.head}>
-          <h1 className={styles.title}>Workspaces</h1>
+          <h1 className={styles.title}>Arbeitsbereiche</h1>
           {canCreate ? (
             <Link href={NEW_WORKSPACE_PATH} className={buttonClass("primary", "md")}>
               <IconAdd size={16} />
-              New workspace
+              Neuer Arbeitsbereich
             </Link>
           ) : null}
         </div>
-        <ol className={styles.list} aria-label="Your workspaces, in your order">
+        <ol className={styles.list} aria-label="Deine Arbeitsbereiche, in deiner Reihenfolge">
           {rows.map((w, index) => (
             <li
               key={w.slug}
@@ -124,7 +124,7 @@ function Workspaces({ email, canCreate, workspaces }: Props) {
                     setOver(null);
                   }}
                   aria-hidden="true"
-                  title="Drag to reorder"
+                  title="Zum Sortieren ziehen"
                 >
                   <IconDrag size={14} />
                 </span>
@@ -138,7 +138,7 @@ function Workspaces({ email, canCreate, workspaces }: Props) {
                 {index === 0 ? (
                   <Tooltip label={DEFAULT_TIP} wrap>
                     <span className={styles.default} tabIndex={0}>
-                      Default
+                      Standard
                     </span>
                   </Tooltip>
                 ) : (
@@ -146,18 +146,18 @@ function Workspaces({ email, canCreate, workspaces }: Props) {
                     type="button"
                     className={buttonClass("quiet", "sm")}
                     disabled={pending}
-                    onClick={() => move(w.slug, 0, `${w.name} is your default workspace.`)}
+                    onClick={() => move(w.slug, 0, `${w.name} ist dein Standard-Arbeitsbereich.`)}
                   >
-                    Make default
+                    Als Standard
                   </button>
                 )}
               </span>
               {many ? (
                 <span className={styles.moves}>
-                  <IconButton size="sm" label={`Move ${w.name} up`} icon={<IconMoveUp size={16} />} disabled={pending || index === 0} onClick={() => move(w.slug, index - 1)} />
+                  <IconButton size="sm" label={`${w.name} nach oben`} icon={<IconMoveUp size={16} />} disabled={pending || index === 0} onClick={() => move(w.slug, index - 1)} />
                   <IconButton
                     size="sm"
-                    label={`Move ${w.name} down`}
+                    label={`${w.name} nach unten`}
                     icon={<IconMoveDown size={16} />}
                     disabled={pending || index === rows.length - 1}
                     onClick={() => move(w.slug, index + 1)}
@@ -168,7 +168,7 @@ function Workspaces({ email, canCreate, workspaces }: Props) {
           ))}
         </ol>
         <div className={styles.foot}>
-          <span>Signed in as {email}</span>
+          <span>Angemeldet als {email}</span>
         </div>
       </main>
     </div>

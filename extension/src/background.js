@@ -1,79 +1,79 @@
-import { fetchRunningTimer } from "./api.js";
+import { refreshBadge } from "./badge.js";
 import { loadSettings } from "./storage.js";
+import { flushQueue } from "./sync.js";
+import { evaluateState, heartbeat } from "./tracker.js";
+import { withActivity } from "./session.js";
 
-const ALARM = "zeit-timer-tick";
+const ALARM_TIMER = "zeit-timer-tick";
+const ALARM_ACTIVITY = "activity-heartbeat";
 
-async function refreshBadge() {
-  try {
-    const s = await loadSettings();
-    if (!s.baseUrl || !s.token || !s.accountId) {
-      await chrome.action.setBadgeText({ text: "" });
-      return null;
-    }
-    const running = await fetchRunningTimer();
-    if (!running) {
-      await chrome.action.setBadgeText({ text: "" });
-      await chrome.action.setTitle({ title: "LohnLab Zeit" });
-      return null;
-    }
-    const started = running.timer_started_at || running.created_at;
-    const label = formatElapsed(started);
-    await chrome.action.setBadgeBackgroundColor({ color: "#2037b9" });
-    await chrome.action.setBadgeText({ text: label.length > 4 ? label.slice(0, 4) : label });
-    const project = running.project?.name || "Timer";
-    await chrome.action.setTitle({ title: `LohnLab Zeit · ${project} · ${formatElapsed(started, true)}` });
-    return running;
-  } catch {
-    await chrome.action.setBadgeText({ text: "!" });
-    await chrome.action.setBadgeBackgroundColor({ color: "#cc3a33" });
-    return null;
-  }
+async function ensureAlarms() {
+  await chrome.alarms.create(ALARM_TIMER, { periodInMinutes: 1 });
+  await chrome.alarms.create(ALARM_ACTIVITY, { periodInMinutes: 1 });
 }
 
-function formatElapsed(iso, long = false) {
-  if (!iso) return "…";
-  const ms = Date.now() - new Date(iso).getTime();
-  if (!Number.isFinite(ms) || ms < 0) return "0:00";
-  const totalMin = Math.floor(ms / 60000);
-  const h = Math.floor(totalMin / 60);
-  const m = totalMin % 60;
-  if (long) return `${h}:${String(m).padStart(2, "0")}`;
-  if (h > 9) return `${h}h`;
-  if (h > 0) return `${h}:${String(m).padStart(2, "0")}`;
-  return `:${String(m).padStart(2, "0")}`;
+async function tickActivity() {
+  await heartbeat();
+  await flushQueue();
+  await refreshBadge();
 }
 
 chrome.runtime.onInstalled.addListener(() => {
-  chrome.alarms.create(ALARM, { periodInMinutes: 1 });
-  void refreshBadge();
+  void ensureAlarms();
+  void tickActivity();
 });
 
 chrome.runtime.onStartup.addListener(() => {
-  chrome.alarms.create(ALARM, { periodInMinutes: 1 });
-  void refreshBadge();
+  void ensureAlarms();
+  void tickActivity();
 });
 
 chrome.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === ALARM) void refreshBadge();
+  if (alarm.name === ALARM_ACTIVITY || alarm.name === ALARM_TIMER) void tickActivity();
 });
 
-chrome.idle.onStateChanged.addListener(async (state) => {
-  if (state !== "idle" && state !== "locked") return;
-  const s = await loadSettings();
-  const minutes = Math.max(1, s.idleMinutes || 5);
-  chrome.idle.setDetectionInterval(minutes * 60);
-  // Hint only: do not auto-stop (avoids surprising cuts). Badge title notes idle.
-  const running = await refreshBadge();
-  if (running) {
-    await chrome.action.setTitle({
-      title: `LohnLab Zeit · Pause (Idle) · ${running.project?.name || "Timer"}`,
-    });
+chrome.tabs.onActivated.addListener(() => {
+  void evaluateState().then(() => refreshBadge());
+});
+
+chrome.tabs.onUpdated.addListener((_tabId, changeInfo) => {
+  if (changeInfo.status === "complete" || changeInfo.url || changeInfo.title) {
+    void evaluateState().then(() => refreshBadge());
   }
+});
+
+chrome.windows.onFocusChanged.addListener(() => {
+  void evaluateState().then(() => refreshBadge());
+});
+
+chrome.idle.onStateChanged.addListener(() => {
+  void evaluateState().then(() => refreshBadge());
 });
 
 chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   if (msg?.type === "refreshBadge") {
-    void refreshBadge().then((r) => sendResponse({ ok: true, running: !!r }));
+    void refreshBadge().then((r) => sendResponse({ ok: true, running: !!r.running, activity: r.activity }));
+    return true;
+  }
+  if (msg?.type === "evaluateState") {
+    void evaluateState()
+      .then((s) => refreshBadge().then(() => sendResponse({ ok: true, activity: s })))
+      .catch((e) => sendResponse({ ok: false, error: String(e) }));
+    return true;
+  }
+  if (msg?.type === "flushSync") {
+    void flushQueue()
+      .then((r) => refreshBadge().then(() => sendResponse(r)))
+      .catch((e) => sendResponse({ ok: false, error: String(e) }));
+    return true;
+  }
+  if (msg?.type === "setTracking") {
+    void withActivity((s) => {
+      s.trackingEnabled = Boolean(msg.enabled);
+      return s;
+    })
+      .then(() => evaluateState())
+      .then((s) => refreshBadge().then(() => sendResponse({ ok: true, activity: s })));
     return true;
   }
   if (msg?.type === "getActiveTab") {
@@ -86,11 +86,15 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
     });
     return true;
   }
+  if (msg?.type === "getActivity") {
+    void evaluateState().then((s) => sendResponse({ ok: true, activity: s }));
+    return true;
+  }
   return false;
 });
 
-void loadSettings().then((s) => {
+void loadSettings().then(async (s) => {
   chrome.idle.setDetectionInterval(Math.max(1, s.idleMinutes || 5) * 60);
-  chrome.alarms.create(ALARM, { periodInMinutes: 1 });
-  void refreshBadge();
+  await ensureAlarms();
+  await tickActivity();
 });

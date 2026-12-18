@@ -17,7 +17,7 @@ import { Avatar } from "@/ui/Avatar";
 import { Button } from "@/ui/Button";
 import { Combobox, type ComboboxOption } from "@/ui/Combobox";
 import { Dialog } from "@/ui/Dialog";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import { IconButton } from "@/ui/IconButton";
 import { IconGroups, IconAddContract, IconChevronDown, IconClose } from "@/ui/icons";
 import { InlineChecks } from "../_groups/Checklist";
@@ -29,16 +29,23 @@ import type { CreatedProject, ProjectDialogOptions } from "./CreateProvider";
 import styles from "./create.module.css";
 
 const TYPES: ProjectType[] = ["retainer", "fixed_fee", "hourly", "internal", "time_off"];
+const KIND_NOTE: Record<ProjectType, string> = {
+  retainer: "Jeden Monat Stunden und eine Gebühr",
+  fixed_fee: "Ein Betrag für den Auftrag",
+  hourly: "Abrechnung nach erfasster Zeit",
+  internal: "Keine Rechnung an einen Kunden",
+  time_off: "Urlaub, Krankheit, Feiertag",
+};
 const ROLLOVER = [
-  { value: "0", label: "Keine" },
-  { value: "1", label: "1 Monat" },
-  { value: "2", label: "2 Monate" },
-  { value: "3", label: "3 Monate" },
+  { value: "0", label: "Nicht mitnehmen" },
+  { value: "1", label: "1 Monat mitnehmen" },
+  { value: "2", label: "2 Monate mitnehmen" },
+  { value: "3", label: "3 Monate mitnehmen" },
 ];
 const RENEWALS = [
-  { value: "manual", label: "Verlängerung nach Absprache" },
-  { value: "auto", label: "Verlängert sich automatisch" },
-  { value: "none", label: "Keine Verlängerung" },
+  { value: "manual", label: "Nach Absprache" },
+  { value: "auto", label: "Automatisch" },
+  { value: "none", label: "Keine" },
 ];
 
 function thisMonth(): string {
@@ -123,7 +130,7 @@ export function NewProjectDialog({
 
   async function save() {
     setError(null);
-    if (!client) return setError("Choose a client, or create one.");
+    if (!client) return setError("Wähle einen Kunden oder lege einen an.");
     const input: OneStepProjectInput = {
       client: client.kind === "existing" ? { id: client.id } : { name: client.name, website: client.website },
       name: name.trim() || TYPE_LABELS[type],
@@ -145,7 +152,7 @@ export function NewProjectDialog({
     try {
       r = await createProjectWithClient(slug, input);
     } catch {
-      r = { ok: false, error: "Could not reach the server. Try again." };
+      r = { ok: false, error: "Der Server ist nicht erreichbar. Versuch es noch einmal." };
     }
     // Asana links are written after the project exists; a failed link leaves the project as created.
     if (r.ok && asanaGids.length) await linkAsanaProjects(slug, r.id, asanaGids).catch(() => null);
@@ -200,6 +207,38 @@ export function NewProjectDialog({
       >
         {loadError ? <p className={styles.error}>{loadError}</p> : null}
 
+        <div className={styles.kindBlock}>
+          <span className={styles.label} id="new-project-type">
+            Art
+          </span>
+          <div role="radiogroup" aria-labelledby="new-project-type" className={styles.kinds}>
+            {TYPES.map((t) => (
+              <button
+                key={t}
+                type="button"
+                role="radio"
+                aria-checked={type === t}
+                className={styles.kind}
+                onClick={() => chooseType(t)}
+                onKeyDown={(e) => {
+                  if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
+                  e.preventDefault();
+                  const next = e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : -1;
+                  const i = (TYPES.indexOf(t) + next + TYPES.length) % TYPES.length;
+                  chooseType(TYPES[i]);
+                  (e.currentTarget.parentElement?.children[i] as HTMLElement | undefined)?.focus();
+                }}
+                tabIndex={type === t ? 0 : -1}
+              >
+                <span className={styles.kindMark} aria-hidden="true" />
+                <span className={styles.kindName}>{TYPE_LABELS[t]}</span>
+                <span className={styles.kindNote}>{KIND_NOTE[t]}</span>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <Section title="Für wen">
         {client?.kind === "new" ? (
           <div className={styles.newClient}>
             <div className={styles.row2}>
@@ -212,7 +251,7 @@ export function NewProjectDialog({
                   onChange={(e) => setClient({ ...client, name: e.target.value })}
                 />
               </Field>
-              <Field label="Website" hint="Optional. Das Icon wird zum Logo.">
+              <Field label="Website" hint="Optional. Daraus wird das Logo.">
                 <Input
                   value={client.website}
                   placeholder="beispiel.de"
@@ -246,58 +285,30 @@ export function NewProjectDialog({
           </Field>
         )}
 
-        <div className={styles.row2}>
-          <Field label="Projektname" hint={name.trim() ? undefined : `Leer gelassen heißt der Name „${TYPE_LABELS[type]}“.`}>
-            <Input
-              value={name}
-              placeholder={TYPE_LABELS[type]}
-              autoComplete="off"
-              data-autofocus={client && client.kind === "existing" ? "" : undefined}
-              onChange={(e) => setName(e.target.value)}
-            />
-          </Field>
-          <div className={styles.typeField}>
-            <span className={styles.label} id="new-project-type">
-              Typ
-            </span>
-            <div role="radiogroup" aria-labelledby="new-project-type" className={styles.segments}>
-              {TYPES.map((t) => (
-                <button
-                  key={t}
-                  type="button"
-                  role="radio"
-                  aria-checked={type === t}
-                  className={styles.segment}
-                  onClick={() => chooseType(t)}
-                  onKeyDown={(e) => {
-                    if (e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
-                    e.preventDefault();
-                    const i = (TYPES.indexOf(t) + (e.key === "ArrowRight" ? 1 : -1) + TYPES.length) % TYPES.length;
-                    chooseType(TYPES[i]);
-                    (e.currentTarget.parentElement?.children[i] as HTMLElement | undefined)?.focus();
-                  }}
-                  tabIndex={type === t ? 0 : -1}
-                >
-                  {TYPE_LABELS[t]}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
+        <Field label="Projektname" hint={name.trim() ? undefined : `Ohne Eingabe heißt das Projekt „${TYPE_LABELS[type]}“.`}>
+          <Input
+            value={name}
+            placeholder={TYPE_LABELS[type]}
+            autoComplete="off"
+            data-autofocus={client && client.kind === "existing" ? "" : undefined}
+            onChange={(e) => setName(e.target.value)}
+          />
+        </Field>
+        </Section>
 
         {type === "retainer" ? (
           <Section title="Konditionen">
             <div className={styles.row4}>
-              <Field label="Stunden pro Monat">
+              <Field label="Stunden im Monat">
                 <Input value={monthlyHours} onChange={(e) => setMonthlyHours(e.target.value)} inputMode="decimal" placeholder="20" />
               </Field>
-              <Field label="Monatsgebühr">
-                <Input value={monthlyFee} onChange={(e) => setMonthlyFee(e.target.value)} inputMode="decimal" placeholder="4.000 €" />
+              <Field label="Gebühr im Monat">
+                <MoneyInput value={monthlyFee} onChange={setMonthlyFee} placeholder="4000,00" />
               </Field>
-              <Field label="Startmonat">
+              <Field label="Beginn">
                 <Input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} />
               </Field>
-              <Field label="Übertrag">
+              <Field label="Ungenutzte Stunden">
                 <Select value={rollover} onChange={(e) => setRollover(e.target.value)} options={ROLLOVER} />
               </Field>
             </div>
@@ -306,11 +317,11 @@ export function NewProjectDialog({
         ) : null}
 
         {type === "fixed_fee" || type === "hourly" ? (
-          <Section title="Budget, Daten und Satz">
+          <Section title="Budget und Zeitraum">
             <BudgetFields type={type as "fixed_fee" | "hourly"} values={budget} onChange={setBudget} rate={estimateRate} idPrefix="new-project-budget" />
             <div className={styles.row2}>
-              <Field label="Projektsatz" hint="Optional. Ersetzt hier den abrechenbaren Satz jeder Person.">
-                <Input value={rate} onChange={(e) => setRate(e.target.value)} inputMode="decimal" placeholder="150 € pro Stunde" />
+              <Field label="Projektsatz" hint="Optional. Ersetzt den Satz der Personen in diesem Projekt.">
+                <MoneyInput value={rate} onChange={setRate} placeholder="150,00" />
               </Field>
             </div>
           </Section>
@@ -332,7 +343,7 @@ export function NewProjectDialog({
                   {data?.canSetManager ? (
                     <Switch
                       checked={p.isManager}
-                      text="Manager"
+                      text="Verwaltet"
                       label={`${label} verwaltet dieses Projekt`}
                       onChange={(v) => setPeople(shownPeople.map((x) => (x.memberId === p.memberId ? { ...x, isManager: v } : x)))}
                     />
@@ -359,8 +370,36 @@ export function NewProjectDialog({
           </div>
           <label className={styles.check}>
             <input type="checkbox" checked={openToAll} onChange={(e) => setOpenToAll(e.target.checked)} />
-            <span>Für den ganzen Workspace offen</span>
+            <span>Alle im Arbeitsbereich dürfen hier Zeit erfassen</span>
           </label>
+        </Section>
+
+        <Section
+          title="Aufgaben"
+          aside={
+            <button
+              type="button"
+              className={styles.textButton}
+              aria-expanded={customTasks !== null}
+              onClick={() => setCustomTasks(customTasks ? null : new Set(standard))}
+            >
+              {customTasks ? "Standardliste verwenden" : "Anpassen"}
+            </button>
+          }
+        >
+          <p className={styles.line}>{tasksLine}</p>
+          {customTasks ? (
+            <TaskChecklist
+              tasks={kindTasks}
+              chosen={customTasks}
+              onToggle={(id, on) => {
+                const next = new Set(customTasks);
+                if (on) next.add(id);
+                else next.delete(id);
+                setCustomTasks(next);
+              }}
+            />
+          ) : null}
         </Section>
 
         {(data?.teams.length ?? 0) + (data?.groups.length ?? 0) > 0 ? (
@@ -400,60 +439,11 @@ export function NewProjectDialog({
           ) : (
             <button type="button" className={styles.disclosure} aria-expanded={false} onClick={() => setGroupsOpen(true)}>
               <IconGroups size={16} />
-              Teams und Gruppen
+              Teams und Gruppen hinzufügen
               <IconChevronDown size={14} className={styles.disclosureChevron} />
             </button>
           )
         ) : null}
-
-        {data?.canSetManager ? (
-          asanaOpen ? (
-            <Section
-              title="Asana"
-              aside={
-                <button type="button" className={styles.textButton} onClick={() => (setAsanaOpen(false), setAsanaGids([]))}>
-                  Entfernen
-                </button>
-              }
-            >
-              <NewProjectAsana slug={slug} chosen={asanaGids} onChange={setAsanaGids} />
-            </Section>
-          ) : (
-            <button type="button" className={styles.disclosure} aria-expanded={false} onClick={() => setAsanaOpen(true)}>
-              <AsanaMark size={16} />
-              Asana
-              <IconChevronDown size={14} className={styles.disclosureChevron} />
-            </button>
-          )
-        ) : null}
-
-        <Section
-          title="Aufgaben"
-          aside={
-            <button
-              type="button"
-              className={styles.textButton}
-              aria-expanded={customTasks !== null}
-              onClick={() => setCustomTasks(customTasks ? null : new Set(standard))}
-            >
-              {customTasks ? "Standardliste verwenden" : "Anpassen"}
-            </button>
-          }
-        >
-          <p className={styles.line}>{tasksLine}</p>
-          {customTasks ? (
-            <TaskChecklist
-              tasks={kindTasks}
-              chosen={customTasks}
-              onToggle={(id, on) => {
-                const next = new Set(customTasks);
-                if (on) next.add(id);
-                else next.delete(id);
-                setCustomTasks(next);
-              }}
-            />
-          ) : null}
-        </Section>
 
         {billable ? (
           contractOpen ? (
@@ -484,14 +474,38 @@ export function NewProjectDialog({
                 </Field>
               </div>
               <p className={styles.hint}>
-                Der Vertrag beginnt mit dem Projekt
-                {type === "retainer" ? "s Startmonat" : startsOn ? "s Startdatum" : " heute"}.
+                {type === "retainer"
+                  ? "Der Vertrag beginnt mit dem Beginn der Konditionen."
+                  : startsOn
+                    ? "Der Vertrag beginnt am Startdatum des Projekts."
+                    : "Der Vertrag beginnt heute."}
               </p>
             </Section>
           ) : (
             <button type="button" className={styles.disclosure} onClick={() => setContractOpen(true)}>
               <IconAddContract size={16} />
               Vertrag hinzufügen
+              <IconChevronDown size={14} className={styles.disclosureChevron} />
+            </button>
+          )
+        ) : null}
+
+        {data?.canSetManager ? (
+          asanaOpen ? (
+            <Section
+              title="Asana"
+              aside={
+                <button type="button" className={styles.textButton} onClick={() => (setAsanaOpen(false), setAsanaGids([]))}>
+                  Entfernen
+                </button>
+              }
+            >
+              <NewProjectAsana slug={slug} chosen={asanaGids} onChange={setAsanaGids} />
+            </Section>
+          ) : (
+            <button type="button" className={styles.disclosure} aria-expanded={false} onClick={() => setAsanaOpen(true)}>
+              <AsanaMark size={16} />
+              Mit Asana verknüpfen
               <IconChevronDown size={14} className={styles.disclosureChevron} />
             </button>
           )
