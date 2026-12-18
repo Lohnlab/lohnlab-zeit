@@ -17,9 +17,10 @@ import { discardTimer, getTimer, startTimer, stopTimer } from "@/server/timer";
 import type { RunningTimer, TimerState } from "@/server/timer-types";
 import { Button } from "@/ui/Button";
 import { Combobox } from "@/ui/Combobox";
+import { Dialog } from "@/ui/Dialog";
 import { Input } from "@/ui/Field";
 import { IconButton } from "@/ui/IconButton";
-import { IconDelete, IconMore, IconPlay, IconStop, IconTimer } from "@/ui/icons";
+import { IconDelete, IconMore, IconPlay, IconStop } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
 import { Popover } from "@/ui/Popover";
 import { useToast } from "@/ui/Toast";
@@ -36,11 +37,10 @@ export const TIMER_ENTRY_EVENT = "timer-entry";
 type Draft = { projectId: string | null; taskId: string | null; note: string; asana?: AsanaChoice };
 
 /**
- * A screen that already shows a project and task picker (the Time screen's quick entry row)
- * registers it here. While one is registered, the idle top bar shows only a start button, which
- * starts from that picker's selection; askProject moves focus to the picker when nothing is chosen.
+ * The Time screen registers its last project and task here so the start dialog opens with them
+ * filled in. The header itself never shows those fields.
  */
-export type QuickSource = { projectId: string | null; taskId: string | null; askProject: () => void };
+export type QuickSource = { projectId: string | null; taskId: string | null };
 
 type TimerApi = {
   timer: RunningTimer | null;
@@ -54,9 +54,9 @@ type TimerApi = {
   /** Open while the workspace's required note is missing at stop. */
   askNote: boolean;
   setAskNote: (open: boolean) => void;
+  /** Opens the start dialog from the top bar (also used by the command menu). */
+  openStart: () => void;
   start: () => void;
-  /** Starts from the registered quick source's project and task. */
-  startQuick: () => void;
   quick: QuickSource | null;
   setQuick: (source: QuickSource | null) => void;
   stop: (note?: string) => void;
@@ -103,11 +103,13 @@ export function TimerProvider({
   const [skew, setSkew] = useState(() => (initial ? skewFrom(initial.serverNow) : 0));
   const [draft, setDraftState] = useState<Draft>({ projectId: null, taskId: null, note: "" });
   const [askNote, setAskNote] = useState(false);
+  const [startOpen, setStartOpen] = useState(false);
   const [quick, setQuick] = useState<QuickSource | null>(null);
   const [busy, startTransition] = useTransition();
   const channel = useRef<BroadcastChannel | null>(null);
 
   const setDraft = useCallback((next: Partial<Draft>) => setDraftState((d) => ({ ...d, ...next })), []);
+  const openStart = useCallback(() => setStartOpen(true), []);
 
   const publish = useCallback((entries: Entry[]) => {
     for (const entry of entries) window.dispatchEvent(new CustomEvent<Entry>(TIMER_ENTRY_EVENT, { detail: entry }));
@@ -149,12 +151,12 @@ export function TimerProvider({
   );
 
   const projectName = useCallback(
-    (id: string) => projects.find((p) => p.id === id)?.name ?? "das Projekt",
+    (id: string | null) => (id ? (projects.find((p) => p.id === id)?.name ?? "das Projekt") : "Ohne Projekt"),
     [projects],
   );
 
   const begin = useCallback(
-    (projectId: string, taskId: string, note: string, asanaTaskGid?: string | null) => {
+    (projectId: string | null, taskId: string | null, note: string, asanaTaskGid?: string | null) => {
       startTransition(async () => {
         const res = await startTimer(slug, { projectId, taskId, note, asanaTaskGid });
         if (!res.ok) {
@@ -175,25 +177,16 @@ export function TimerProvider({
 
   const start = useCallback(() => {
     const { projectId, taskId, note, asana } = draft;
-    if (!projectId || !taskId) {
-      toast.show({ message: projectId ? "Wähl eine Aufgabe." : "Wähl ein Projekt.", tone: "error" });
+    if (projectId && !taskId) {
+      toast.show({ message: "Wähl eine Tätigkeit.", tone: "error" });
+      return;
+    }
+    if (!projectId && taskId) {
+      toast.show({ message: "Wähl ein Projekt.", tone: "error" });
       return;
     }
     begin(projectId, taskId, note, asana?.gid ?? null);
   }, [draft, toast, begin]);
-
-  const startQuick = useCallback(() => {
-    if (!quick?.projectId) {
-      toast.show({ message: "Wähl in der Schnellerfassung ein Projekt und starte dann den Timer.", tone: "error" });
-      quick?.askProject();
-      return;
-    }
-    if (!quick.taskId) {
-      toast.show({ message: "Wähl in der Schnellerfassung eine Aufgabe und starte dann den Timer.", tone: "error" });
-      return;
-    }
-    begin(quick.projectId, quick.taskId, "");
-  }, [quick, toast, begin]);
 
   const stop = useCallback(
     (note?: string) => {
@@ -247,8 +240,8 @@ export function TimerProvider({
       busy,
       askNote,
       setAskNote,
+      openStart,
       start,
-      startQuick,
       quick,
       setQuick,
       stop,
@@ -257,12 +250,18 @@ export function TimerProvider({
       announce,
       reload,
     }),
-    [timer, skew, projects, notesRequired, draft, setDraft, busy, askNote, start, startQuick, quick, stop, discard, sync, announce, reload],
+    [timer, skew, projects, notesRequired, draft, setDraft, busy, askNote, openStart, start, quick, stop, discard, sync, announce, reload],
   );
+
+  // Close the start dialog once a timer is running.
+  useEffect(() => {
+    if (timer) setStartOpen(false);
+  }, [timer]);
 
   return (
     <TimerContext.Provider value={api}>
       {children}
+      <StartDialog api={api} open={startOpen} onClose={() => setStartOpen(false)} />
       {timer ? <TabTitle startedAt={timer.startedAt} skew={skew} /> : null}
     </TimerContext.Provider>
   );
@@ -320,8 +319,19 @@ function TabTitle({ startedAt, skew }: { startedAt: string; skew: number }) {
 
 // ---- Views
 
-function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" }) {
-  const { projects, draft, setDraft, start, busy, notesRequired } = api;
+/** Project, task and note for the start dialog (and the phone sheet). */
+function IdleFields({
+  api,
+  onSubmit,
+  submitLabel = "Aufnehmen",
+  error,
+}: {
+  api: TimerApi;
+  onSubmit: () => void;
+  submitLabel?: string;
+  error?: string | null;
+}) {
+  const { projects, draft, setDraft, busy, notesRequired } = api;
   const select = useCallback((projectId: string, taskId: string | null) => setDraft({ projectId, taskId }), [setDraft]);
   const newProject = useNewProject({ projects, projectId: draft.projectId, taskId: draft.taskId, select });
   const project = projects.find((p) => p.id === draft.projectId) ?? null;
@@ -329,11 +339,11 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
   const taskValue = draft.taskId && tasks.some((t) => t.id === draft.taskId) ? draft.taskId : "";
   return (
     <form
-      className={layout === "bar" ? styles.barIdle : styles.panelIdle}
+      className={styles.panelIdle}
       aria-label="Timer"
       onSubmit={(e) => {
         e.preventDefault();
-        start();
+        onSubmit();
       }}
     >
       <div className={styles.project}>
@@ -342,18 +352,16 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
           options={newProject.options}
           value={draft.projectId}
           placeholder="Projekt"
-          showGroup={layout === "panel"}
+          showGroup
           action={newProject.action}
           onChange={(id) => {
             setDraft({ projectId: id, taskId: taskForProject(projects.find((x) => x.id === id), draft.taskId), asana: null });
           }}
         />
       </div>
-      {layout === "bar" ? <span className={styles.divider} aria-hidden="true" /> : null}
       <div className={styles.task}>
-        <TaskPicker aria-label="Aufgabe" project={project} value={taskValue || null} onChange={(id) => setDraft({ taskId: id })} />
+        <TaskPicker aria-label="Tätigkeit" project={project} value={taskValue || null} onChange={(id) => setDraft({ taskId: id })} />
       </div>
-      {layout === "bar" ? <span className={styles.divider} aria-hidden="true" /> : null}
       <div className={styles.note}>
         <Input
           aria-label="Notiz"
@@ -365,30 +373,67 @@ function IdleFields({ api, layout }: { api: TimerApi; layout: "bar" | "panel" })
       </div>
       <AsanaTaskPicker
         compact
-        bar={layout === "bar"}
         projectId={draft.projectId}
         value={draft.asana ?? null}
         onChange={(asana) => setDraft({ asana })}
         note={draft.note}
         onNote={(note) => setDraft({ note })}
       />
-      {layout === "bar" ? (
-        <IconButton
-          type="submit"
-          size="sm"
-          variant="primary"
-          className={styles.round}
-          label="Timer starten"
-          tooltipSide="bottom"
-          icon={<IconPlay size={14} fill="currentColor" />}
-          loading={busy}
-        />
-      ) : (
-        <Button type="submit" variant="primary" icon={<IconPlay size={14} fill="currentColor" />} loading={busy}>
-          Timer starten
-        </Button>
-      )}
+      {error ? <p className={styles.promptError}>{error}</p> : null}
+      <Button type="submit" variant="primary" icon={<IconPlay size={14} fill="currentColor" />} loading={busy}>
+        {submitLabel}
+      </Button>
     </form>
+  );
+}
+
+/**
+ * Start dialog from the header or command menu. Last project and task are prefilled when known,
+ * so Aufnehmen can be one click. Project and task are still required to start (the database needs
+ * them); the note can stay empty.
+ */
+function StartDialog({ api, open, onClose }: { api: TimerApi; open: boolean; onClose: () => void }) {
+  const [error, setError] = useState<string | null>(null);
+  const applied = useRef(false);
+
+  useEffect(() => {
+    if (!open) {
+      applied.current = false;
+      setError(null);
+      return;
+    }
+    if (applied.current) return;
+    applied.current = true;
+    // Prefer the Time screen's last pick, otherwise keep whatever the last stop left in the draft.
+    if (api.quick?.projectId) {
+      api.setDraft({ projectId: api.quick.projectId, taskId: api.quick.taskId });
+    }
+  }, [open, api.quick, api.setDraft]);
+
+  function submit() {
+    const { projectId, taskId } = api.draft;
+    if (projectId && !taskId) {
+      setError("Wähl eine Tätigkeit.");
+      return;
+    }
+    if (!projectId && taskId) {
+      setError("Wähl ein Projekt.");
+      return;
+    }
+    setError(null);
+    api.start();
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Aufnehmen"
+      description="Du kannst sofort starten, auch ohne Projekt. Zuletzt Genutztes ist vorausgefüllt. Die Notiz ist optional."
+      width="sm"
+    >
+      <IdleFields api={api} onSubmit={submit} error={error} />
+    </Dialog>
   );
 }
 
@@ -537,45 +582,39 @@ function RunningPanel({ api, timer }: { api: TimerApi; timer: RunningTimer }) {
   );
 }
 
-/** The idle top bar on a screen with its own project picker: one start button that starts from that picker. */
-function QuickStart({ api, quick }: { api: TimerApi; quick: QuickSource }) {
-  const project = api.projects.find((p) => p.id === quick.projectId);
-  const task = project?.tasks.find((t) => t.id === quick.taskId);
-  const label = project && task ? `Timer starten für ${project.name}, ${task.name}` : "Timer starten";
-  return (
-    <IconButton
-      size="md"
-      variant="primary"
-      className={styles.round}
-      label={label}
-      tooltipSide="bottom"
-      icon={<IconPlay size={14} fill="currentColor" />}
-      loading={api.busy}
-      onClick={api.startQuick}
-    />
-  );
-}
-
-/** The top bar's center: one line in a wide top bar, an icon button with a popover in a narrower one (Timer.module.css). */
+/** The top bar's center: a start button that opens the dialog, or the running timer. */
 export function TopBarTimer() {
   const api = useTimer();
   const [open, setOpen] = useState(false);
   if (!api) return null;
   const { timer } = api;
-  if (!timer && api.quick) {
+
+  if (!timer) {
     return (
       <div className={styles.top}>
-        <QuickStart api={api} quick={api.quick} />
+        <IconButton
+          size="md"
+          variant="primary"
+          className={styles.round}
+          label="Aufnehmen"
+          tooltipSide="bottom"
+          icon={<IconPlay size={14} fill="currentColor" />}
+          loading={api.busy}
+          onClick={api.openStart}
+        />
         <TimerWindowButton />
       </div>
     );
   }
+
   return (
-    <div className={styles.top} data-running={timer ? "" : undefined}>
-      <div className={styles.inline}>{timer ? <RunningBar api={api} timer={timer} /> : <IdleFields api={api} layout="bar" />}</div>
+    <div className={styles.top} data-running="">
+      <div className={styles.inline}>
+        <RunningBar api={api} timer={timer} />
+      </div>
       <div className={styles.compact}>
         <Popover
-          open={open || (api.askNote && Boolean(timer))}
+          open={open || api.askNote}
           onClose={() => {
             setOpen(false);
             api.setAskNote(false);
@@ -584,31 +623,19 @@ export function TopBarTimer() {
           align="center"
           className={styles.panel}
           anchor={
-            timer ? (
-              <button
-                type="button"
-                className={styles.compactRunning}
-                aria-label="Timer läuft. Timer öffnen."
-                aria-expanded={open}
-                onClick={() => setOpen((o) => !o)}
-              >
-                <span className={styles.liveDot} aria-hidden="true" />
-                <Elapsed startedAt={timer.startedAt} skew={api.skew} className={styles.elapsed} />
-              </button>
-            ) : (
-              <IconButton
-                size="md"
-                className={styles.round}
-                label="Timer starten"
-                tooltipSide="bottom"
-                icon={<IconTimer size={16} />}
-                aria-expanded={open}
-                onClick={() => setOpen((o) => !o)}
-              />
-            )
+            <button
+              type="button"
+              className={styles.compactRunning}
+              aria-label="Timer läuft. Timer öffnen."
+              aria-expanded={open}
+              onClick={() => setOpen((o) => !o)}
+            >
+              <span className={styles.liveDot} aria-hidden="true" />
+              <Elapsed startedAt={timer.startedAt} skew={api.skew} className={styles.elapsed} />
+            </button>
           }
         >
-          {timer ? <RunningPanel api={api} timer={timer} /> : <IdleFields api={api} layout="panel" />}
+          <RunningPanel api={api} timer={timer} />
         </Popover>
       </div>
       <TimerWindowButton />
@@ -616,15 +643,25 @@ export function TopBarTimer() {
   );
 }
 
-/** The phone bottom bar's timer item: shows the elapsed time while running and opens a sheet. */
+/** The phone bottom bar's timer item: opens the start dialog when idle, a sheet while running. */
 export function BottomBarTimer({ className }: { className: string }) {
   const api = useTimer();
   const [open, setOpen] = useState(false);
   if (!api) return null;
   const { timer } = api;
+
+  if (!timer) {
+    return (
+      <button type="button" className={className} aria-label="Aufnehmen" onClick={api.openStart}>
+        <IconPlay />
+        <span>Aufnehmen</span>
+      </button>
+    );
+  }
+
   return (
     <Popover
-      open={open || (api.askNote && Boolean(timer))}
+      open={open || api.askNote}
       onClose={() => {
         setOpen(false);
         api.setAskNote(false);
@@ -638,20 +675,16 @@ export function BottomBarTimer({ className }: { className: string }) {
           type="button"
           className={className}
           aria-expanded={open}
-          aria-label={timer ? "Timer läuft. Timer öffnen." : "Timer"}
-          data-running={timer ? "" : undefined}
+          aria-label="Timer läuft. Timer öffnen."
+          data-running=""
           onClick={() => setOpen((o) => !o)}
         >
-          {timer ? <span className={styles.liveDot} aria-hidden="true" /> : <IconTimer />}
-          {timer ? (
-            <Elapsed startedAt={timer.startedAt} skew={api.skew} className={styles.bottomElapsed} />
-          ) : (
-            <span>Timer</span>
-          )}
+          <span className={styles.liveDot} aria-hidden="true" />
+          <Elapsed startedAt={timer.startedAt} skew={api.skew} className={styles.bottomElapsed} />
         </button>
       }
     >
-      {timer ? <RunningPanel api={api} timer={timer} /> : <IdleFields api={api} layout="panel" />}
+      <RunningPanel api={api} timer={timer} />
     </Popover>
   );
 }

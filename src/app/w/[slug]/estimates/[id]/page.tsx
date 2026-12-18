@@ -10,7 +10,7 @@ import { loadWorkspace } from "@/server/time-data";
 import { emailProviderConfigured } from "@/server/email/send";
 import { EstimateScreen } from "./EstimateScreen";
 
-export const metadata: Metadata = { title: "Estimate" };
+export const metadata: Metadata = { title: "Angebot" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

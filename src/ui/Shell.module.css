@@ -18,13 +18,19 @@
 */
 .app {
   --bar-top: var(--frame-inset);
+  --nav-reserved: var(--nav-width);
+  --nav-current: var(--nav-width);
   position: relative;
   isolation: isolate;
   display: grid;
-  grid-template-columns: var(--nav-width) minmax(0, 1fr);
+  grid-template-columns: var(--nav-reserved) minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr);
   height: 100dvh;
   overflow: hidden;
+}
+
+.app[data-nav-animate] {
+  transition: grid-template-columns var(--duration-nav) var(--ease);
 }
 
 /* Ground */
@@ -58,8 +64,9 @@
   left: 0;
   top: 0;
   bottom: 0;
-  width: calc(var(--nav-width) + 16px);
+  width: calc(var(--nav-reserved) + 16px);
   mask-image: linear-gradient(to right, #000 70%, transparent);
+  transition: width var(--duration-nav) var(--ease);
 }
 
 .shapeA,
@@ -206,6 +213,27 @@
   text-overflow: ellipsis;
   white-space: nowrap;
   font-weight: var(--weight-medium);
+}
+
+/* Filled by the time page: whose hours the calendar shows. Hidden while empty. */
+.personSlot:empty {
+  display: none;
+}
+
+.personSlot:not(:empty) {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+  max-width: 240px;
+}
+
+.personSlot:not(:empty)::before {
+  content: "";
+  flex: none;
+  width: 1px;
+  height: 16px;
+  background: var(--line-strong);
 }
 
 .chevron {
@@ -371,26 +399,64 @@
   color: var(--text);
 }
 
+/* Reserves layout space; the nav itself may overlay when hover-expanded. */
+.navSlot {
+  grid-row: 2;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  z-index: var(--z-nav);
+}
+
 /* Navigation column: the sections, and Docs at its foot. */
 .nav {
-  grid-row: 2;
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: var(--nav-current);
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
   min-height: 0;
+  overflow-x: hidden;
   overflow-y: auto;
   padding: var(--space-5) var(--space-3) var(--space-5) var(--space-4);
   z-index: var(--z-nav);
   scrollbar-width: none;
 }
 
+.app[data-nav-animate] .nav {
+  transition: width var(--duration-nav) var(--ease);
+}
+
+.app[data-nav-overlay] .nav {
+  box-shadow: 8px 0 28px -14px color-mix(in oklab, var(--text) 28%, transparent);
+  background: color-mix(in oklab, var(--bg) 92%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+}
+
 .navList {
+  position: relative;
   list-style: none;
   display: grid;
   gap: var(--space-1);
 }
 
+/* One sliding selection pill, positioned over the active item. */
+.navPill {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 0;
+  border-radius: var(--radius-ui);
+  background: var(--bg-inverse);
+  pointer-events: none;
+  will-change: transform, width, height;
+}
+
 .navLink {
+  position: relative;
+  z-index: 1;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -399,9 +465,16 @@
   border-radius: var(--radius-ui);
   color: var(--text-muted);
   font-weight: var(--weight-medium);
-  transition:
-    background-color var(--duration-fast) var(--ease),
-    color var(--duration-fast) var(--ease);
+  /* Color snaps with the selection; only the pill slides. Otherwise the label stays
+     unreadable on the inverse fill for most of the handoff. */
+  transition: background-color var(--duration-fast) var(--ease);
+}
+
+.navLabel {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .navLink:hover {
@@ -409,9 +482,16 @@
   color: var(--text);
 }
 
-.navLink[aria-current="page"] {
+.navLink[aria-current="page"],
+.navLink[aria-current="page"]:hover {
   background: var(--bg-inverse);
   color: var(--text-inverse);
+}
+
+/* Once the sliding pill is mounted, it is the only fill. */
+.navList:has(.navPill) .navLink[aria-current="page"],
+.navList:has(.navPill) .navLink[aria-current="page"]:hover {
+  background: transparent;
 }
 
 .icon {
@@ -455,6 +535,14 @@
 
 .navFoot {
   margin-top: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.navFoot > .menuRoot {
+  flex: 1;
+  min-width: 0;
 }
 
 .navFoot > .menuRoot > button {
@@ -471,6 +559,73 @@
 .navFoot .navLink[aria-expanded="true"] {
   background: color-mix(in oklab, var(--text) 6%, transparent);
   color: var(--text);
+}
+
+.pinButton {
+  flex: none;
+  display: inline-grid;
+  place-items: center;
+  width: var(--nav-row-height);
+  height: var(--nav-row-height);
+  border-radius: var(--radius-ui);
+  color: var(--text-muted);
+  transition: background-color var(--duration-fast) var(--ease), color var(--duration-fast) var(--ease);
+}
+
+.pinButton:hover {
+  background: color-mix(in oklab, var(--text) 6%, transparent);
+  color: var(--text);
+}
+
+.pinButton[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--bg-inverse) 12%, transparent);
+  color: var(--bg-inverse);
+}
+
+/* Collapsed icon rail: labels hidden, controls centered. */
+.app:not([data-nav-expanded]) .nav {
+  padding-inline: var(--space-2);
+  align-items: stretch;
+}
+
+.app:not([data-nav-expanded]) .navList {
+  justify-items: center;
+}
+
+.app:not([data-nav-expanded]) .navLink {
+  width: var(--nav-row-height);
+  padding: 0;
+  justify-content: center;
+  gap: 0;
+}
+
+.app:not([data-nav-expanded]) .navLabel,
+.app:not([data-nav-expanded]) .offTag {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.app:not([data-nav-expanded]) .navFoot {
+  flex-direction: column;
+  align-items: center;
+}
+
+.app:not([data-nav-expanded]) .navFoot > .menuRoot {
+  flex: none;
+  width: 100%;
+  display: flex;
+  justify-content: center;
+}
+
+.app:not([data-nav-expanded]) .docsIconButton {
+  width: var(--nav-row-height);
+  height: var(--nav-row-height);
+  border-radius: var(--radius-ui);
 }
 
 /* Docs in the top bar: phones only, where the navigation column is hidden. */
@@ -511,11 +666,27 @@
 }
 
 .content {
+  display: flex;
+  flex-direction: column;
   flex: 1;
   min-width: 0;
+  min-height: 0;
   width: 100%;
   max-width: var(--content-max);
-  padding: var(--space-6) var(--gutter) var(--space-10) var(--space-3);
+  /* Leading inset matches the navigation item, so the page lines up with the Zeit mark. */
+  padding: var(--space-7) var(--gutter) var(--space-10) var(--space-4);
+}
+
+.page {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+}
+
+.content:has([data-fill]) {
+  padding-bottom: var(--space-5);
 }
 
 .bottomBar {
@@ -528,7 +699,7 @@
   on phones it covers the screen.
 */
 .app[data-aside] {
-  grid-template-columns: var(--nav-width) minmax(0, 1fr) var(--assistant-width);
+  grid-template-columns: var(--nav-reserved) minmax(0, 1fr) var(--assistant-width);
 }
 
 .aside {
@@ -541,7 +712,7 @@
 
 @media (max-width: 1099px) {
   .app[data-aside] {
-    grid-template-columns: var(--nav-width) minmax(0, 1fr);
+    grid-template-columns: var(--nav-reserved) minmax(0, 1fr);
   }
 
   .aside {
@@ -578,7 +749,7 @@
     display: none;
   }
 
-  .nav {
+  .navSlot {
     display: none;
   }
 
@@ -601,6 +772,14 @@
 
   .switcher {
     max-width: 240px;
+  }
+
+  .personSlot:not(:empty) {
+    max-width: 160px;
+  }
+
+  .personSlot:not(:empty)::before {
+    display: none;
   }
 
   .timer {
@@ -641,6 +820,8 @@
   }
 
   .bottomLink {
+    position: relative;
+    z-index: 1;
     flex: 1;
     min-width: 0;
     display: flex;
@@ -654,14 +835,21 @@
     font-weight: var(--weight-medium);
     /* Full text color: muted text on the bar falls under 4.5:1 over a warm black block. */
     color: var(--text);
+    transition: background-color var(--duration-fast) var(--ease);
   }
 
-  .bottomLink[aria-current="page"] {
+  .bottomLink[aria-current="page"],
+  .bottomLink[aria-current="page"]:hover {
     background: var(--bg-inverse);
     color: var(--text-inverse);
   }
 
-  .bottomLink[aria-expanded="true"] {
+  .bottomBar:has(.navPill) .bottomLink[aria-current="page"],
+  .bottomBar:has(.navPill) .bottomLink[aria-current="page"]:hover {
+    background: transparent;
+  }
+
+  .bottomLink[aria-expanded="true"]:not([aria-current="page"]) {
     background: color-mix(in oklab, var(--text) 8%, transparent);
   }
 
@@ -686,6 +874,12 @@
     -webkit-backdrop-filter: none;
     backdrop-filter: none;
   }
+
+  .app[data-nav-overlay] .nav {
+    background: var(--bg);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
 }
 
 @media (forced-colors: active) {
@@ -697,9 +891,15 @@
     border: 1px solid CanvasText;
   }
 
+  .navPill {
+    forced-color-adjust: none;
+    background: Highlight;
+  }
+
   .navLink[aria-current="page"],
   .bottomLink[aria-current="page"] {
-    border: 2px solid Highlight;
+    forced-color-adjust: none;
+    color: HighlightText;
   }
 
   .ground {
@@ -709,7 +909,7 @@
 
 @media print {
   .ground,
-  .nav,
+  .navSlot,
   .bottomBar {
     display: none;
   }

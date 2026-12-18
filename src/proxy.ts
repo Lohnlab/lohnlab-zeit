@@ -12,6 +12,7 @@ import {
 import { isCrawler } from "@/lib/demo/crawler";
 import { isDocsPath, markdownRewrite } from "@/app/help/markdown-path";
 import { safeNext } from "@/lib/safe-next";
+import { AUTH_COOKIE_ENCODE, keepLogin } from "@/lib/supabase/auth-cookies";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 import { createRateLimiter } from "@/server/assistant/rate-limit";
 
@@ -171,15 +172,16 @@ export async function proxy(request: NextRequest) {
   }
   const demoHeader = demoSlug ? demoHeaderValue(demoSlug) : null;
 
-  // The request headers passed on: never a demo header from the browser, and the proxy's own for the demo.
-  const forwarded = () => {
-    const headers = new Headers(request.headers);
-    headers.delete(DEMO_HEADER);
-    if (demoHeader) headers.set(DEMO_HEADER, demoHeader);
-    return headers;
+  // The request passed on: never a demo header from the browser, and the proxy's own for the demo.
+  // Cookie updates have to land on this same request, or the page refreshes the login a second time
+  // with the token the proxy already used and Supabase throws the session away.
+  const prepareRequest = () => {
+    request.headers.delete(DEMO_HEADER);
+    if (demoHeader) request.headers.set(DEMO_HEADER, demoHeader);
   };
   const next = () => {
-    const res = NextResponse.next({ request: { headers: forwarded() } });
+    prepareRequest();
+    const res = NextResponse.next({ request });
     if (demoHeader) res.headers.set("X-Robots-Tag", "noindex, nofollow");
     return res;
   };
@@ -188,13 +190,18 @@ export async function proxy(request: NextRequest) {
 
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
+      encode: AUTH_COOKIE_ENCODE,
       getAll() {
         return request.cookies.getAll();
       },
       setAll(cookiesToSet, headers) {
-        for (const { name, value } of cookiesToSet) request.cookies.set(name, value);
+        const applied = keepLogin(cookiesToSet);
+        for (const { name, value, options } of applied) {
+          if (value === "" || options?.maxAge === 0) request.cookies.delete(name);
+          else request.cookies.set(name, value);
+        }
         response = next();
-        for (const { name, value, options } of cookiesToSet) {
+        for (const { name, value, options } of applied) {
           response.cookies.set(name, value, options);
         }
         for (const [key, value] of Object.entries(headers ?? {})) {

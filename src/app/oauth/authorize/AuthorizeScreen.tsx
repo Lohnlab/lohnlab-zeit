@@ -34,8 +34,8 @@ export function AuthorizeScreen({ query, workspaces, denyUrl }: { query: string;
   return (
     <div className={styles.form}>
       {workspaces.length > 1 ? (
-        <Field label="Workspace">
-          <Select aria-label="Workspace" value={ws.slug} options={workspaces.map((w) => ({ value: w.slug, label: w.name }))} onChange={(e) => setSlug(e.target.value)} />
+        <Field label="Arbeitsbereich">
+          <Select aria-label="Arbeitsbereich" value={ws.slug} options={workspaces.map((w) => ({ value: w.slug, label: w.name }))} onChange={(e) => setSlug(e.target.value)} />
         </Field>
       ) : null}
       <Field label="Zugriff" hint="Keine Verbindung liest Kosten, Marge oder Kostensätze.">

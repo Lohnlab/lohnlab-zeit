@@ -5,7 +5,7 @@ import { readModules } from "@/server/invoicing/context";
 import { ensureBillingSetup, listExpenseCategories, listItemCategories, loadBillingSettings } from "@/server/invoicing/settings";
 import { BillingSettingsScreen } from "./BillingSettingsScreen";
 
-export const metadata: Metadata = { title: "Invoice and estimate settings" };
+export const metadata: Metadata = { title: "Rechnungen und Angebote" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

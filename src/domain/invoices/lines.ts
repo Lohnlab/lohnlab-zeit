@@ -264,7 +264,7 @@ export function fixedFeeLine(input: {
     description = `${input.projectName}: ${Number(p.toFixed(4))}% of the total fee`;
   } else {
     cents = Math.round(input.amountCents ?? 0);
-    if (!(cents > 0)) return { error: "Enter an amount over $0." };
+    if (!(cents > 0)) return { error: "Enter an amount over 0 €." };
     description = `${input.projectName}: fixed fee`;
   }
   return {

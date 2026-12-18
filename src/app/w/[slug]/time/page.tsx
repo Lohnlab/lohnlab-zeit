@@ -5,9 +5,10 @@ import { requireMember } from "@/lib/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 import { loadEntries, loadPeople, loadPicker, loadWorkspace } from "@/server/time-data";
 import { getCalendarData } from "@/server/calendar/actions";
-import { calendarEnabled } from "@/server/calendar/config";
+import { anyCalendarEnabled } from "@/server/calendar/config";
 import { readModules } from "@/server/invoicing/context";
 import { listExpenseCategories } from "@/server/invoicing/settings";
+import { loadWorkspaceHolidays } from "@/server/holiday-calendar";
 import { monthGrid } from "./format";
 import { TimeScreen, type View } from "./TimeScreen";
 
@@ -26,7 +27,7 @@ export default async function TimePage({ params, searchParams }: PageProps<"/w/[
   const today = todayIn(workspace.timezone);
   const weekParam = typeof query.week === "string" ? query.week : "";
   const date = isIsoDate(weekParam) ? weekParam : today;
-  const view: View | null = query.view === "day" || query.view === "week" || query.view === "month" ? query.view : null;
+  const view: View | null = query.view === "day" || query.view === "work" || query.view === "week" || query.view === "month" ? query.view : null;
 
   const people = await loadPeople(supabase, workspace.id);
   const canPickPerson = membership.role !== "member";
@@ -39,12 +40,20 @@ export default async function TimePage({ params, searchParams }: PageProps<"/w/[
   const [entries, picker, calendar] = await Promise.all([
     loadEntries(supabase, workspace, personId, days[0], days[days.length - 1]),
     loadPicker(supabase, workspace.id, personId, membership),
-    calendarEnabled() ? getCalendarData(slug, days[0], days[days.length - 1], "none") : Promise.resolve(null),
+    anyCalendarEnabled() ? getCalendarData(slug, days[0], days[days.length - 1], "none") : Promise.resolve(null),
   ]);
-  // Holidays, for the month view: a workspace has a few a year.
-  const { data: holidayRows } = await supabase.from("workspace_holidays").select("holiday_on, name").eq("workspace_id", workspace.id);
-  const holidays: Record<string, string> = {};
-  for (const h of holidayRows ?? []) holidays[String(h.holiday_on).slice(0, 10)] = String(h.name);
+  // Public holidays plus the workspace's own days, wide enough that moving the calendar stays filled.
+  const holidayYear = Number(date.slice(0, 4));
+  const todayYear = Number(today.slice(0, 4));
+  const holidayFrom = `${Math.min(holidayYear, todayYear) - 1}-01-01`;
+  const holidayTo = `${Math.max(holidayYear, todayYear) + 5}-12-31`;
+  let holidays: Record<string, string> = {};
+  try {
+    const loaded = await loadWorkspaceHolidays(supabase, workspace.id, holidayFrom, holidayTo);
+    holidays = Object.fromEntries(loaded.holidays.map((h) => [h.date, h.name]));
+  } catch (error) {
+    console.error("Could not read holidays", error instanceof Error ? error.message : error);
+  }
 
   // Add expense for the day, while the Expenses module is on.
   const modules = await readModules(supabase, workspace.id);

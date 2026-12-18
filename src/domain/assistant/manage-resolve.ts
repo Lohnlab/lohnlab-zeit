@@ -515,9 +515,14 @@ export function resolveClientParent(input: ProposeClientParentInput, l: ManageLo
   return { ok: true, value: { kind: "clientParent", client, parent, before } };
 }
 
-/** "$4,000" from cents. */
+/** "4.000,00 €" from cents. Always two decimals. */
 export function dollarsText(cents: number): string {
-  return `$${(cents / 100).toLocaleString("de-DE", { minimumFractionDigits: cents % 100 ? 2 : 0, maximumFractionDigits: 2 })}`;
+  return (Math.round(cents) / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 /** "January 2027" from "2027-01". */

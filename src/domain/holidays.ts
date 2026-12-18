@@ -1,71 +1,34 @@
 /**
- * Company holidays: the United States federal holidays for a year, and capacity with holidays
- * taken out. A holiday removes a person's capacity on that date only when the date is one of
- * their working days (capacityOn > 0), so a holiday on a Saturday changes nothing.
+ * Capacity with holidays taken out. A holiday removes a person's capacity on that date only when
+ * the date is one of their working days (capacityOn > 0), so a holiday on a Saturday changes nothing.
+ * The German public-holiday calendar lives in src/domain/public-holidays.ts.
  */
 import { capacityOn } from "./calendar";
 import { addDays } from "./zoned";
 
 export type Holiday = { date: string; name: string };
 
-function iso(y: number, m: number, d: number): string {
-  return `${y}-${String(m).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
-}
-
-/** 0 = Sunday ... 6 = Saturday. */
-function dow(date: string): number {
-  const [y, m, d] = date.split("-").map(Number);
-  return new Date(Date.UTC(y, m - 1, d)).getUTCDay();
-}
-
-/** The n-th given weekday (0 = Sunday) of a month; n = -1 for the last one. */
-function nthWeekday(y: number, m: number, weekday: number, n: number): string {
-  if (n > 0) {
-    const first = iso(y, m, 1);
-    return addDays(first, ((weekday - dow(first) + 7) % 7) + (n - 1) * 7);
-  }
-  const last = addDays(m === 12 ? iso(y + 1, 1, 1) : iso(y, m + 1, 1), -1);
-  return addDays(last, -((dow(last) - weekday + 7) % 7));
-}
-
-/** A fixed-date holiday on a Saturday is observed the Friday before; on a Sunday, the Monday after. */
-function observed(date: string): string {
-  const d = dow(date);
-  return d === 6 ? addDays(date, -1) : d === 0 ? addDays(date, 1) : date;
-}
-
-function federalFor(y: number): Holiday[] {
-  const fixed = (m: number, d: number, name: string): Holiday => {
-    const actual = iso(y, m, d);
-    const date = observed(actual);
-    return { date, name: date === actual ? name : `${name} (observed)` };
-  };
-  return [
-    fixed(1, 1, "New Year's Day"),
-    { date: nthWeekday(y, 1, 1, 3), name: "Birthday of Martin Luther King, Jr." },
-    { date: nthWeekday(y, 2, 1, 3), name: "Washington's Birthday" },
-    { date: nthWeekday(y, 5, 1, -1), name: "Memorial Day" },
-    fixed(6, 19, "Juneteenth National Independence Day"),
-    fixed(7, 4, "Independence Day"),
-    { date: nthWeekday(y, 9, 1, 1), name: "Labor Day" },
-    { date: nthWeekday(y, 10, 1, 2), name: "Columbus Day" },
-    fixed(11, 11, "Veterans Day"),
-    { date: nthWeekday(y, 11, 4, 4), name: "Thanksgiving Day" },
-    fixed(12, 25, "Christmas Day"),
-  ];
-}
-
 /**
- * The United States federal holidays observed in a calendar year (5 U.S.C. 6103), on their
- * observed dates. When January 1 of the next year is a Saturday, its observed Friday,
- * December 31, belongs to this year; when this year's January 1 is a Saturday, it is observed
- * in the year before and is not listed.
+ * What the calendar says at the top. Days in `visible` that are holidays, or, when that stretch
+ * has none, the next holiday after it. `visible` is a list of ISO dates, in any order.
  */
-export function usFederalHolidays(year: number): Holiday[] {
-  const prefix = `${year}-`;
-  return [...federalFor(year), ...federalFor(year + 1)]
-    .filter((h) => h.date.startsWith(prefix))
+export function holidaysForNotice(
+  holidays: Record<string, string>,
+  visible: readonly string[],
+): { next: boolean; items: Holiday[] } | null {
+  if (visible.length === 0) return null;
+  const inView = visible
+    .filter((date) => holidays[date])
+    .map((date) => ({ date, name: holidays[date] }))
     .sort((a, b) => a.date.localeCompare(b.date));
+  if (inView.length > 0) return { next: false, items: inView };
+  const last = [...visible].sort().at(-1)!;
+  const upcoming = Object.keys(holidays)
+    .filter((date) => date > last)
+    .sort();
+  const date = upcoming[0];
+  if (!date) return null;
+  return { next: true, items: [{ date, name: holidays[date] }] };
 }
 
 /**

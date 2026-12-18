@@ -1,8 +1,8 @@
 {
   "manifest_version": 3,
   "name": "LohnLab Zeit",
-  "description": "Timer für LohnLab Zeit: Projektzeiten je Website starten und stoppen.",
-  "version": "0.1.0",
+  "description": "Timer und automatische Browser-Erfassung für LohnLab Zeit: aktiver Tab, Idle, Sync und Review in der App.",
+  "version": "0.2.0",
   "default_locale": "de",
   "icons": {
     "16": "icons/icon-16.png",

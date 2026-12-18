@@ -6,8 +6,10 @@ export type Result<T extends object = object> = ({ ok: true } & T) | { ok: false
 export type Entry = {
   id: string;
   memberId: string;
-  projectId: string;
-  taskId: string;
+  /** null when the person logged time without choosing a project. */
+  projectId: string | null;
+  /** null together with projectId when there is no project. */
+  taskId: string | null;
   entryDate: string;
   minutes: number;
   note: string;
@@ -33,8 +35,9 @@ export type EntryCalendarLink = {
 export type SaveEntryInput = {
   id?: string;
   memberId: string;
-  projectId: string;
-  taskId: string;
+  /** null or omit empty to log without a project; then taskId must also be null. */
+  projectId: string | null;
+  taskId: string | null;
   entryDate: string;
   minutes: number;
   note: string;

@@ -2,7 +2,7 @@
 // timer while working in other windows. Pure parts: the recent project and task pairs it offers as
 // one-tap starts, the window's views and the size each view asks for.
 
-export type Pair = { projectId: string; taskId: string };
+export type Pair = { projectId: string | null; taskId: string | null };
 
 /** A project the person may log to, with the ids of its tasks. */
 export type LoggableProject = { id: string; tasks: { id: string }[] };
@@ -23,6 +23,7 @@ export function recentPairs(
   const out: Pair[] = [];
   for (const e of entries) {
     if (out.length >= limit) break;
+    if (!e.projectId || !e.taskId) continue;
     const key = `${e.projectId}:${e.taskId}`;
     if (seen.has(key)) continue;
     seen.add(key);
@@ -33,8 +34,9 @@ export function recentPairs(
   return out;
 }
 
-/** Puts a pair first and keeps the list distinct and at most `limit` long. */
+/** Puts a pair first and keeps the list distinct and at most `limit` long. Skips pairs without a project. */
 export function pushPair(pairs: readonly Pair[], pair: Pair, limit = 3): Pair[] {
+  if (!pair.projectId || !pair.taskId) return [...pairs].slice(0, limit);
   const rest = pairs.filter((p) => p.projectId !== pair.projectId || p.taskId !== pair.taskId);
   return [pair, ...rest].slice(0, limit);
 }
@@ -42,8 +44,8 @@ export function pushPair(pairs: readonly Pair[], pair: Pair, limit = 3): Pair[] 
 /** The entry a stop wrote, with the timer it came from, so Undo can restore it. */
 export type StoppedRun = {
   entryId: string;
-  projectId: string;
-  taskId: string;
+  projectId: string | null;
+  taskId: string | null;
   note: string;
   minutes: number;
   /** The timer's start, ISO. */

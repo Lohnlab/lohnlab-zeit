@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { IconApiToken, IconDeleteAccount, IconDocs, IconInstallation, IconRemovePerson, IconSignIn } from "@/ui/icons";
+import { IconApiToken, IconCalendarEvent, IconDeleteAccount, IconDocs, IconInstallation, IconRemovePerson, IconSignIn } from "@/ui/icons";
 import { RemovePersonDialog } from "./_deletion/RemovePerson";
 import { DeleteAccountDialog } from "./_deletion/DeleteAccount";
-import { GoogleMark } from "./time/calendar/GoogleMark";
+import { HeaderSlotProvider } from "@/ui/HeaderSlot";
 import { Shell, type ShellProps } from "@/ui/Shell";
 import { IconButton } from "@/ui/IconButton";
 import { IconAssistant } from "@/ui/icons";
@@ -19,6 +19,7 @@ import { TimerWindowProvider, TimerWindowSetting } from "./timer/window/TimerWin
 import type { Inbox } from "@/server/notices/inbox";
 import { CreateProvider } from "./_create/CreateProvider";
 import { CommandButton, CommandMenuProvider } from "./_command/CommandMenu";
+import { ExtensionButton } from "@/ui/ExtensionNudge";
 
 const noSubscribe = () => () => {};
 
@@ -85,7 +86,8 @@ export function WorkspaceFrame({
   }, []);
   return (
     // CreateProvider is outside the timer window so the window's New project item can open the
-    // dialog in this tab.
+    // dialog in this tab. HeaderSlotProvider lets the time page put the person picker in the bar.
+    <HeaderSlotProvider>
     <CreateProvider slug={props.workspace.slug} role={props.role}>
     <TimerWindowProvider slug={props.workspace.slug} timezone={timezone} initialAuto={timerWindowAuto}>
     <CommandMenuProvider slug={props.workspace.slug} role={props.role} projects={a?.setup.projects ?? []}>
@@ -110,8 +112,8 @@ export function WorkspaceFrame({
         <>
           {calendarEnabled ? (
             <Link href={`/w/${props.workspace.slug}/calendar`} role="menuitem" className={className}>
-              <GoogleMark size={16} />
-              <span>Google Kalender</span>
+              <IconCalendarEvent size={16} />
+              <span>Kalender</span>
             </Link>
           ) : null}
           <TimerWindowSetting className={className} />
@@ -147,6 +149,7 @@ export function WorkspaceFrame({
       timerBottom={demo ? undefined : (className) => <BottomBarTimer className={className} />}
       topEndExtra={
         <>
+          {demo ? null : <ExtensionButton />}
           <CommandButton />
           <NoticesButton slug={props.workspace.slug} inbox={inbox} />
           <AssistantButton />
@@ -171,5 +174,6 @@ export function WorkspaceFrame({
     </CommandMenuProvider>
     </TimerWindowProvider>
     </CreateProvider>
+    </HeaderSlotProvider>
   );
 }

@@ -4,11 +4,14 @@ import {
   cloneElement,
   isValidElement,
   useId,
+  type ChangeEvent,
   type ComponentProps,
+  type FocusEvent,
   type ReactElement,
   type ReactNode,
   type TextareaHTMLAttributes,
 } from "react";
+import { completeMoneyInput, sanitizeMoneyInput } from "@/domain/money";
 import styles from "./Field.module.css";
 
 type ControlProps = {
@@ -77,6 +80,30 @@ export function Field({ label, hint, error, inline = false, accessory, children 
 
 export function Input({ className, ...props }: ComponentProps<"input">) {
   return <input className={`${styles.input} ${className ?? ""}`} {...props} />;
+}
+
+type MoneyInputProps = Omit<ComponentProps<"input">, "inputMode" | "onChange" | "value"> & {
+  value: string;
+  onChange: (value: string) => void;
+};
+
+/** Euro amount field: at most two decimals while typing, padded to ",00" on blur. */
+export function MoneyInput({ className, value, onChange, onBlur, ...props }: MoneyInputProps) {
+  return (
+    <input
+      {...props}
+      className={`${styles.input} ${className ?? ""}`}
+      inputMode="decimal"
+      autoComplete="off"
+      value={value}
+      onChange={(e: ChangeEvent<HTMLInputElement>) => onChange(sanitizeMoneyInput(e.target.value))}
+      onBlur={(e: FocusEvent<HTMLInputElement>) => {
+        const next = completeMoneyInput(e.target.value);
+        if (next !== e.target.value) onChange(next);
+        onBlur?.(e);
+      }}
+    />
+  );
 }
 
 export function Textarea({ className, ...props }: TextareaHTMLAttributes<HTMLTextAreaElement>) {

@@ -1,7 +1,8 @@
 /** The person's running timer, with the names the top bar draws. */
 export type RunningTimer = {
-  projectId: string;
-  taskId: string;
+  /** null when the timer runs without a project. */
+  projectId: string | null;
+  taskId: string | null;
   note: string;
   /** ISO instant from the database. Elapsed time is derived from it, so it survives reloads and other tabs. */
   startedAt: string;

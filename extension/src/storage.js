@@ -7,7 +7,8 @@
  *   rules: DomainRule[],
  *   lastProjectId?: number,
  *   lastTaskId?: number,
- *   idleMinutes: number
+ *   idleMinutes: number,
+ *   workspaceSlug?: string
  * }} Settings */
 
 const DEFAULTS = {
@@ -17,6 +18,7 @@ const DEFAULTS = {
   timezone: "Europe/Berlin",
   rules: [],
   idleMinutes: 5,
+  workspaceSlug: "",
 };
 
 /** @returns {Promise<Settings>} */

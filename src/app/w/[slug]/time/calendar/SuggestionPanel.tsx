@@ -18,10 +18,10 @@ import styles from "./calendar.module.css";
 
 export type LogValues = { projectId: string; taskId: string; minutes: number; note: string; remember: boolean };
 
-/** When the suggestion's event happens, in words: "Mon 30, 10:00 AM to 10:30 AM". */
+/** When the suggestion's event happens, in words: "Mo 30, 10:00 bis 10:30". */
 export function whenText(s: Suggestion): string {
   const day = `${weekdayShort(s.date)} ${Number(s.date.slice(8, 10))}`;
-  return s.start !== null && s.end !== null ? `${day}, ${clock(s.start)} to ${clock(s.end)}` : `${day}, all day`;
+  return s.start !== null && s.end !== null ? `${day}, ${clock(s.start)} bis ${clock(s.end)}` : `${day}, ganztägig`;
 }
 
 /** Projects in picker order for an event: the ranked guess first, and the guess to preselect. */
@@ -84,11 +84,11 @@ export function SuggestionPanel({
 
   function submit() {
     const next: Record<string, string> = {};
-    if (!project) next.project = "Choose a project.";
-    if (!taskId || !project?.tasks.some((t) => t.id === taskId)) next.task = "Choose a task.";
+    if (!project) next.project = "Wähl ein Projekt.";
+    if (!taskId || !project?.tasks.some((t) => t.id === taskId)) next.task = "Wähl eine Tätigkeit.";
     const parsed = parseDuration(duration);
     if (!parsed.ok) next.duration = parsed.error;
-    if (notesRequired && note.trim() === "") next.note = "This workspace requires a note. Add one.";
+    if (notesRequired && note.trim() === "") next.note = "In diesem Arbeitsbereich ist eine Notiz Pflicht. Bitte ergänz eine.";
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsed.ok) return;
     onLog({ projectId: project!.id, taskId: taskId!, minutes: parsed.minutes, note: note.trim(), remember });
@@ -97,7 +97,7 @@ export function SuggestionPanel({
   return (
     <Floating
       anchor={anchor}
-      label={`Log ${s.title}`}
+      label={`${s.title} erfassen`}
       onClose={onClose}
       returnFocus={returnFocus}
       focus={initialProject ? "[data-autofocus]" : "input"}
@@ -117,44 +117,44 @@ export function SuggestionPanel({
               {s.title}
             </p>
             <p className={styles.panelWhen}>{whenText(s)}</p>
-            {s.tentative ? <p className={styles.notAccepted}>You have not accepted this invitation.</p> : null}
+            {s.tentative ? <p className={styles.notAccepted}>Einladung noch nicht angenommen.</p> : null}
           </div>
         </div>
-        <Field label="Project" error={errors.project}>
+        <Field label="Projekt" error={errors.project}>
           <Combobox
             options={projectOptions(ordered)}
             value={projectId}
-            placeholder="Search projects"
+            placeholder="Projekt suchen"
             onChange={(id) => {
               setProjectId(id);
               setTaskId(taskForProject(projects.find((p) => p.id === id), taskId));
             }}
           />
         </Field>
-        <Field label="Task" error={errors.task}>
-          <TaskPicker project={project} value={taskId} placeholder="Choose a task" onChange={setTaskId} />
+        <Field label="Tätigkeit" error={errors.task}>
+          <TaskPicker project={project} value={taskId} placeholder="Tätigkeit wählen" onChange={setTaskId} />
         </Field>
         <div className={styles.panelRow}>
-          <Field label="Duration" error={errors.duration}>
+          <Field label="Dauer" error={errors.duration}>
             <Input value={duration} placeholder="1:30" inputMode="decimal" autoComplete="off" onChange={(e) => setDuration(e.target.value)} />
           </Field>
-          <Field label="Note" error={errors.note}>
+          <Field label="Notiz" error={errors.note}>
             <Input value={note} autoComplete="off" onChange={(e) => setNote(e.target.value)} />
           </Field>
         </div>
         <label className={styles.remember}>
           <input type="checkbox" checked={remember} onChange={(e) => setRemember(e.target.checked)} />
           <span>
-            Remember for events named <q>{name}</q>
+            Für Termine mit dem Namen <q>{name}</q> merken
           </span>
         </label>
         <div className={styles.panelFooter}>
           <div className={styles.panelSecondary}>
-            <IconButton size="sm" label="Not work: hide this event" icon={<IconNotWork />} onClick={onNotWork} />
-            <IconButton size="sm" label={`Never suggest events named "${name}"`} icon={<IconNeverSuggest />} onClick={onNeverSuggest} />
+            <IconButton size="sm" label="Kein Arbeitstermin, ausblenden" icon={<IconNotWork />} onClick={onNotWork} />
+            <IconButton size="sm" label={`Termine mit dem Namen ${name} nicht mehr vorschlagen`} icon={<IconNeverSuggest />} onClick={onNeverSuggest} />
           </div>
           <Button type="submit" variant="primary" size="sm" data-autofocus={initialProject ? "" : undefined}>
-            Log time
+            Zeit erfassen
           </Button>
         </div>
       </form>

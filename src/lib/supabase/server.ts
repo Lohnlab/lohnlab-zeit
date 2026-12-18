@@ -6,6 +6,7 @@ import { notFound } from "next/navigation";
 import { demoClient } from "@/server/demo/session";
 import { currentApiCaller } from "../api-caller/store";
 import { demoRequestSlug } from "../demo/request";
+import { AUTH_COOKIE_ENCODE, keepLogin } from "./auth-cookies";
 import { supabasePublishableKey, supabaseUrl } from "./env";
 
 /**
@@ -31,17 +32,22 @@ export async function createServerSupabase(): Promise<SupabaseClient> {
   return createAccountSupabase();
 }
 
-/** The visitor's own session from their cookies, also on a demo request. */
-export async function createAccountSupabase(): Promise<SupabaseClient> {
+/**
+ * The visitor's own session from their cookies, also on a demo request.
+ * Login cookies are kept until sign-out. Pass persistLogout only for that sign-out.
+ */
+export async function createAccountSupabase(opts?: { persistLogout?: boolean }): Promise<SupabaseClient> {
   const cookieStore = await cookies();
   return createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
+      encode: AUTH_COOKIE_ENCODE,
       getAll() {
         return cookieStore.getAll();
       },
       setAll(cookiesToSet) {
+        const applied = opts?.persistLogout ? cookiesToSet : keepLogin(cookiesToSet);
         try {
-          for (const { name, value, options } of cookiesToSet) {
+          for (const { name, value, options } of applied) {
             cookieStore.set(name, value, options);
           }
         } catch {

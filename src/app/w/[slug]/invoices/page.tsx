@@ -10,7 +10,7 @@ import { listRecurring } from "@/server/invoicing/recurring";
 import { loadWorkspace } from "@/server/time-data";
 import { InvoicesScreen } from "./InvoicesScreen";
 
-export const metadata: Metadata = { title: "Invoices" };
+export const metadata: Metadata = { title: "Rechnungen" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

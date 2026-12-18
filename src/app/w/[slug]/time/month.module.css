@@ -7,11 +7,21 @@
 */
 
 .month {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
   min-width: 0;
+  min-height: 0;
   border-radius: var(--radius-panel);
   background: var(--surface);
   box-shadow: var(--shadow-card);
-  overflow: hidden;
+  overflow: auto;
+}
+
+.month[data-bare] {
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
 }
 
 .headRow,

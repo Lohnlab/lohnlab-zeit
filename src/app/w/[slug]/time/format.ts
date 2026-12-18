@@ -12,6 +12,7 @@ const MONTHS = [
   "November",
   "Dezember",
 ];
+const MONTHS_SHORT = ["Jan.", "Feb.", "März", "Apr.", "Mai", "Juni", "Juli", "Aug.", "Sep.", "Okt.", "Nov.", "Dez."];
 const WEEKDAYS = ["Sonntag", "Montag", "Dienstag", "Mittwoch", "Donnerstag", "Freitag", "Samstag"];
 const WEEKDAYS_SHORT = ["So", "Mo", "Di", "Mi", "Do", "Fr", "Sa"];
 
@@ -32,13 +33,48 @@ export function dayOfMonth(date: string): number {
   return parts(date).d;
 }
 
-/** "30. November bis 6. Dezember", with the year when the week crosses into a new one. */
+/**
+ * The week range. Same month: "14. - 20. Dezember 2026".
+ * Another month: "28. Dezember bis 3. Januar 2026".
+ * Another year: "8. Dezember 2026 bis 2. Januar 2027".
+ */
+export function rangeTitle(days: string[]): string {
+  const a = parts(days[0]);
+  const b = parts(days[days.length - 1]);
+  if (a.m === b.m && a.y === b.y) return `${a.d}. - ${b.d}. ${MONTHS[a.m - 1]} ${a.y}`;
+  if (a.y === b.y) return `${a.d}. ${MONTHS[a.m - 1]} bis ${b.d}. ${MONTHS[b.m - 1]} ${b.y}`;
+  return `${a.d}. ${MONTHS[a.m - 1]} ${a.y} bis ${b.d}. ${MONTHS[b.m - 1]} ${b.y}`;
+}
+
+/** The same range with the month as a number: "14. - 20.12.2026", "28.12. bis 3.1.2026". */
+export function rangeTitleCompact(days: string[]): string {
+  const a = parts(days[0]);
+  const b = parts(days[days.length - 1]);
+  if (a.m === b.m && a.y === b.y) return `${a.d}. - ${b.d}.${a.m}.${a.y}`;
+  if (a.y === b.y) return `${a.d}.${a.m}. bis ${b.d}.${b.m}.${b.y}`;
+  return `${a.d}.${a.m}.${a.y} bis ${b.d}.${b.m}.${b.y}`;
+}
+
+/** "Donnerstag, 17. Dezember 2026". */
+export function dayHeading(date: string): string {
+  const p = parts(date);
+  return `${WEEKDAYS[p.dow]}, ${p.d}. ${MONTHS[p.m - 1]} ${p.y}`;
+}
+
+/** "Donnerstag, 17.12.2026". */
+export function dayHeadingCompact(date: string): string {
+  const p = parts(date);
+  return `${WEEKDAYS[p.dow]}, ${p.d}.${p.m}.${p.y}`;
+}
+
+/** "14.-20. Dez.", one line. The year appears when the week crosses into a new one. */
 export function weekTitle(days: string[]): string {
   const a = parts(days[0]);
   const b = parts(days[days.length - 1]);
-  const left = `${a.d}. ${MONTHS[a.m - 1]}${a.y !== b.y ? ` ${a.y}` : ""}`;
-  const right = a.m === b.m ? `${b.d}.` : `${b.d}. ${MONTHS[b.m - 1]}`;
-  return `${left} bis ${right}${a.y !== b.y ? ` ${b.y}` : ""}`;
+  if (a.m === b.m && a.y === b.y) return `${a.d}.-${b.d}. ${MONTHS_SHORT[a.m - 1]}`;
+  const left = `${a.d}. ${MONTHS_SHORT[a.m - 1]}${a.y !== b.y ? ` ${a.y}` : ""}`;
+  const right = `${b.d}. ${MONTHS_SHORT[b.m - 1]}${a.y !== b.y ? ` ${b.y}` : ""}`;
+  return `${left}-${right}`;
 }
 
 /** "Montag, 30. November" */
@@ -81,6 +117,12 @@ export function parseTimeInput(value: string): number | null {
 export function monthTitle(date: string): string {
   const p = parts(date);
   return `${MONTHS[p.m - 1]} ${p.y}`;
+}
+
+/** "12.2026". */
+export function monthTitleCompact(date: string): string {
+  const p = parts(date);
+  return `${p.m}.${p.y}`;
 }
 
 /** The first day of the month of `date` moved by `n` months ("2026-12-15", 1 is "2027-01-01"). */

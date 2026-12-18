@@ -8,7 +8,7 @@ import { logoUrl } from "@/server/logos/url";
 import { pageAccess } from "../../_manage/access";
 import { ClientScreen } from "./ClientScreen";
 
-export const metadata: Metadata = { title: "Client" };
+export const metadata: Metadata = { title: "Kunde" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

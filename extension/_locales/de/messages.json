@@ -3,6 +3,6 @@
     "message": "LohnLab Zeit"
   },
   "extDescription": {
-    "message": "Timer für LohnLab Zeit: Projektzeiten je Website starten und stoppen."
+    "message": "Timer und Browser-Aktivität für LohnLab Zeit: aktiver Tab, Idle, Sync und Review in der App. Nur URL, Titel und Zeiten."
   }
 }

@@ -12,14 +12,37 @@ export function isUuid(value: unknown): value is string {
 export type CleanEntry = {
   id?: string;
   memberId: string;
-  projectId: string;
-  taskId: string;
+  projectId: string | null;
+  taskId: string | null;
   entryDate: string;
   minutes: number;
   note: string;
   startsAt: string | null;
   endsAt: string | null;
 };
+
+function isBlankId(value: unknown): boolean {
+  return value === null || value === undefined || value === "";
+}
+
+/**
+ * Project and task must both be set or both be empty. A project without a task (or the reverse)
+ * is refused.
+ */
+export function cleanProjectTaskPair(
+  projectId: unknown,
+  taskId: unknown,
+): { ok: true; projectId: string | null; taskId: string | null } | { ok: false; error: string } {
+  const hasProject = isUuid(projectId);
+  const hasTask = isUuid(taskId);
+  if (hasProject && hasTask) return { ok: true, projectId, taskId };
+  if (isBlankId(projectId) && isBlankId(taskId)) return { ok: true, projectId: null, taskId: null };
+  if (hasProject && !hasTask) return { ok: false, error: "Wähl eine Tätigkeit." };
+  if (!hasProject && hasTask) return { ok: false, error: "Wähl ein Projekt." };
+  if (!isBlankId(projectId) && !hasProject) return { ok: false, error: "Wähl ein Projekt." };
+  if (!isBlankId(taskId) && !hasTask) return { ok: false, error: "Wähl eine Tätigkeit." };
+  return { ok: false, error: "Wähl ein Projekt." };
+}
 
 /**
  * Checks a saveEntry input from the browser. Returns the cleaned input or a plain-language error.
@@ -34,8 +57,8 @@ export function validateEntryInput(
   if (!input || typeof input !== "object") return { ok: false, error: "The entry is incomplete." };
   if (input.id !== undefined && !isUuid(input.id)) return { ok: false, error: "That entry was not found." };
   if (!isUuid(input.memberId)) return { ok: false, error: "Choose a person." };
-  if (!isUuid(input.projectId)) return { ok: false, error: "Choose a project." };
-  if (!isUuid(input.taskId)) return { ok: false, error: "Choose a task." };
+  const pair = cleanProjectTaskPair(input.projectId, input.taskId);
+  if (!pair.ok) return pair;
   if (typeof input.entryDate !== "string" || !isIsoDate(input.entryDate)) {
     return { ok: false, error: "Enter a real date." };
   }
@@ -68,8 +91,8 @@ export function validateEntryInput(
     entry: {
       id: input.id,
       memberId: input.memberId,
-      projectId: input.projectId,
-      taskId: input.taskId,
+      projectId: pair.projectId,
+      taskId: pair.taskId,
       entryDate: input.entryDate,
       minutes: input.minutes,
       note,

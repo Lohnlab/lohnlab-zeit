@@ -5,9 +5,9 @@
 // estimate is only a suggestion: "Use 80 hours" fills the field and marks it as estimated; typing
 // hours marks it as set.
 
-import { formatHours, parseOptionalHours, parseOptionalMoney } from "@/domain/money";
+import { formatHours, formatMoney, moneyInputValue, parseOptionalHours, parseOptionalMoney } from "@/domain/money";
 import { budgetEstimate, estimateRateLabel, impliedRateCents, type EstimateRate } from "@/domain/projects/budget";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import styles from "./budget.module.css";
 import manage from "../_manage/manage.module.css";
 import { feeWord } from "./status";
@@ -19,7 +19,7 @@ export const EMPTY_BUDGET: BudgetValues = { fee: "", hours: "", source: "set", s
 /** Values from a stored project. */
 export function budgetValues(p: { budgetCents: number | null; budgetMinutes: number | null; budgetSource?: "set" | "estimated" | null; startsOn: string | null; endsOn: string | null }): BudgetValues {
   return {
-    fee: p.budgetCents === null ? "" : (p.budgetCents / 100).toLocaleString("de-DE", { minimumFractionDigits: p.budgetCents % 100 ? 2 : 0, maximumFractionDigits: 2 }),
+    fee: moneyInputValue(p.budgetCents),
     hours: p.budgetMinutes === null ? "" : formatHours(p.budgetMinutes).replace(/,/g, ""),
     source: p.budgetSource === "estimated" ? "estimated" : "set",
     startsOn: p.startsOn ?? "",
@@ -28,7 +28,7 @@ export function budgetValues(p: { budgetCents: number | null; budgetMinutes: num
 }
 
 function euros(cents: number): string {
-  return `${(cents / 100).toLocaleString("de-DE", { maximumFractionDigits: cents % 100 === 0 ? 0 : 2, minimumFractionDigits: cents % 100 === 0 ? 0 : 2 })} €`;
+  return formatMoney(cents);
 }
 
 /** The line under the hours budget: the estimate with "Use N hours", or the rate the typed hours imply. */
@@ -94,13 +94,11 @@ export function BudgetFields({
     <>
       <div className={manage.formRow}>
         <Field label={word} hint={type === "hourly" ? "Optional. Das Maximum, das der Kunde zahlt." : "Optional."}>
-          <Input
+          <MoneyInput
             id={`${idPrefix}-fee`}
             value={values.fee}
-            onChange={(e) => onChange({ ...values, fee: e.target.value })}
-            inputMode="decimal"
-            placeholder={type === "hourly" ? "8.000 €" : "12.000 €"}
-            autoComplete="off"
+            onChange={(fee) => onChange({ ...values, fee })}
+            placeholder={type === "hourly" ? "8000,00" : "12000,00"}
           />
         </Field>
         <Field label="Stundenbudget" hint={<EstimateHint type={type} values={values} rate={rate} onUse={(h) => onChange({ ...values, hours: h, source: "estimated" })} />}>

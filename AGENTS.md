@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Diese Datei ist der Arbeitsplan. Lies sie, bevor du etwas änderst, deployest oder committest. `docs/setup/AGENT-SETUP.md` beschreibt die Upstream-Installation und nennt Vercel als Standardhost. Für LohnLab gilt dieser Plan. Der Upstream-Text bleibt als technische Referenz (Migrationen, Env-Namen, Cron-Pfade), nicht als Auftrag.
 
-Stand: 17. Dezember 2026. Alles hier ist lokal und nicht committet. Es gibt noch kein eigenes Git-Remote und keinen Live-Betrieb.
+Stand: 18. Dezember 2026. Alles hier ist lokal und nicht committet. Es gibt noch kein eigenes Git-Remote und keinen Live-Betrieb.
 
 ## Festgelegt, nicht erneut aufmachen
 
@@ -46,7 +46,7 @@ Stand: 17. Dezember 2026. Alles hier ist lokal und nicht committet. Es gibt noch
 
 Erledigt in diesem Stand: Wortmarke unter `public/brand/`, Momentic-Dateien entfernt, README und `TRADEMARKS.md` nennen nur noch die Herkunft, Quellcode-Link zeigt auf dieses Repo. Tests dürfen den alten Produktnamen als Fixture behalten.
 
-Offen am Zeichen: das Tab-Icon `public/brand/mark.svg` ist ein Platzhalter. Die breite Wortmarke nicht als Favicon quetschen.
+Tab-Icon: `public/brand/icon.png` und `src/app/favicon.ico`, die LohnLab-Bildmarke aus dem Cockpit. Die breite Wortmarke nicht als Favicon quetschen.
 
 ## 2. Lokal prüfen
 
@@ -154,6 +154,7 @@ Diese Punkte nicht nebenbei anfangen.
 - **Deutsche Oberfläche.** Infrastruktur und Default sind umgesetzt (`src/i18n/`, Deutsch als Quelle). Weitere Screens oder Hilfe-Texte nur als eigener Auftrag nachziehen.
 - **Asana, Harvest-Import, Rechnungen, öffentlicher Demo-Workspace.** Die Module sind im Code. Einschalten nur, wenn jemand sie für LohnLab will. Der Rechnungs-Cron legt sonst nichts Sinnvolles an, der Demo-Cron auch nicht.
 - **Hilfe-Screenshots** unter `docs/images/` zeigen noch die Upstream-Oberfläche. Neu erzeugen, wenn die Wortmarke stabil ist und das Skript `pnpm help-screenshots` lokal durchläuft. Nicht von Hand erfinden.
+- **KI-Autofill aus Aktivitätsdaten.** Zielbild: strukturierte Signale (welche App oder Oberfläche wann im Vordergrund war, grobe Arbeitsschritte mit klarer Struktur) werden gesammelt und von einer angebundenen KI (API-Key, voraussichtlich dasselbe `AI_GATEWAY_API_KEY` wie der Assistent) zu Zeiteinträgen und Vorschlägen verdichtet. Die KI soll Zusammenhänge erkennen (App A danach App B, laufende Kunden und Projekte, Kalendertermine) und möglichst wenig manuelle Nachpflege nötig machen. Ein robuster Algorithmus für sauberes Befüllen und Regeln bleibt sinnvoll als Rückgrat und Fallback; die KI ersetzt nicht die Bestätigung durch den Menschen und schreibt nicht stillschweigend ab. Datenschutz: Opt-in, Zweckbindung, Hinweis auf lohnlab.de, Subunternehmer in der AVV. Kein Desktop-Agent, kein Screen-Recording und keine Massenheuristik ohne eigenen Auftrag. Passt fachlich zu Kalender-Vorschlägen und Assistent, ist aber ein eigenes Produktstück.
 
 ## Reihenfolge
 
@@ -163,4 +164,4 @@ Diese Punkte nicht nebenbei anfangen.
 4. Microsoft-Anmeldung, dann den ersten echten Workspace.
 5. Resend, Assistent, Kalender (Kalender erst nach dem Satz auf lohnlab.de).
 6. MCP-Token für Cursor.
-7. Kunden, App, Übersetzung und die optionalen Module nur nach einem eigenen Auftrag.
+7. Kunden, App, Übersetzung, optionale Module und KI-Autofill aus Aktivitätsdaten nur nach einem eigenen Auftrag.

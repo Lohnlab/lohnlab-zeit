@@ -5,7 +5,7 @@ import { createServerSupabase } from "@/lib/supabase/server";
 import { NEW_WORKSPACE_PATH } from "@/ui/Shell";
 import { WorkspacesScreen } from "./WorkspacesScreen";
 
-export const metadata: Metadata = { title: "Workspaces" };
+export const metadata: Metadata = { title: "Arbeitsbereiche" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

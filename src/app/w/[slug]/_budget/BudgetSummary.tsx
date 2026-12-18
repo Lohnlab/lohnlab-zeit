@@ -7,6 +7,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { moneyInputValue } from "@/domain/money";
 import { estimateRateLabel } from "@/domain/projects/budget";
 import type { ProjectReportRow } from "@/domain/reports/projects";
 import { setProjectBudget } from "@/server/project-budgets";
@@ -44,7 +45,7 @@ export function BudgetSummary({ slug, row, canEdit, seesCost }: { slug: string; 
     if (!row.estimate) return;
     setUsing(true);
     const r = await setProjectBudget(slug, row.projectId, {
-      fee: row.feeCents === null ? "" : String(row.feeCents / 100),
+      fee: moneyInputValue(row.feeCents),
       hours: String(row.estimate.minutes / 60),
       source: "estimated",
       startsOn: row.startsOn ?? "",

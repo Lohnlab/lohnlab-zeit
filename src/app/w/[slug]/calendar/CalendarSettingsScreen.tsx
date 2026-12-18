@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   deleteCalendarRule,
   disconnectCalendar,
+  disconnectOutlook,
   getCalendarSettings,
   restoreCalendarRule,
   setCalendarPrefs,
@@ -26,6 +27,7 @@ import { useToast } from "@/ui/Toast";
 import { Check, FormError, formatDate, useRun } from "../_manage/shared";
 import styles from "../_manage/manage.module.css";
 import { GoogleMark } from "../time/calendar/GoogleMark";
+import { OutlookMark } from "../time/calendar/OutlookMark";
 import { projectOptions } from "../time/projectOptions";
 import { TaskPicker, taskForProject } from "../time/TaskPicker";
 import own from "./calendar-settings.module.css";
@@ -43,6 +45,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 }
 
 const startUrl = (slug: string, calendars = false) => `/api/google/calendar/start?w=${encodeURIComponent(slug)}${calendars ? "&calendars=1" : ""}`;
+const outlookUrl = (slug: string) => `/api/microsoft/calendar/start?w=${encodeURIComponent(slug)}`;
 
 export function CalendarSettingsScreen({ slug, initial, projects, labels }: { slug: string; initial: CalendarSettings; projects: PickerProject[]; labels: Labels }) {
   const [settings, setSettings] = useState(initial);
@@ -50,6 +53,7 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
   const router = useRouter();
   const { run, pending } = useRun();
   const [confirm, setConfirm] = useState(false);
+  const [confirmOutlook, setConfirmOutlook] = useState(false);
   const [editing, setEditing] = useState<RuleRow | null>(null);
 
   async function reload() {
@@ -64,10 +68,10 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
     if (!result) return;
     window.history.replaceState(window.history.state, "", window.location.pathname);
     const messages: Record<string, string> = {
-      connected: "Google Calendar connected.",
-      denied: "Google Calendar was not changed.",
-      scope: "Google Calendar was not connected: allow reading calendar events on Google's screen.",
-      failed: "Google Calendar could not be connected. Try again.",
+      connected: "Google Kalender verbunden.",
+      denied: "Google Kalender wurde nicht verbunden.",
+      scope: "Google Kalender wurde nicht verbunden: Erlaub auf dem Google-Bildschirm das Lesen von Kalendereinträgen.",
+      failed: "Google Kalender konnte nicht verbunden werden. Bitte versuch es erneut.",
     };
     if (messages[result]) toast.show({ message: messages[result], tone: result === "connected" || result === "denied" ? undefined : "error" });
   }, [toast]);
@@ -86,7 +90,7 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
     const cals = settings.calendars ?? [];
     const next = cals.filter((c) => (c.id === id ? on : c.selected)).map((c) => (c.primary ? "primary" : c.id));
     if (next.length === 0) {
-      toast.show({ message: "Choose at least one calendar.", tone: "error" });
+      toast.show({ message: "Wähl mindestens einen Kalender.", tone: "error" });
       return;
     }
     setSettings((s) => ({ ...s, selected: next, calendars: cals.map((c) => (c.id === id ? { ...c, selected: on } : c)) }));
@@ -97,18 +101,19 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
     <div className={styles.page}>
       <div className={styles.head}>
         <div className={styles.titleBlock}>
-          <h1 className={styles.title}>Google Calendar</h1>
-          <p className={styles.subtitle}>Your calendar events appear on your Time screen as suggestions. Only you see them.</p>
+          <h1 className={styles.title}>Kalender</h1>
+          <p className={styles.subtitle}>Termine aus Google und Outlook erscheinen auf der Zeitseite als Vorschläge. Nur du siehst sie.</p>
         </div>
       </div>
       <div className={styles.sections}>
-        <Section title="Connection">
+        {settings.status !== "off" ? (
+        <Section title="Google">
           {settings.status === "disconnected" ? (
             <div className={own.row}>
-              <p className={styles.muted}>Not connected.</p>
+              <p className={styles.muted}>Nicht verbunden. Die App liest den Kalender nur und legt keine Termine an.</p>
               <a href={startUrl(slug)} className={buttonClass("secondary", "md")}>
                 <GoogleMark size={16} />
-                <span>Connect Google Calendar</span>
+                <span>Google Kalender verbinden</span>
               </a>
             </div>
           ) : (
@@ -116,68 +121,107 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
               <div className={own.account}>
                 <GoogleMark size={20} />
                 <div>
-                  <p className={own.strong}>{settings.email ?? "Google account"}</p>
+                  <p className={own.strong}>{settings.email ?? "Google-Konto"}</p>
                   <p className={styles.faint}>
                     {settings.status === "reconnect"
-                      ? "Google stopped sharing your events with this app. Reconnect to see them."
-                      : `Connected ${settings.connectedAt ? formatDate(settings.connectedAt.slice(0, 10)) : ""}. Read-only access to your calendar events.`}
+                      ? "Google teilt die Termine nicht mehr. Verbind den Kalender erneut."
+                      : `Verbunden${settings.connectedAt ? ` seit ${formatDate(settings.connectedAt.slice(0, 10))}` : ""}. Nur zum Lesen.`}
                   </p>
                 </div>
               </div>
               <div className={own.actions}>
                 {settings.status === "reconnect" ? (
                   <a href={startUrl(slug)} className={buttonClass("secondary", "md")}>
-                    Reconnect
+                    Erneut verbinden
                   </a>
                 ) : null}
                 <Button variant="dangerQuiet" onClick={() => setConfirm(true)}>
-                  Disconnect
+                  Trennen
                 </Button>
               </div>
             </div>
           )}
         </Section>
+        ) : null}
 
-        {settings.status !== "disconnected" ? (
-          <Section title="Calendars" note="The calendars whose events are suggested.">
-            {settings.calendars ? (
-              <div className={styles.stack}>
-                {settings.calendars.map((c) => (
-                  <Check key={c.id} label={c.primary ? `${c.name} (primary)` : c.name} checked={c.selected} disabled={!connected} onChange={(on) => toggleCalendar(c.id, on)} />
-                ))}
+        {settings.outlookStatus !== "off" ? (
+          <Section title="Outlook">
+            {settings.outlookStatus === "disconnected" ? (
+              <div className={own.row}>
+                <p className={styles.muted}>Nicht verbunden. Die App liest den Outlook-Kalender nur und legt keine Termine an.</p>
+                <a href={outlookUrl(slug)} className={buttonClass("secondary", "md")}>
+                  <OutlookMark size={16} />
+                  <span>Outlook Kalender verbinden</span>
+                </a>
               </div>
             ) : (
-              <div className={styles.stack}>
-                <Check label="Primary calendar" checked disabled onChange={() => {}} />
-                <div>
-                  <a href={startUrl(slug, true)} className={buttonClass("secondary", "sm")}>
-                    Choose other calendars
-                  </a>
-                  <p className={`${styles.faint} ${own.hint}`}>Google asks once more, to let this app read the list of your calendars.</p>
+              <div className={own.row}>
+                <div className={own.account}>
+                  <OutlookMark size={20} />
+                  <div>
+                    <p className={own.strong}>{settings.outlookEmail ?? "Outlook"}</p>
+                    <p className={styles.faint}>
+                      {settings.outlookStatus === "reconnect"
+                        ? "Outlook teilt die Termine nicht mehr. Verbind den Kalender erneut."
+                        : "Verbunden. Nur der Standardkalender, nur zum Lesen."}
+                    </p>
+                  </div>
+                </div>
+                <div className={own.actions}>
+                  {settings.outlookStatus === "reconnect" ? (
+                    <a href={outlookUrl(slug)} className={buttonClass("secondary", "md")}>
+                      Erneut verbinden
+                    </a>
+                  ) : null}
+                  <Button variant="dangerQuiet" onClick={() => setConfirmOutlook(true)}>
+                    Trennen
+                  </Button>
                 </div>
               </div>
             )}
           </Section>
         ) : null}
 
-        <Section title="Suggestions">
+        {(settings.status === "connected" || settings.status === "reconnect") ? (
+          <Section title="Kalender" note="Die Kalender, deren Termine als Vorschläge erscheinen.">
+            {settings.calendars ? (
+              <div className={styles.stack}>
+                {settings.calendars.map((c) => (
+                  <Check key={c.id} label={c.primary ? `${c.name} (Hauptkalender)` : c.name} checked={c.selected} disabled={!connected} onChange={(on) => toggleCalendar(c.id, on)} />
+                ))}
+              </div>
+            ) : (
+              <div className={styles.stack}>
+                <Check label="Hauptkalender" checked disabled onChange={() => {}} />
+                <div>
+                  <a href={startUrl(slug, true)} className={buttonClass("secondary", "sm")}>
+                    Weitere Kalender wählen
+                  </a>
+                  <p className={`${styles.faint} ${own.hint}`}>Google fragt noch einmal, damit die App die Kalenderliste lesen darf.</p>
+                </div>
+              </div>
+            )}
+          </Section>
+        ) : null}
+
+        <Section title="Vorschläge">
           <div className={styles.stack}>
             <div className={own.switchRow}>
-              <Switch checked={settings.prefs.titleAsNote} onChange={(v) => setPref({ titleAsNote: v })} label="Use the event title as the note" text="Use the event title as the note" />
+              <Switch checked={settings.prefs.titleAsNote} onChange={(v) => setPref({ titleAsNote: v })} label="Termintitel als Notiz" text="Termintitel als Notiz" />
             </div>
             <div className={own.switchRow}>
-              <Switch checked={settings.prefs.includeAllDay} onChange={(v) => setPref({ includeAllDay: v })} label="Suggest all-day events" text="Suggest all-day events" />
+              <Switch checked={settings.prefs.includeAllDay} onChange={(v) => setPref({ includeAllDay: v })} label="Ganztägige Termine vorschlagen" text="Ganztägige Termine vorschlagen" />
             </div>
             <div className={own.switchRow}>
-              <Switch checked={settings.prefs.includeFree} onChange={(v) => setPref({ includeFree: v })} label="Suggest events shown as free" text="Suggest events shown as free" />
+              <Switch checked={settings.prefs.includeFree} onChange={(v) => setPref({ includeFree: v })} label="Freie Termine vorschlagen" text="Freie Termine vorschlagen" />
             </div>
-            <p className={styles.faint}>Declined, cancelled, working location and out of office events are never suggested, nor are events over 8 hours.</p>
+            <p className={styles.faint}>Abgelehnte, abgesagte, Arbeitsort- und Abwesenheitstermine werden nicht vorgeschlagen, auch keine Termine über 8 Stunden.</p>
           </div>
         </Section>
 
-        <Section title="Remembered assignments" note="Events with these names log to this project and task in one click.">
+        <Section title="Gemerkte Zuordnungen" note="Termine mit diesen Namen werden mit einem Klick auf dieses Projekt und diese Tätigkeit erfasst.">
           {assignments.length === 0 ? (
-            <p className={styles.muted}>None yet. Log a calendar event with Remember checked to add one.</p>
+            <p className={styles.muted}>Noch keine. Erfass einen Termin und merk dir die Zuordnung, dann erscheint er hier.</p>
           ) : (
             <ul className={styles.list}>
               {assignments.map((r) => {
@@ -187,26 +231,26 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
                     <div className={own.ruleMain}>
                       <p className={own.ruleName} title={r.label}>
                         {r.label}
-                        {r.kind === "recurring" ? <span className={styles.faint}> (recurring series)</span> : null}
+                        {r.kind === "recurring" ? <span className={styles.faint}> (Serie)</span> : null}
                       </p>
                       <p className={own.ruleTarget}>
-                        <Logo name={p?.clientName || "Project"} src={p?.clientLogoUrl} size={16} />
+                        <Logo name={p?.clientName || "Projekt"} src={p?.clientLogoUrl} size={16} />
                         <span>
-                          {p?.name ?? "Project"}, {r.taskId ? (labels.tasks[r.taskId] ?? "Task") : "Task"}
+                          {p?.name ?? "Projekt"}, {r.taskId ? (labels.tasks[r.taskId] ?? "Tätigkeit") : "Tätigkeit"}
                         </span>
                       </p>
-                      {r.ignored ? <p className={own.ignored}>This project is archived or no longer open to you, so these events ask again.</p> : null}
+                      {r.ignored ? <p className={own.ignored}>Dieses Projekt ist archiviert oder für dich nicht mehr offen. Diese Termine fragen wieder nach.</p> : null}
                     </div>
-                    <span className={`${styles.faint} ${own.uses}`}>{r.uses === 1 ? "Used once" : `Used ${r.uses} times`}</span>
+                    <span className={`${styles.faint} ${own.uses}`}>{r.uses === 1 ? "Einmal verwendet" : `${r.uses} Mal verwendet`}</span>
                     <span className={styles.rowActions}>
-                      <IconButton size="sm" label={`Edit assignment for ${r.label}`} icon={<IconEdit />} onClick={() => setEditing(r)} />
+                      <IconButton size="sm" label={`Zuordnung für ${r.label} ändern`} icon={<IconEdit />} onClick={() => setEditing(r)} />
                       <IconButton
                         size="sm"
-                        label={`Delete assignment for ${r.label}`}
+                        label={`Zuordnung für ${r.label} löschen`}
                         icon={<IconDelete />}
                         onClick={() =>
                           run(() => deleteCalendarRule(slug, r.id), {
-                            success: "Assignment deleted.",
+                            success: "Zuordnung gelöscht.",
                             optimistic: () => setSettings((s) => ({ ...s, rules: s.rules.filter((x) => x.id !== r.id) })),
                             onError: (e) => (void reload(), toast.show({ message: e, tone: "error" })),
                           })
@@ -220,9 +264,9 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
           )}
         </Section>
 
-        <Section title="Hidden names" note="Events with these names are never suggested.">
+        <Section title="Ausgeblendete Namen" note="Termine mit diesen Namen werden nicht vorgeschlagen.">
           {hidden.length === 0 ? (
-            <p className={styles.muted}>None.</p>
+            <p className={styles.muted}>Keine.</p>
           ) : (
             <ul className={styles.list}>
               {hidden.map((r) => (
@@ -231,15 +275,15 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
                   <Button
                     size="sm"
                     variant="secondary"
-                    aria-label={`Show events named ${r.label}`}
+                    aria-label={`Termine mit dem Namen ${r.label} wieder zeigen`}
                     onClick={() =>
                       run(() => restoreCalendarRule(slug, r.id), {
-                        success: "Events with this name are suggested again.",
+                        success: "Termine mit diesem Namen werden wieder vorgeschlagen.",
                         onOk: () => void reload(),
                       })
                     }
                   >
-                    Show again
+                    Wieder zeigen
                   </Button>
                 </li>
               ))}
@@ -249,15 +293,45 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
       </div>
 
       <Dialog
+        open={confirmOutlook}
+        onClose={() => setConfirmOutlook(false)}
+        title="Outlook trennen"
+        description="Die gespeicherten Termine dieses Kalenders werden gelöscht. Gebuchte Zeiten und gemerkte Zuordnungen bleiben. Den Zugriff kannst du in deinem Microsoft-Konto zusätzlich entfernen."
+        width="sm"
+      >
+        <div className={styles.footerEnd}>
+          <Button variant="secondary" onClick={() => setConfirmOutlook(false)}>
+            Abbrechen
+          </Button>
+          <Button
+            variant="danger"
+            loading={pending}
+            onClick={() =>
+              run(() => disconnectOutlook(slug), {
+                onOk: () => {
+                  setConfirmOutlook(false);
+                  toast.show({ message: "Outlook Kalender getrennt." });
+                  void reload();
+                  router.refresh();
+                },
+              })
+            }
+          >
+            Outlook trennen
+          </Button>
+        </div>
+      </Dialog>
+
+      <Dialog
         open={confirm}
         onClose={() => setConfirm(false)}
-        title="Disconnect Google Calendar"
-        description="The app's access is revoked at Google and your cached events are deleted. Your remembered assignments stay, and entries you logged stay."
+        title="Google Kalender trennen"
+        description="Der Zugriff wird bei Google widerrufen und die gespeicherten Termine werden gelöscht. Gemerkte Zuordnungen und erfasste Zeiten bleiben."
         width="sm"
       >
         <div className={styles.footerEnd}>
           <Button variant="secondary" onClick={() => setConfirm(false)}>
-            Cancel
+            Abbrechen
           </Button>
           <Button
             variant="danger"
@@ -266,14 +340,14 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
               run(() => disconnectCalendar(slug), {
                 onOk: (r) => {
                   setConfirm(false);
-                  toast.show({ message: r.revoked ? "Google Calendar disconnected." : "Google Calendar disconnected. Google did not confirm the revoke; remove access in your Google Account if it is still listed." });
+                  toast.show({ message: r.revoked ? "Google Kalender getrennt." : "Google Kalender getrennt. Google hat den Widerruf nicht bestätigt. Entfern den Zugriff im Google-Konto, falls er dort noch steht." });
                   void reload();
                   router.refresh();
                 },
               })
             }
           >
-            Disconnect Google Calendar
+            Google Kalender trennen
           </Button>
         </div>
       </Dialog>
@@ -285,7 +359,7 @@ export function CalendarSettingsScreen({ slug, initial, projects, labels }: { sl
           onClose={() => setEditing(null)}
           onSave={(projectId, taskId, done) =>
             run(() => updateCalendarRule(slug, editing.id, projectId, taskId), {
-              success: "Assignment saved.",
+              success: "Zuordnung gespeichert.",
               onOk: () => {
                 setEditing(null);
                 void reload();
@@ -315,39 +389,39 @@ function EditRule({
   const [error, setError] = useState<string | null>(null);
   const project = projects.find((p) => p.id === projectId) ?? null;
   return (
-    <Dialog open onClose={onClose} title="Edit assignment" description={`Events named "${rule.label}"`}>
+    <Dialog open onClose={onClose} title="Zuordnung ändern" description={`Termine mit dem Namen „${rule.label}“`}>
       <form
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
           if (!projectId || !taskId || !project?.tasks.some((t) => t.id === taskId)) {
-            setError("Choose a project and task.");
+            setError("Wähl ein Projekt und eine Tätigkeit.");
             return;
           }
           onSave(projectId, taskId, setError);
         }}
       >
-        <Field label="Project">
+        <Field label="Projekt">
           <Combobox
             options={projectOptions(projects)}
             value={projectId}
-            placeholder="Search projects"
+            placeholder="Projekt suchen"
             onChange={(id) => {
               setProjectId(id);
               setTaskId(taskForProject(projects.find((p) => p.id === id), taskId));
             }}
           />
         </Field>
-        <Field label="Task">
-          <TaskPicker project={project} value={taskId} placeholder="Choose a task" onChange={setTaskId} />
+        <Field label="Tätigkeit">
+          <TaskPicker project={project} value={taskId} placeholder="Tätigkeit wählen" onChange={setTaskId} />
         </Field>
         <FormError error={error} />
         <div className={styles.footerEnd}>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button type="submit" variant="primary">
-            Save
+            Speichern
           </Button>
         </div>
       </form>

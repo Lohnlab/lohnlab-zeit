@@ -1,3 +1,25 @@
+.source {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: var(--text-sm-lh);
+}
+
+.source a {
+  color: var(--text);
+}
+
+.groupLabel {
+  margin: var(--space-2) 0 0;
+  color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-medium);
+}
+
+.muted {
+  opacity: 0.55;
+}
+
 .yearRow {
   display: flex;
   flex-wrap: wrap;

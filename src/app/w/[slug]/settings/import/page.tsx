@@ -9,7 +9,7 @@ import { pageAccess, readFailed } from "../../_manage/access";
 import { ImportScreen } from "./ImportScreen";
 import type { GroupOption, ImportPageData, MappingRow, RunView, StandardOption } from "./types";
 
-export const metadata: Metadata = { title: "Import from Harvest" };
+export const metadata: Metadata = { title: "Import aus Harvest" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

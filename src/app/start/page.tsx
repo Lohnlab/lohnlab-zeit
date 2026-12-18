@@ -10,7 +10,7 @@ import { Brand } from "../sign-in/brand";
 import styles from "../sign-in/entry.module.css";
 import { StartForm } from "./start-form";
 
-export const metadata: Metadata = { title: "Workspaces" };
+export const metadata: Metadata = { title: "Arbeitsbereiche" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;
@@ -32,14 +32,14 @@ export default async function StartPage() {
         {session.memberships.length > 0 ? (
           <Link href={WORKSPACES_PATH} className={styles.backLink}>
             <IconBack size={16} />
-            Workspaces
+            Arbeitsbereiche
           </Link>
         ) : null}
         {canCreate ? (
           <>
             <div className={styles.intro}>
-              <h1 className={styles.title}>Workspace anlegen</h1>
-              <p className={styles.lede}>Ein Workspace enthält die Kunden, Projekte und das Team einer Agentur.</p>
+              <h1 className={styles.title}>Arbeitsbereich anlegen</h1>
+              <p className={styles.lede}>Ein Arbeitsbereich enthält die Kunden, Projekte und das Team.</p>
             </div>
             <div className={styles.card}>
               <StartForm />
@@ -47,19 +47,19 @@ export default async function StartPage() {
           </>
         ) : (
           <div className={styles.intro}>
-            <h1 className={styles.title}>{session.memberships.length ? "Deine Workspaces" : "Noch kein Workspace"}</h1>
+            <h1 className={styles.title}>{session.memberships.length ? "Deine Arbeitsbereiche" : "Noch kein Arbeitsbereich"}</h1>
             <p className={styles.lede}>
-              Neue Workspaces sind auf dieser Installation nur auf Einladung.
+              Neue Arbeitsbereiche gibt es auf dieser Installation nur auf Einladung.
               {session.memberships.length
-                ? " Öffne unten einen deiner Workspaces."
-                : ` Wenn jemand ${session.email} in einen Workspace einlädt, melde dich erneut an, um ihn zu öffnen.`}
+                ? " Öffne unten einen deiner Arbeitsbereiche."
+                : ` Wenn jemand ${session.email} in einen Arbeitsbereich einlädt, melde dich erneut an, um ihn zu öffnen.`}
             </p>
           </div>
         )}
         {session.memberships.length > 0 ? (
           <section className={styles.section} aria-labelledby="your-workspaces">
             <h2 id="your-workspaces" className={styles.sectionTitle}>
-              Deine Workspaces
+              Deine Arbeitsbereiche
             </h2>
             <ul className={styles.list}>
               {session.memberships.map((m) => (

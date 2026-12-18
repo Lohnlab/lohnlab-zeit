@@ -8,7 +8,7 @@ import { useEstimateRate } from "../_budget/BudgetDialog";
 import { CLIENT_WORK_TYPES } from "@/domain/projects/type-change";
 import { Button } from "@/ui/Button";
 import { Dialog } from "@/ui/Dialog";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import { Select } from "@/ui/Select";
 import { Check, FormError, TYPE_LABELS, useRun } from "../_manage/shared";
 import styles from "../_manage/manage.module.css";
@@ -226,7 +226,7 @@ export function ProjectDialog({
                 <Input value={monthlyHours} onChange={(e) => setMonthlyHours(e.target.value)} inputMode="decimal" placeholder="20" />
               </Field>
               <Field label="Monatliches Honorar" hint="Optional.">
-                <Input value={monthlyFee} onChange={(e) => setMonthlyFee(e.target.value)} inputMode="decimal" placeholder="0,00 €" />
+                <MoneyInput value={monthlyFee} onChange={setMonthlyFee} placeholder="0,00" />
               </Field>
             </div>
             <div className={styles.formRow}>

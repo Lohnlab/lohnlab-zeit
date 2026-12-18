@@ -129,7 +129,7 @@ function ReviewForm({
       {remembered.length > 0 ? (
         <section className={styles.reviewSection}>
           <h3 className={styles.reviewHead}>
-            <span>Remembered assignments</span>
+            <span>Gemerkte Zuordnungen</span>
           </h3>
           <ul className={styles.reviewList}>
             {remembered.map((s) => {
@@ -138,7 +138,7 @@ function ReviewForm({
                 <li key={s.key} className={styles.reviewRow}>
                   <input
                     type="checkbox"
-                    aria-label={`Log ${s.title}`}
+                    aria-label={`${s.title} erfassen`}
                     checked={choices[s.key].checked}
                     onChange={(e) => set(s.key, { checked: e.target.checked })}
                   />
@@ -149,9 +149,9 @@ function ReviewForm({
                     <span className={styles.reviewWhen}>{whenText(s)}</span>
                   </span>
                   <span className={styles.reviewAssign}>
-                    <Logo name={p?.clientName || "Project"} src={p?.clientLogoUrl} size={20} />
+                    <Logo name={p?.clientName || "Projekt"} src={p?.clientLogoUrl} size={20} />
                     <span>
-                      {p?.name ?? "Project"}, <span className={styles.reviewTask}>{labels.tasks[s.rule!.taskId] ?? ""}</span>
+                      {p?.name ?? "Projekt"}, <span className={styles.reviewTask}>{labels.tasks[s.rule!.taskId] ?? ""}</span>
                     </span>
                   </span>
                   <span className={styles.reviewDuration}>{formatDuration(s.minutes!)}</span>
@@ -166,7 +166,7 @@ function ReviewForm({
       {others.length > 0 ? (
         <section className={styles.reviewSection}>
           <h3 className={styles.reviewHead}>
-            <span>Choose a project and task</span>
+            <span>Projekt und Tätigkeit wählen</span>
           </h3>
           <ul className={styles.reviewList}>
             {others.map((s) => {
@@ -177,7 +177,7 @@ function ReviewForm({
                 <li key={s.key} className={styles.reviewRow} data-unremembered="">
                   <input
                     type="checkbox"
-                    aria-label={`Log ${s.title}`}
+                    aria-label={`${s.title} erfassen`}
                     checked={c.checked}
                     disabled={!c.projectId || !c.taskId || s.minutes === null}
                     onChange={(e) => set(s.key, { checked: e.target.checked })}
@@ -193,7 +193,7 @@ function ReviewForm({
                       aria-label={`Project for ${s.title}`}
                       options={projectOptions(ordered)}
                       value={c.projectId}
-                      placeholder="Project"
+                      placeholder="Projekt"
                       showGroup={false}
                       onChange={(id) => {
                         const t = taskForProject(projects.find((p) => p.id === id), c.taskId);
@@ -201,13 +201,13 @@ function ReviewForm({
                       }}
                     />
                     <TaskPicker
-                      aria-label={`Task for ${s.title}`}
+                      aria-label={`Tätigkeit für ${s.title}`}
                       project={project}
                       value={c.taskId}
                       onChange={(t) => set(s.key, { taskId: t, checked: Boolean(c.projectId) })}
                     />
                   </span>
-                  <span className={styles.reviewDuration}>{s.minutes !== null ? formatDuration(s.minutes) : "All day"}</span>
+                  <span className={styles.reviewDuration}>{s.minutes !== null ? formatDuration(s.minutes) : "Ganztägig"}</span>
                   {errors[s.key] ? <span className={styles.reviewError}>{errors[s.key]}</span> : null}
                 </li>
               );
@@ -217,13 +217,13 @@ function ReviewForm({
       ) : null}
 
       <div className={styles.panelFooter}>
-        <span className={styles.reviewWhen}>{count > 0 ? `${count} ${count === 1 ? "entry" : "entries"}, ${formatDuration(total)}` : "Nothing checked"}</span>
+        <span className={styles.reviewWhen}>{count > 0 ? `${count} ${count === 1 ? "Zeit" : "Zeiten"}, ${formatDuration(total)}` : "Nichts ausgewählt"}</span>
         <span className={styles.panelSecondary}>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button type="submit" variant="primary" disabled={count === 0 || busy} loading={busy}>
-            {count > 0 ? `Log ${count}` : "Log"}
+            {count > 0 ? `${count} erfassen` : "Erfassen"}
           </Button>
         </span>
       </div>

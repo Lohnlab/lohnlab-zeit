@@ -1,35 +1,33 @@
 import { describe, expect, it } from "vitest";
-import { availableMinutesWithHolidays, holidayMinutes, usFederalHolidays } from "./holidays";
+import { availableMinutesWithHolidays, holidayMinutes, holidaysForNotice } from "./holidays";
 
-describe("usFederalHolidays", () => {
-  it("lists the 2027 holidays on their observed dates, with New Year's Day 2028 observed on December 31", () => {
-    expect(usFederalHolidays(2027)).toEqual([
-      { date: "2027-01-01", name: "New Year's Day" },
-      { date: "2027-01-18", name: "Birthday of Martin Luther King, Jr." },
-      { date: "2027-02-15", name: "Washington's Birthday" },
-      { date: "2027-05-31", name: "Memorial Day" },
-      { date: "2027-06-18", name: "Juneteenth National Independence Day (observed)" },
-      { date: "2027-07-05", name: "Independence Day (observed)" },
-      { date: "2027-09-06", name: "Labor Day" },
-      { date: "2027-10-11", name: "Columbus Day" },
-      { date: "2027-11-11", name: "Veterans Day" },
-      { date: "2027-11-25", name: "Thanksgiving Day" },
-      { date: "2027-12-24", name: "Christmas Day (observed)" },
-      { date: "2027-12-31", name: "New Year's Day (observed)" },
-    ]);
+describe("holidaysForNotice", () => {
+  const holidays = {
+    "2026-04-03": "Karfreitag",
+    "2026-04-06": "Ostermontag",
+    "2026-05-01": "Tag der Arbeit",
+  };
+
+  it("lists the holidays inside the visible days", () => {
+    expect(holidaysForNotice(holidays, ["2026-04-01", "2026-04-03", "2026-04-06"])).toEqual({
+      next: false,
+      items: [
+        { date: "2026-04-03", name: "Karfreitag" },
+        { date: "2026-04-06", name: "Ostermontag" },
+      ],
+    });
   });
 
-  it("leaves out a New Year's Day observed in the year before", () => {
-    const y2028 = usFederalHolidays(2028);
-    expect(y2028.some((h) => h.name.startsWith("New Year's Day"))).toBe(false);
-    expect(y2028).toHaveLength(10);
+  it("names the next holiday when the visible days have none", () => {
+    expect(holidaysForNotice(holidays, ["2026-04-07", "2026-04-08"])).toEqual({
+      next: true,
+      items: [{ date: "2026-05-01", name: "Tag der Arbeit" }],
+    });
   });
 
-  it("matches the 2026 dates", () => {
-    expect(usFederalHolidays(2026).map((h) => h.date)).toEqual([
-      "2026-01-01", "2026-01-19", "2026-02-16", "2026-05-25", "2026-06-19", "2026-07-03",
-      "2026-09-07", "2026-10-12", "2026-11-11", "2026-11-26", "2026-12-25",
-    ]);
+  it("says nothing when no holiday follows", () => {
+    expect(holidaysForNotice(holidays, ["2026-12-01"])).toBeNull();
+    expect(holidaysForNotice({}, ["2026-04-03"])).toBeNull();
   });
 });
 

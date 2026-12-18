@@ -1,0 +1,11 @@
+.locked {
+  display: flex;
+  min-width: 0;
+}
+
+/* The field is disabled until a project is chosen. The wrap takes the hover, so the hint can show. */
+.locked > * {
+  flex: 1;
+  min-width: 0;
+  pointer-events: none;
+}

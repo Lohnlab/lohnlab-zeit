@@ -36,8 +36,7 @@ export default function Home() {
           <div className={styles.feature}>
             <dt>Zeiteinträge und Timer</dt>
             <dd>
-              Erfasse Zeit im Wochenkalender, in der Schnellerfassung oder per Timer, jeweils mit Kunde, Projekt und
-              Aufgabe.
+              Erfasse Zeit im Wochenkalender oder per Timer, jeweils mit Kunde, Projekt und Aufgabe.
             </dd>
           </div>
           <div className={styles.feature}>

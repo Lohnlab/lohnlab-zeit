@@ -9,7 +9,7 @@ import { parsePercent, parseUnitPrice, unitPriceText } from "@/domain/invoices/t
 import { saveBillingSettingsAction, saveExpenseCategoryAction, saveItemCategoryAction } from "@/server/invoicing/actions";
 import type { BillingSettings, ExpenseCategory, ItemCategory } from "@/server/invoicing/settings";
 import { Button } from "@/ui/Button";
-import { Field, Input, Textarea } from "@/ui/Field";
+import { Field, Input, MoneyInput, Textarea } from "@/ui/Field";
 import { IconArchive, IconBack, IconRestore } from "@/ui/icons";
 import { IconButton } from "@/ui/IconButton";
 import { Select } from "@/ui/Select";
@@ -18,7 +18,7 @@ import { FormError, useRun } from "../../_manage/shared";
 import manage from "../../_manage/manage.module.css";
 import styles from "./billing.module.css";
 
-const CURRENCIES = ["USD", "CAD", "EUR", "GBP", "AUD", "NZD", "CHF", "SEK", "NOK", "DKK", "JPY", "INR", "MXN", "BRL", "ZAR", "SGD"];
+const CURRENCIES = ["EUR", "CHF", "USD", "GBP", "CAD", "AUD", "NZD", "SEK", "NOK", "DKK", "JPY", "INR", "MXN", "BRL", "ZAR", "SGD"];
 
 function Section({ id, title, note, children }: { id?: string; title: string; note?: string; children: ReactNode }) {
   return (
@@ -350,7 +350,7 @@ function ExpenseCategories({ slug, categories }: { slug: string; categories: Exp
         {categories.map((c) => (
           <li key={c.id} className={styles.categoryRow} data-muted={c.archived_at ? "" : undefined}>
             <span className={styles.categoryName}>{c.name}</span>
-            <span className={styles.categoryMeta}>{c.unit_name ? `$${unitPriceText(c.unit_price_cents ?? 0)} per ${c.unit_name}` : ""}</span>
+            <span className={styles.categoryMeta}>{c.unit_name ? `${unitPriceText(c.unit_price_cents ?? 0)} € / ${c.unit_name}` : ""}</span>
             <IconButton
               size="sm"
               label={c.archived_at ? `Restore ${c.name}` : `Archive ${c.name}`}
@@ -392,7 +392,7 @@ function ExpenseCategories({ slug, categories }: { slug: string; categories: Exp
           <Input value={unit} onChange={(e) => setUnit(e.target.value)} maxLength={30} style={{ maxWidth: 120 }} />
         </Field>
         <Field label="Price per unit">
-          <Input value={price} onChange={(e) => setPrice(e.target.value)} inputMode="decimal" disabled={!unit.trim()} style={{ maxWidth: 120 }} />
+          <MoneyInput value={price} onChange={setPrice} disabled={!unit.trim()} style={{ maxWidth: 120 }} placeholder="0,00" />
         </Field>
         <Button type="submit" loading={pending} disabled={!name.trim()}>Add category</Button>
       </form>

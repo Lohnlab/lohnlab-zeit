@@ -52,7 +52,19 @@ describe("validateEntryInput", () => {
   });
 
   it("refuses ids that are not uuids", () => {
-    expect(validateEntryInput({ ...base, projectId: "x" }, true)).toEqual({ ok: false, error: "Choose a project." });
+    expect(validateEntryInput({ ...base, projectId: "x" }, true)).toEqual({ ok: false, error: "Wähl ein Projekt." });
+  });
+
+  it("accepts an entry without a project and task", () => {
+    const r = validateEntryInput({ ...base, projectId: null, taskId: null }, false);
+    expect(r).toEqual({
+      ok: true,
+      entry: { ...base, id: undefined, projectId: null, taskId: null, startsAt: null, endsAt: null },
+    });
+  });
+
+  it("refuses a project without a task", () => {
+    expect(validateEntryInput({ ...base, taskId: null }, false)).toEqual({ ok: false, error: "Wähl eine Tätigkeit." });
   });
 });
 

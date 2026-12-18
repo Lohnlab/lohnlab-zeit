@@ -7,17 +7,17 @@ import { todayIn } from "@/domain/week";
 import { inGroups } from "@/domain/groups/filter";
 import { isId, type Result } from "../act";
 import { groupLookup, loadGroups } from "../group-data";
+import { loadWorkspaceHolidays } from "../holiday-calendar";
 import { PAGE_ROWS, reportContext } from "./shared";
 import { loadUsageMonths } from "./usage";
 
 export type { ProjectReportRow, ProjectsReport, ProjectStatus } from "@/domain/reports/projects";
 import type { ProjectReportRow } from "@/domain/reports/projects";
 
-/** The workspace's holidays as a set of dates, for working-day counts. */
-export async function loadHolidaySet(db: SupabaseClient, wsId: string): Promise<Set<string>> {
-  const { data, error } = await db.from("workspace_holidays").select("holiday_on").eq("workspace_id", wsId);
-  if (error) throw new Error(`workspace_holidays: ${error.message}`);
-  return new Set((data ?? []).map((r) => String(r.holiday_on).slice(0, 10)));
+/** The workspace's holidays in the span as a set of dates, for working-day counts. */
+export async function loadHolidaySet(db: SupabaseClient, wsId: string, from: string, to: string): Promise<Set<string>> {
+  const { holidays } = await loadWorkspaceHolidays(db, wsId, from, to);
+  return new Set(holidays.map((holiday) => holiday.date));
 }
 
 /** The workspace's "Standard hourly rate for estimates", or null. Owner, admin and manager read it. */
@@ -122,7 +122,7 @@ export async function loadProjectsReport(slug: string, projectGroupIds: string[]
       return d && d < min ? d : min;
     }, today);
     const [holidays, usage, rates, standard] = await Promise.all([
-      loadHolidaySet(db, ws.id),
+      loadHolidaySet(db, ws.id, earliest, today),
       loadUsageMonths(db, ws.id, earliest, today),
       loadEstimateRates(
         db,
@@ -163,7 +163,7 @@ export async function loadBudgetRowsFor(
     return d && d < min ? d : min;
   }, today);
   const [holidays, usage, rates] = await Promise.all([
-    loadHolidaySet(db, wsId),
+    loadHolidaySet(db, wsId, earliest, today),
     projectIds ? loadUsageMonths(db, wsId, earliest, today) : Promise.resolve([]),
     loadEstimateRates(
       db,

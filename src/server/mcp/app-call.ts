@@ -17,7 +17,9 @@ import {
   setClientParent,
   updateProjectGroup,
 } from "@/server/groups";
-import { addFederalHolidays, addHoliday } from "@/server/holidays";
+import { loadGermanPublicHolidays } from "@/server/public-holidays";
+import { readHolidayPrefs } from "@/server/holiday-calendar";
+import { addHoliday } from "@/server/holidays";
 import { readModules } from "@/server/invoicing/context";
 import { dismissNotice } from "@/server/notices/actions";
 import { loadInbox } from "@/server/notices/inbox";
@@ -357,16 +359,38 @@ async function handle(
         .eq("workspace_id", workspaceId)
         .order("holiday_on");
       if (error) return { ok: false, error: error.message };
+      const custom = (data ?? []).map((h) => ({ date: String(h.holiday_on).slice(0, 10), name: String(h.name), kind: "custom" as const }));
+      const prefs = await readHolidayPrefs(db, workspaceId);
+      const year = new Date().getUTCFullYear();
+      const statutory = prefs.enabled
+        ? await loadGermanPublicHolidays(prefs.region, `${year}-01-01`, `${year + 2}-12-31`)
+        : null;
+      const byDate = new Map<string, { date: string; name: string; kind: "statutory" | "custom" }>();
+      for (const holiday of statutory?.holidays ?? []) byDate.set(holiday.date, { ...holiday, kind: "statutory" });
+      for (const holiday of custom) byDate.set(holiday.date, holiday);
       return {
         ok: true,
-        holidays: (data ?? []).map((h) => ({ date: String(h.holiday_on).slice(0, 10), name: h.name })),
+        publicHolidays: { enabled: prefs.enabled, region: prefs.region, source: statutory?.source ?? null },
+        holidays: [...byDate.values()].sort((a, b) => a.date.localeCompare(b.date)),
       };
     }
     case "add_holiday":
       return act(() => addHoliday(slug, str(input.date), str(input.name)));
     case "add_statutory_holidays": {
       const year = typeof input.year === "number" ? input.year : Number(input.year);
-      return act(() => addFederalHolidays(slug, year));
+      if (!Number.isInteger(year) || year < 2000 || year > 2100) return { ok: false, error: "Choose a year." };
+      const prefs = await readHolidayPrefs(db, workspaceId);
+      const loaded = await loadGermanPublicHolidays(prefs.region, `${year}-01-01`, `${year}-12-31`);
+      return {
+        ok: true,
+        added: 0,
+        automatic: true,
+        enabled: prefs.enabled,
+        region: prefs.region,
+        source: loaded.source,
+        holidays: loaded.holidays,
+        note: "German statutory holidays already appear in the calendar. They are not stored as custom holidays. Hide them in Settings, or add a day with add_holiday.",
+      };
     }
     case "get_workspace_settings": {
       const [{ data, error }, modules] = await Promise.all([

@@ -10,7 +10,7 @@ import styles from "./help.module.css";
 export function generateMetadata(): Metadata {
   const origin = appOrigin();
   return {
-    title: { absolute: `Help | ${brand.name}` },
+    title: { absolute: `Anleitungen | ${brand.name}` },
     description: `Step-by-step guides with screenshots for ${brand.name}: ${GUIDES.map((g) => g.title.toLowerCase()).join(", ")}.`,
     alternates: origin ? { canonical: `${origin}/help` } : undefined,
     robots: { index: true, follow: true },

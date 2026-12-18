@@ -22,7 +22,7 @@ export type Grants = {
   people: boolean;
 };
 
-export const CURRENCY = "USD";
+export const CURRENCY = "EUR";
 
 const iso = (v: unknown): string => (v instanceof Date ? v : new Date(String(v))).toISOString().replace(/\.\d{3}Z$/, "Z");
 const isoOrNull = (v: unknown): string | null => (v === null || v === undefined ? null : iso(v));
@@ -507,7 +507,7 @@ export type ReportRow = {
   money_hidden: boolean;
 };
 
-/** The billable amount in dollars, or null when the token may not read it. */
+/** The billable amount in euros, or null when the token may not read it. */
 export function reportAmount(r: ReportRow, g: Grants): number | null {
   if (!g.rates || r.money_hidden || r.billable_cent_minutes === null) return null;
   return Math.round(Number(r.billable_cent_minutes) / 60) / 100;

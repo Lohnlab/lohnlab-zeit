@@ -156,18 +156,15 @@ export const setUp: Guide = {
     },
     {
       id: "holidays",
-      title: "Add holidays",
-      before: ["The Capacity report subtracts each holiday from each person's available hours."],
+      title: "Set holidays",
+      before: [
+        "German public holidays appear at the top of the calendar and are taken out of each person's available hours. The list comes from OpenHolidays, including future years. You can hide them and add your own days.",
+      ],
       steps: [
         { do: "Open **Settings** in the left menu." },
-        { do: "Under **Holidays**, choose the year." },
-        {
-          do: "Press the button that adds that year's United States federal holidays, such as **Add 2027 United States federal holidays**.",
-          image: { src: "set-up/08-holidays.webp", alt: "The Holidays section of Settings with the year and the button that adds the federal holidays." },
-        },
-        { do: "Enter the **Date** of another day the agency is closed." },
-        { do: "Enter its **Name**." },
-        { do: "Press **Add holiday**." },
+        { do: "Under **Feiertage**, leave **Gesetzliche Feiertage anzeigen** on, or turn it off to hide the public holidays." },
+        { do: "Choose **Allgemeine Feiertage** or one Bundesland. A state keeps the nationwide days and adds that state's holidays." },
+        { do: "To close another day, enter its **Datum** and **Name**, then press **Feiertag hinzufügen**." },
       ],
     },
     {

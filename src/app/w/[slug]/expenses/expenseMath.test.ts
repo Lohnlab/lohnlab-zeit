@@ -30,9 +30,9 @@ describe("periods", () => {
 
   it("names a period", () => {
     expect(periodLabel("month", "2026-11-01", "2026-11-30")).toBe("November 2026");
-    expect(periodLabel("week", "2026-11-30", "2026-12-06")).toBe("Nov 30 to Dec 6, 2026");
-    expect(periodLabel("week", "2026-11-02", "2026-11-08")).toBe("Nov 2 to 8, 2026");
-    expect(periodLabel("week", "2026-12-28", "2027-01-03")).toBe("Dec 28, 2026 to Jan 3, 2027");
+    expect(periodLabel("week", "2026-11-30", "2026-12-06")).toBe("30. Nov. to 6. Dez., 2026");
+    expect(periodLabel("week", "2026-11-02", "2026-11-08")).toBe("2. Nov. to 8, 2026");
+    expect(periodLabel("week", "2026-12-28", "2027-01-03")).toBe("28. Dez., 2026 to 3. Jan., 2027");
   });
 });
 
@@ -42,7 +42,9 @@ describe("money and units", () => {
     expect(parseMoney("$1,204.50")).toBe(120450);
     expect(parseMoney(".5")).toBe(50);
     expect(parseMoney("0.07")).toBe(7);
-    expect(parseMoney("1.234")).toBeNull();
+    expect(parseMoney("1.234")).toBe(123400);
+    expect(parseMoney("1.234,50 €")).toBe(123450);
+    expect(parseMoney("0.655")).toBeNull();
     expect(parseMoney("-3")).toBeNull();
     expect(parseMoney("")).toBeNull();
   });
@@ -54,12 +56,12 @@ describe("money and units", () => {
   });
 
   it("writes amounts and unit prices", () => {
-    expect(dollars(2975)).toBe("$29.75");
-    expect(dollars(123456)).toBe("$1,234.56");
-    expect(unitPrice(70)).toBe("$0.70");
-    expect(unitPrice(72.5)).toBe("$0.725");
+    expect(dollars(2975)).toBe("29,75\u00a0€");
+    expect(dollars(123456)).toBe("1.234,56\u00a0€");
+    expect(unitPrice(70)).toBe("0,70\u00a0€");
+    expect(unitPrice(72.5)).toBe("0,725\u00a0€");
     expect(unitAmountCents(42.5, 70)).toBe(2975);
-    expect(unitText(42.5, "mile")).toBe("42.5 miles");
+    expect(unitText(42.5, "mile")).toBe("42,5 miles");
     expect(unitText(1, "mile")).toBe("1 mile");
   });
 });

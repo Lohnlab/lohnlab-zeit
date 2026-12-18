@@ -20,6 +20,18 @@ export async function serveRead(slug: string, resource: string, authorization: s
       const { data } = await db.from("workspaces").select("timezone").eq("id", workspaceId).single();
       return (data?.timezone as string) ?? "UTC";
     },
+    async holidayPrefs(workspaceId) {
+      const { data, error } = await db
+        .from("workspaces")
+        .select("public_holidays_enabled, public_holiday_region")
+        .eq("id", workspaceId)
+        .maybeSingle();
+      if (error || !data) return { enabled: true, region: "DE" };
+      return {
+        enabled: data.public_holidays_enabled !== false,
+        region: typeof data.public_holiday_region === "string" ? data.public_holiday_region : "DE",
+      };
+    },
   };
   return readApi(slug, resource, authorization, params, deps);
 }

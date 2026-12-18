@@ -11,6 +11,7 @@
 
 import { utcToZoned } from "../zoned";
 import type { CachedEvent } from "./events";
+import type { MeetingKind } from "./meeting";
 import { normalizeTitle } from "./title";
 
 /** Events longer than this are not suggested. */
@@ -77,6 +78,8 @@ export type Suggestion = {
   allDay: boolean;
   /** The person has not accepted the invitation (tentative or no answer). */
   tentative: boolean;
+  /** Teams, Meet, a place, a drive. Null when the event has none of these. */
+  meeting: MeetingKind | null;
   attendeeDomains: string[];
   /** The remembered assignment that applies, or null when the person must choose. */
   rule: { id: string; kind: "title" | "recurring"; projectId: string; taskId: string } | null;
@@ -174,6 +177,7 @@ export function suggestionsFor(input: SuggestInput): Suggestion[] {
       endsAt: e.endsAt,
       allDay: e.allDay,
       tentative: e.responseStatus !== "accepted",
+      meeting: e.meeting,
       attendeeDomains: e.attendeeDomains,
       rule,
       note: template ?? (prefs.titleAsNote ? e.title : ""),

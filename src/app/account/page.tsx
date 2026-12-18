@@ -7,7 +7,7 @@ import { Brand } from "../sign-in/brand";
 import styles from "../sign-in/entry.module.css";
 import { AccountPending } from "./AccountPending";
 
-export const metadata: Metadata = { title: "Account deletion" };
+export const metadata: Metadata = { title: "Dein Konto" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

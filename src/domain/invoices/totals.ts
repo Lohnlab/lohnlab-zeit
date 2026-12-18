@@ -38,7 +38,8 @@ export function scaled(value: number | string, places: number): bigint {
 /** A float as plain decimal text, without exponent and without binary noise past 10 places. */
 function numberText(n: number): string {
   if (!Number.isFinite(n)) throw new Error(`Not a finite number: ${n}`);
-  return Number(n.toFixed(10)).toLocaleString("de-DE", { useGrouping: false, maximumFractionDigits: 10 });
+  // Always a period as decimal, never a locale grouping mark. Internals parse this as ASCII.
+  return Number(n.toFixed(10)).toLocaleString("en-US", { useGrouping: false, maximumFractionDigits: 10 });
 }
 
 /** round(quantity x unit price in cents), in cents. */
@@ -108,18 +109,25 @@ export function parseQuantity(text: string): { ok: true; value: string } | { ok:
   return { ok: true, value: t };
 }
 
-/** Parses a typed unit price in dollars ("150", "$1,500.00", "-20", "0.655") as cents with up to 2 decimals. */
+/** True when text uses German grouping (1.234,56 or 1.234), not a US decimal like 0.65. */
+function looksGermanMoney(text: string): boolean {
+  if (text.includes(",")) return /^-?\d{1,3}(\.\d{3})*,\d{1,2}$/.test(text) || /^-?\d+,\d{1,2}$/.test(text);
+  if (!/^-?\d{1,3}(\.\d{3})+$/.test(text)) return false;
+  return Number(text.replace(/\./g, "")) >= 1000;
+}
+
+/** Parses a typed unit price in euros ("150", "1.500,00 €", "-20", "0,65") as whole cents. Max two decimals. */
 export function parseUnitPrice(text: string): { ok: true; cents: string } | { ok: false; error: string } {
-  const t = text.trim().replace(/^(-?)\$\s*/, "$1").replace(/,(?=\d{3}(\D|$))/g, "");
-  if (!/^-?(\d+(\.\d{0,4})?|\.\d{1,4})$/.test(t)) return { ok: false, error: "Enter a price, like 150 or 0.655." };
-  const cents = scaled(t, 4); // dollars x 10^4 = cents x 10^2
-  if ((cents < BigInt(0) ? -cents : cents) > BigInt(100_000_000_000_00)) return { ok: false, error: "Enter a price under $1,000,000,000." };
-  const negative = cents < BigInt(0);
-  const abs = negative ? -cents : cents;
-  const whole = abs / BigInt(100);
-  const frac = abs % BigInt(100);
-  const value = frac === BigInt(0) ? `${whole}` : `${whole}.${String(frac).padStart(2, "0").replace(/0$/, "")}`;
-  return { ok: true, cents: negative ? `-${value}` : value };
+  let t = text.trim().replace(/^(-?)[€$]\s*/, "$1").replace(/\s*[€$]\s*$/, "").trim();
+  if (looksGermanMoney(t)) {
+    t = t.replace(/\./g, "").replace(",", ".");
+  } else {
+    t = t.replace(/,(?=\d{3}(\D|$))/g, "");
+  }
+  if (!/^-?(\d+(\.\d{0,2})?|\.\d{1,2})$/.test(t)) return { ok: false, error: "Gib einen Preis ein, zum Beispiel 150 oder 0,65." };
+  const cents = scaled(t, 2); // euros x 100 = cents
+  if ((cents < BigInt(0) ? -cents : cents) > BigInt(100_000_000_000_00)) return { ok: false, error: "Gib einen Preis unter 1.000.000.000 € ein." };
+  return { ok: true, cents: cents.toString() };
 }
 
 /** Parses a typed percent ("8.25", "10%") with up to 4 decimals; empty is none. */
@@ -132,24 +140,22 @@ export function parsePercent(text: string): { ok: true; value: number | null } |
   return { ok: true, value: n };
 }
 
-/** Cents in a currency: "$1,500.00", "€80.50". */
-export function formatCurrency(cents: number, currency = "USD"): string {
+/** Cents in a currency: "1.500,00 €", "80,50 €". */
+export function formatCurrency(cents: number, currency = "EUR"): string {
   try {
-    return new Intl.NumberFormat("en-US", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
+    return new Intl.NumberFormat("de-DE", { style: "currency", currency, minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(cents / 100);
   } catch {
     return `${(cents / 100).toFixed(2)} ${currency}`;
   }
 }
 
-/** A unit price in cents (up to 2 decimals of a cent) as dollars: 15000 is "150.00", 65.5 is "0.655". */
+/** A unit price in whole cents as a German money field: 15000 is "150,00". */
 export function unitPriceText(cents: number | string): string {
-  const v = scaled(String(cents), 2); // cents x 100
-  const negative = v < BigInt(0);
-  const abs = negative ? -v : v;
-  const dollars = abs / BigInt(10_000);
-  let frac = String(abs % BigInt(10_000)).padStart(4, "0").replace(/0+$/, "");
-  if (frac.length < 2) frac = frac.padEnd(2, "0");
-  return `${negative ? "-" : ""}${dollars.toLocaleString("de-DE")}.${frac}`;
+  // Legacy fractional cents (65.5) round to whole cents for display.
+  const rounded = typeof cents === "number" ? Math.round(cents) : Number(roundDiv(scaled(String(cents), 2), BigInt(100)));
+  const negative = rounded < 0;
+  const abs = Math.abs(rounded);
+  return `${negative ? "-" : ""}${Math.floor(abs / 100)},${String(abs % 100).padStart(2, "0")}`;
 }
 
 /** A quantity as text without trailing zeros: "1.5", "10", "0.6667". */
@@ -159,5 +165,6 @@ export function quantityText(q: number | string): string {
   const abs = negative ? -v : v;
   const whole = abs / BigInt(10_000);
   const frac = String(abs % BigInt(10_000)).padStart(4, "0").replace(/0+$/, "");
-  return `${negative ? "-" : ""}${whole.toLocaleString("de-DE")}${frac ? `.${frac}` : ""}`;
+  // No grouping: the quantity field and parseQuantity use "." as the decimal mark.
+  return `${negative ? "-" : ""}${whole}${frac ? `.${frac}` : ""}`;
 }

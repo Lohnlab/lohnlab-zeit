@@ -36,6 +36,7 @@ describe("parseGoogleEvent", () => {
       organizerEmail: "organizer@client-a.example",
       responseStatus: "accepted",
       updatedAt: "2026-11-20T12:00:00.000Z",
+      meeting: null,
     });
   });
 
@@ -72,6 +73,12 @@ describe("parseGoogleEvent", () => {
 
   it("marks events shown as free", () => {
     expect(parse({ transparency: "transparent" })?.free).toBe(true);
+  });
+
+  it("keeps a Meet or Zoom link as the meeting kind and drops the URL", () => {
+    expect(parse({ hangoutLink: "https://meet.google.com/abc-defg-hij" })?.meeting).toBe("meet");
+    expect(parse({ location: "https://zoom.us/j/1?pwd=secret" })?.meeting).toBe("zoom");
+    expect(parse({ location: "https://zoom.us/j/1?pwd=secret" })).not.toMatchObject({ location: expect.anything() });
   });
 
   it("keeps the recurring series id of an instance", () => {

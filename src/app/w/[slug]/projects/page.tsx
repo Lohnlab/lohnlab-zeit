@@ -10,7 +10,7 @@ import { loadGroups } from "@/server/group-data";
 import { loadBudgetRowsFor } from "@/server/reports/projects";
 import { PROJECT_STATUS_WORDS } from "@/domain/reports/projects";
 
-export const metadata: Metadata = { title: "Projects" };
+export const metadata: Metadata = { title: "Projekte" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

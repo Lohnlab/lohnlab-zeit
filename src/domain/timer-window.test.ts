@@ -35,6 +35,11 @@ describe("pushPair", () => {
     expect(pushPair(list, e("p2", "t3"))).toEqual([e("p2", "t3"), e("p1", "t1"), e("p3", "t4")]);
     expect(pushPair(list, e("p1", "t2"))).toEqual([e("p1", "t2"), e("p1", "t1"), e("p2", "t3")]);
   });
+
+  it("leaves the list alone when the pair has no project", () => {
+    const list = [e("p1", "t1")];
+    expect(pushPair(list, { projectId: null, taskId: null })).toEqual(list);
+  });
 });
 
 const run: StoppedRun = { entryId: "e1", projectId: "p1", taskId: "t1", note: "", minutes: 30, startedAt: "2026-11-30T15:00:00Z",

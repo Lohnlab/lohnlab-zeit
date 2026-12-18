@@ -64,8 +64,9 @@ export function EntryDialog(props: Props) {
     <Dialog
       open={state !== null}
       onClose={props.onClose}
-      title={state?.entry ? "Eintrag bearbeiten" : "Neuer Eintrag"}
+      title={state?.entry ? "Zeit ändern" : "Zeit erfassen"}
       width="md"
+      side
     >
       {state ? <EntryForm key={state.entry?.id ?? `new-${state.date}-${state.start}`} {...props} state={state} /> : null}
     </Dialog>
@@ -127,23 +128,28 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
 
   function read(): EntryValues | null {
     const next: Record<string, string> = {};
-    if (!projectId || !project) next.project = "Wähl ein Projekt, für das du Zeit buchen darfst.";
-    if (!taskId || !tasks.some((t) => t.id === taskId)) next.task = "Wähl eine Aufgabe.";
+    if (projectId) {
+      if (!project) next.project = "Wähl ein Projekt, für das du Zeit erfassen darfst.";
+      if (!taskId || !tasks.some((t) => t.id === taskId)) next.task = "Wähl eine Tätigkeit.";
+    } else if (taskId) {
+      next.project = "Wähl ein Projekt, für das du Zeit erfassen darfst.";
+    }
     if (!isIsoDate(date)) next.date = "Gib ein gültiges Datum ein.";
     const parsed = parseDuration(duration, maxMinutes);
     if (!parsed.ok) next.duration = parsed.error;
     let startMinutes: number | null = null;
-    if (start.trim() !== "") {
+    if (start.trim() === "") next.start = "Gib eine Startzeit ein.";
+    else {
       startMinutes = parseTimeInput(start);
       if (startMinutes === null) next.start = "Gib eine Uhrzeit ein, zum Beispiel 9:30.";
-      else if (parsed.ok && startMinutes + parsed.minutes > DAY_MINUTES) next.start = "Der Eintrag muss vor Mitternacht enden. Wähl einen früheren Start oder eine kürzere Dauer.";
+      else if (parsed.ok && startMinutes + parsed.minutes > DAY_MINUTES) next.start = "Die Zeit muss vor Mitternacht enden. Wähl einen früheren Start oder eine kürzere Dauer.";
     }
-    if (notesRequired && note.trim() === "") next.note = "In diesem Workspace ist eine Notiz Pflicht. Bitte ergänz eine.";
+    if (notesRequired && note.trim() === "") next.note = "In diesem Arbeitsbereich ist eine Notiz Pflicht. Bitte ergänz eine.";
     setErrors(next);
     if (Object.keys(next).length > 0 || !parsed.ok) return null;
     return {
-      projectId: projectId!,
-      taskId: taskId!,
+      projectId,
+      taskId: projectId ? taskId : null,
       entryDate: date,
       minutes: parsed.minutes,
       note: note.trim(),
@@ -168,11 +174,11 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
       {calendarChange && state.entry && timezone && onCalendarChange ? (
         <CalendarChangeNotice change={calendarChange} timezone={timezone} onUpdate={() => onCalendarChange(state.entry!, "update")} onKeep={() => onCalendarChange(state.entry!, "keep")} />
       ) : null}
-      <Field label="Projekt" error={errors.project}>
+      <Field label="Projekt" error={errors.project} hint="Optional. Ohne Projekt zählt die Zeit nicht zur Abrechnung.">
         <Combobox
           options={options}
           value={projectId}
-          placeholder="Projekte suchen"
+          placeholder="Kein Projekt oder suchen"
           onChange={(id) => {
             setProjectId(id);
             setTaskId(taskForProject(projects.find((x) => x.id === id), taskId));
@@ -195,8 +201,8 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
           }
         />
       </Field>
-      <Field label="Aufgabe" error={errors.task}>
-        <TaskPicker project={project ?? null} value={taskId} placeholder="Aufgabe wählen" onChange={setTaskId} />
+      <Field label="Tätigkeit" error={errors.task}>
+        <TaskPicker project={project ?? null} value={taskId} placeholder="Tätigkeit wählen" onChange={setTaskId} />
       </Field>
       <div className={styles.dialogRow}>
         <Field label="Datum" error={errors.date}>
@@ -246,7 +252,7 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
             Abbrechen
           </Button>
           <Button type="submit" variant="primary">
-            Speichern
+            {state.entry ? "Sichern" : "Zeit erfassen"}
           </Button>
         </div>
       </div>

@@ -138,8 +138,8 @@ describe("Ask tool results", () => {
   it("includes cost and margin when the database returns them (an owner)", () => {
     const report = buildRetainersReport([row({ cost_cent_minutes: 700 * 5000 })], "2026-11-01", "2026-11-30");
     const shaped = shapeRetainers(ws, report) as { retainers: Record<string, unknown>[] };
-    expect(shaped.retainers[0].cost).toBe("$583");
-    expect(shaped.retainers[0].margin).toBe("$2,417");
+    expect(shaped.retainers[0].cost).toBe("583,33\u00a0€");
+    expect(shaped.retainers[0].margin).toBe("2.416,67\u00a0€");
   });
 
   it("leaves billable amounts out of entries for a member", () => {

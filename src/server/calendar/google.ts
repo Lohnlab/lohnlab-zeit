@@ -182,7 +182,7 @@ export async function listEvents(
     url.searchParams.set("maxResults", "250");
     url.searchParams.set(
       "fields",
-      "summary,nextPageToken,items(id,status,summary,start,end,transparency,eventType,attendees(email,self,responseStatus,resource),organizer(email,self),recurringEventId,iCalUID,updated)",
+      "summary,nextPageToken,items(id,status,summary,start,end,transparency,eventType,location,hangoutLink,conferenceData(conferenceSolution(key/type,name),entryPoints(uri)),attendees(email,self,responseStatus,resource),organizer(email,self),recurringEventId,iCalUID,updated)",
     );
     if (query.updatedMin) {
       url.searchParams.set("updatedMin", query.updatedMin);

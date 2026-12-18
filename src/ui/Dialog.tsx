@@ -14,6 +14,8 @@ export type DialogProps = {
   children?: ReactNode;
   footer?: ReactNode;
   width?: "sm" | "md" | "lg";
+  /** A sheet anchored to the trailing edge, for a short form opened from the page. */
+  side?: boolean;
   /**
    * For a long form: the dialog scrolls inside the window and the footer stays pinned at its
    * bottom. Lists that open from fields near the end open upward when there is no room below.
@@ -26,7 +28,7 @@ export type DialogProps = {
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function Dialog({ open, onClose, title, description, children, footer, width = "md", scroll = false }: DialogProps) {
+export function Dialog({ open, onClose, title, description, children, footer, width = "md", scroll = false, side = false }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useId();
@@ -37,7 +39,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
   // from there takes the scrolling layout instead, so its footer stays reachable.
   useLayoutEffect(() => {
     const panel = panelRef.current;
-    if (!open || scroll || !panel) return;
+    if (!open || scroll || side || !panel) return;
     const measure = () => setTall(panel.offsetHeight + window.innerHeight * 0.12 + 32 > window.innerHeight);
     measure();
     window.addEventListener("resize", measure);
@@ -47,7 +49,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
       window.removeEventListener("resize", measure);
       observer?.disconnect();
     };
-  }, [open, scroll]);
+  }, [open, scroll, side]);
 
   useEffect(() => {
     const dialog = ref.current;
@@ -85,7 +87,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
   return (
     <dialog
       ref={ref}
-      className={`${styles.dialog} ${width === "sm" ? styles.sm : width === "lg" ? styles.lg : ""} ${scroll || tall ? styles.scroll : ""} glass-menu`}
+      className={`${styles.dialog} ${side ? styles.side : ""} ${width === "sm" ? styles.sm : width === "lg" ? styles.lg : ""} ${!side && (scroll || tall) ? styles.scroll : ""} glass-menu`}
       aria-labelledby={titleId}
       aria-describedby={description ? descId : undefined}
       onCancel={(e) => {

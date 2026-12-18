@@ -44,9 +44,14 @@ export function shortDate(date: string): string {
   return utc(date).toLocaleDateString("de-DE", { timeZone: "UTC", weekday: "short", month: "short", day: "numeric" });
 }
 
-/** Typed dollars as cents: "12", "$1,204.50" and "0.5" read; anything else is null. */
+/** Typed euros as cents: "12", "1.204,50 €", "$1,204.50" and "0.5" read; anything else is null. */
 export function parseMoney(text: string): number | null {
-  const t = text.trim().replace(/^\$/, "").replace(/,/g, "");
+  let t = text.trim().replace(/^[€$]\s*/, "").replace(/\s*[€$]\s*$/, "").trim();
+  const german =
+    (t.includes(",") && (/^\d{1,3}(\.\d{3})*,\d{1,2}$/.test(t) || /^\d+,\d{1,2}$/.test(t))) ||
+    (/^\d{1,3}(\.\d{3})+$/.test(t) && Number(t.replace(/\./g, "")) >= 1000);
+  if (german) t = t.replace(/\./g, "").replace(",", ".");
+  else t = t.replace(/,/g, "");
   if (!/^\d+(\.\d{0,2})?$|^\.\d{1,2}$/.test(t)) return null;
   const cents = Math.round(Number(t) * 100);
   return Number.isSafeInteger(cents) ? cents : null;
@@ -60,17 +65,21 @@ export function parseUnits(text: string): number | null {
   return n <= 1_000_000 ? n : null;
 }
 
-/** Cents as dollars with cents: 2975 is "$29.75", 123456 is "$1,234.56". */
+/** Cents as euros with cents: 2975 is "29,75 €", 123456 is "1.234,56 €". */
 export function dollars(cents: number): string {
-  const text = `$${(Math.abs(cents) / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-  return cents < 0 ? `-${text}` : text;
+  return (cents / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
 
-/** A unit price, which may hold fractions of a cent: 70 is "$0.70", 72.5 is "$0.725". */
+/** A unit price, which may hold fractions of a cent: 70 is "0,70 €", 72.5 is "0,725 €". */
 export function unitPrice(cents: number): string {
   const whole = Math.round(cents * 100) / 100;
   const digits = Number.isInteger(whole) ? 2 : Number.isInteger(whole * 10) ? 3 : 4;
-  return `$${(whole / 100).toLocaleString("de-DE", { minimumFractionDigits: digits, maximumFractionDigits: digits })}`;
+  return (whole / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
+  });
 }
 
 /** The amount of a unit expense, as the database rounds it. */

@@ -167,16 +167,16 @@ export function ProposalCard({ part }: { part: ProposalPart }) {
       if (!r.ok) return setCopyRows([]);
       setCopyRows(
         r.entries.map((e) => {
-          const label = env.labels?.projects[e.projectId];
+          const label = e.projectId ? env.labels?.projects[e.projectId] : undefined;
           return {
             date: e.entryDate,
             projectId: e.projectId,
-            projectName: label?.name ?? "Project",
+            projectName: label?.name ?? "Ohne Projekt",
             clientName: label?.clientName ?? "",
             clientLogoUrl: label?.clientLogoUrl ?? null,
             color: label?.color ?? 5,
             taskId: e.taskId,
-            taskName: env.labels?.tasks[e.taskId] ?? "Task",
+            taskName: e.taskId ? (env.labels?.tasks[e.taskId] ?? "Tätigkeit") : "Keine Tätigkeit",
             minutes: e.minutes,
             note: e.note,
           };

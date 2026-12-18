@@ -7,7 +7,7 @@ import { DocumentUnavailable, PublicDocument } from "../../_documents/PublicDocu
 // module turned off or a workspace being deleted all show the same page.
 
 export const metadata: Metadata = {
-  title: "Invoice",
+  title: "Rechnung",
   robots: { index: false, follow: false, nocache: true, googleBot: { index: false, follow: false } },
   referrer: "no-referrer",
 };

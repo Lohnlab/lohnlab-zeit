@@ -10,7 +10,7 @@
 
 import Link from "next/link";
 import { useMemo, useRef, useState, type KeyboardEvent } from "react";
-import { formatMoney, moneyInputValue, parseOptionalMoney } from "@/domain/money";
+import { completeMoneyInput, formatMoney, moneyInputValue, parseOptionalMoney, sanitizeMoneyInput } from "@/domain/money";
 import { billingKey, parsePastedAmounts } from "@/domain/reports/revenue";
 import { setBillingCells, type BillingCell, type BillingGrid as Grid } from "@/server/billings";
 import { EmptyState } from "@/ui/EmptyState";
@@ -26,9 +26,9 @@ import own from "./billing.module.css";
 
 const TYPE_LABELS: Record<string, string> = { retainer: "Retainer", fixed_fee: "Festpreis", hourly: "Stundensatz" };
 
-/** "$4,500" for whole dollars, "$4,500.50" otherwise. */
+/** "4.500,00 €" with two decimals. */
 function amount(cents: number): string {
-  return formatMoney(cents).replace(/\.00$/, "");
+  return formatMoney(cents);
 }
 
 function monthHead(month: string, first: boolean): { short: string; long: string } {
@@ -120,9 +120,9 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
     } else if (e.key === "Delete" || e.key === "Backspace") {
       e.preventDefault();
       if (at(r, c) && !at(r, c)?.invoiced) save([{ projectId: rows[r].id, month: months[c], amountCents: null }]);
-    } else if (/^[\d.$]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !at(r, c)?.invoiced) {
+    } else if (/^[\d.,]$/.test(e.key) && !e.metaKey && !e.ctrlKey && !at(r, c)?.invoiced) {
       e.preventDefault();
-      setEditing({ r, c, text: e.key });
+      setEditing({ r, c, text: sanitizeMoneyInput(e.key) });
     }
   };
 
@@ -135,7 +135,7 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
       cellEl(r, c)?.focus();
     } else if (e.key === "Enter" || e.key === "Tab") {
       e.preventDefault();
-      if (!commit(r, c, text)) return;
+      if (!commit(r, c, completeMoneyInput(text))) return;
       setEditing(null);
       if (e.key === "Enter") moveTo(r + 1, c);
       else {
@@ -286,10 +286,11 @@ export function BillingGrid({ slug, grid, invoicesOn = false }: { slug: string; 
                               aria-label={`Abgerechneter Betrag, ${label}`}
                               autoFocus
                               onFocus={(e) => e.currentTarget.setSelectionRange(e.currentTarget.value.length, e.currentTarget.value.length)}
-                              onChange={(e) => setEditing({ r, c, text: e.target.value })}
+                              onChange={(e) => setEditing({ r, c, text: sanitizeMoneyInput(e.target.value) })}
                               onKeyDown={onEditKey}
                               onBlur={() => {
-                                if (commit(r, c, editing.text)) setEditing(null);
+                                const text = completeMoneyInput(editing.text);
+                                if (commit(r, c, text)) setEditing(null);
                               }}
                             />
                           ) : cell?.invoiced ? (

@@ -49,10 +49,14 @@ export function hours(minutes: number): string {
   return (minutes / 60).toFixed(2);
 }
 
-/** Cents as whole dollars, as the report screens write them. */
+/** Cents as euros with two decimals, as the report screens write them. */
 export function dollars(cents: number): string {
-  const rounded = Math.round(cents / 100);
-  return `${rounded < 0 ? "-" : ""}${Math.abs(rounded).toLocaleString("de-DE")} €`;
+  return (Math.round(cents) / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  });
 }
 
 export function contextBlock(ctx: AssistantContext): string {

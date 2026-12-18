@@ -1,60 +1,37 @@
-.banner {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-4);
-  padding: var(--space-4) var(--space-5);
-  margin-bottom: var(--space-5);
-  border-radius: var(--radius-ui);
-  border: 1px solid var(--line);
-  background: var(--accent-soft);
-}
-
-.text {
-  flex: 1 1 220px;
-  font-size: var(--text-sm);
-  line-height: var(--text-sm-lh);
-  color: var(--text);
-}
-
-.strong {
-  font-weight: 600;
-}
-
-.actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-3);
-  align-items: center;
-}
-
-.primary,
-.secondary {
-  height: var(--control-height);
-  padding: 0 var(--control-pad);
-  border-radius: var(--radius-ui);
-  font-size: var(--text-sm);
-  font-weight: 600;
+.link {
   display: inline-flex;
   align-items: center;
-}
-
-.primary {
-  background: var(--accent);
-  color: var(--text-inverse, #ffffff);
-}
-
-.primary:hover {
-  background: var(--accent-hover);
-}
-
-.secondary {
-  background: var(--control-fill);
-  border: 1px solid var(--line-field);
+  gap: 6px;
+  height: var(--control-height);
+  padding: 0 10px 0 8px;
+  border-radius: var(--radius-ui);
   color: var(--text);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  white-space: nowrap;
+  text-decoration: none;
 }
 
-.secondary:hover {
-  border-color: var(--muted);
+.link:hover {
+  background: var(--control-fill);
+}
+
+.logo {
+  display: block;
+  width: 16px;
+  height: 16px;
+  object-fit: contain;
+  border-radius: 3px;
+}
+
+@media (max-width: 767px) {
+  .word {
+    display: none;
+  }
+
+  .link {
+    width: var(--control-height);
+    padding: 0;
+    justify-content: center;
+  }
 }

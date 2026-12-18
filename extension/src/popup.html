@@ -9,7 +9,7 @@
   <body>
     <div class="shell">
       <div class="top">
-        <img class="mark" src="../icons/mark.svg" alt="" width="28" height="28" />
+        <img class="mark" src="../icons/icon-32.png" alt="" width="28" height="28" />
         <div class="brand">
           <strong>LohnLab Zeit</strong>
           <span id="subtitle">Timer</span>
@@ -25,10 +25,22 @@
       <div id="error" class="error hidden" role="alert"></div>
 
       <div id="view-main" class="stack">
+        <div class="status-bar" id="status-bar" data-state="setup">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span class="status-text" id="status-text">Verbindung</span>
+          <button type="button" class="linkish" id="btn-toggle-tracking">Pause</button>
+        </div>
+
         <div class="context" id="context">
           <div class="host" id="ctx-host">…</div>
           <div class="title" id="ctx-title"></div>
+          <div class="live-dur" id="ctx-live"></div>
           <div class="hint hidden" id="ctx-hint"></div>
+        </div>
+
+        <div class="today-strip" id="today-strip">
+          <span id="today-summary">Heute: —</span>
+          <a class="linkish" id="link-review" href="#" target="_blank" rel="noreferrer">Zur Review</a>
         </div>
 
         <div id="panel-running" class="running hidden">
@@ -59,6 +71,12 @@
             <button type="button" class="btn btn-primary" id="btn-start">Start</button>
           </div>
         </div>
+
+        <div class="mini-head">
+          <h2>Heute im Browser</h2>
+          <button type="button" class="linkish" id="btn-sync-now">Jetzt syncen</button>
+        </div>
+        <ul class="mini-timeline" id="mini-timeline"></ul>
       </div>
 
       <div id="view-settings" class="settings hidden">
@@ -76,17 +94,30 @@
           <input class="control" id="accountId" type="text" autocomplete="off" />
         </div>
         <div class="field">
+          <label for="workspaceSlug">Workspace-Slug (für Review-Link)</label>
+          <input class="control" id="workspaceSlug" type="text" placeholder="mein-workspace" autocomplete="off" />
+        </div>
+        <div class="field">
           <label for="token">API-Token</label>
           <input class="control" id="token" type="password" autocomplete="off" />
         </div>
         <div class="field">
-          <label for="idleMinutes">Idle-Hinweis nach (Minuten)</label>
+          <label for="idleMinutes">Idle nach (Minuten)</label>
           <input class="control" id="idleMinutes" type="number" min="1" max="60" value="5" />
+        </div>
+        <div class="field">
+          <label for="denyHosts">Nie erfassen (Domains, Komma)</label>
+          <input class="control" id="denyHosts" type="text" placeholder="web.whatsapp.com, youtube.com" autocomplete="off" />
         </div>
 
         <h2>Domain-Regeln</h2>
         <p class="help">Gespeicherte Zuordnungen Hostname → Projekt. Nur lokal in diesem Browser.</p>
         <div class="rules" id="rules-list"></div>
+
+        <p class="help">
+          Erfasst werden nur URL, Seitentitel und Zeiten des aktiven Tabs.
+          <a href="https://lohnlab.de/datenschutz" target="_blank" rel="noreferrer">Datenschutz</a>
+        </p>
 
         <div class="actions">
           <button type="button" class="btn btn-secondary" id="btn-back">Zurück</button>

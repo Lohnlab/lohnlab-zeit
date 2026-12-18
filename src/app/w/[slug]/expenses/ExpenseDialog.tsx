@@ -12,7 +12,8 @@ import type { PickerProject } from "@/server/time-types";
 import { Button } from "@/ui/Button";
 import { Combobox } from "@/ui/Combobox";
 import { Dialog } from "@/ui/Dialog";
-import { Field, Input, Textarea } from "@/ui/Field";
+import { Field, Input, MoneyInput, Textarea } from "@/ui/Field";
+import { moneyInputValue } from "@/domain/money";
 import { IconButton } from "@/ui/IconButton";
 import { IconClose, IconReceipt } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
@@ -91,7 +92,7 @@ function ExpenseForm({ slug, state, onClose, projects, categories, canSetBillabl
   const firstCategory = categories.find((c) => !c.archived_at)?.id ?? "";
   const [categoryId, setCategoryId] = useState(e?.category_id ?? firstCategory);
   const [date, setDate] = useState(e?.spent_date ?? state.date);
-  const [amount, setAmount] = useState(e && e.units === null ? (e.amount_cents / 100).toFixed(2) : "");
+  const [amount, setAmount] = useState(e && e.units === null ? moneyInputValue(e.amount_cents) : "");
   const [units, setUnits] = useState(e && e.units !== null ? String(e.units) : "");
   const [notes, setNotes] = useState(e?.notes ?? "");
   const [billable, setBillable] = useState<boolean | null>(null);
@@ -300,7 +301,7 @@ function ExpenseForm({ slug, state, onClose, projects, categories, canSetBillabl
         </Field>
       ) : (
         <Field label="Amount" error={errors.amount}>
-          <Input value={amount} inputMode="decimal" autoComplete="off" placeholder="0.00" data-autofocus={e ? undefined : ""} className={styles.figureInput} onChange={(ev) => setAmount(ev.target.value)} />
+          <MoneyInput value={amount} placeholder="0,00" data-autofocus={e ? undefined : ""} className={styles.figureInput} onChange={setAmount} />
         </Field>
       )}
       <Field label="Notes" error={errors.notes}>

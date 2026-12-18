@@ -5,10 +5,12 @@ import { isIsoDate } from "@/domain/zoned";
 import { listUsage } from "@/server/usage/actions";
 import { loadUsageFormData } from "@/server/usage/form-data";
 import { logoUrl } from "@/server/logos/url";
+import { modulesForSlug } from "@/server/invoicing/context";
 import { pageAccess, readFailed } from "../../_manage/access";
+import { ReportNav } from "../../reports/_parts/ReportNav";
 import { UsageList } from "./UsageList";
 
-export const metadata: Metadata = { title: "AI usage" };
+export const metadata: Metadata = { title: "KI-Nutzung" };
 
 // Reads the session and the query string, so the page renders per request.
 export const instant = false;
@@ -42,7 +44,7 @@ export default async function UsagePage({ params, searchParams }: PageProps<"/w/
     db.from("clients").select("id, logo_path").eq("workspace_id", m.workspaceId),
   ]);
   const logos: Record<string, string | null> = Object.fromEntries((clientRows.data ?? []).map((c) => [c.id as string, logoUrl(c.logo_path as string | null)]));
-  if (!loaded.ok) readFailed("AI usage", loaded.error);
+  if (!loaded.ok) readFailed("KI-Nutzung", loaded.error);
   let rows = loaded.rows;
   if (task) rows = rows.filter((r) => r.taskId === task);
   if (taskGroup) {
@@ -56,17 +58,22 @@ export default async function UsagePage({ params, searchParams }: PageProps<"/w/
   if (asanaTask) rows = rows.filter((r) => r.asanaTaskGid === asanaTask);
   const narrowed = Boolean(task || taskGroup || person || asana || asanaTask);
 
+  const modules = await modulesForSlug(slug);
+
   return (
-    <UsageList
-      slug={slug}
-      role={m.role}
-      viewerId={m.memberId}
-      today={today}
-      filter={{ from, to, project: project || null, client: client || null, model: model || null }}
-      rows={rows}
-      narrowed={narrowed}
-      logos={logos}
-      form={form}
-    />
+    <>
+      <ReportNav slug={slug} role={m.role} expenses={modules.expenses} invoices={modules.invoices} />
+      <UsageList
+        slug={slug}
+        role={m.role}
+        viewerId={m.memberId}
+        today={today}
+        filter={{ from, to, project: project || null, client: client || null, model: model || null }}
+        rows={rows}
+        narrowed={narrowed}
+        logos={logos}
+        form={form}
+      />
+    </>
   );
 }

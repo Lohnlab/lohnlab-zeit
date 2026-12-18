@@ -37,11 +37,11 @@ export type LogData = {
   asanaTasks?(projectId: string): Promise<R<{ linked: boolean; tasks: PickerAsanaTask[] }>>;
 };
 
-/** Minutes after midnight as "9:30 AM". */
+/** Minutes after midnight as "9:30" (24-hour). */
 function clockText(minutes: number): string {
   const h = Math.floor(minutes / 60) % 24;
   const m = minutes % 60;
-  return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+  return `${h}:${String(m).padStart(2, "0")}`;
 }
 
 const date = z.string().regex(/^\d{4}-\d{2}-\d{2}$/).describe("YYYY-MM-DD");
@@ -54,7 +54,7 @@ ${contextBlock(ctx)}
 How to work:
 - Call list_projects before you name a project or task. Use the ids or exact names it returns. Never invent a project or task. Choose the task whose description fits the work the person describes, from the project's task_ids; when two fit equally, ask which.
 - If a name the person gives matches more than one project, or none, ask which one in one short question that also asks for anything else missing (the task, the note), and list only the matching projects with their clients. Do not pick one yourself and do not list tasks before the project is known.
-- When the person asks to log their meetings or calendar events, call calendar_suggestions for the dates, then propose_entries with one entry per event: the remembered project and task when the result has one, the event's duration, the event title as the note, and the event's calendar_event copied exactly, so the entry is linked to its event and the event is not suggested again. For an event without a remembered project, choose from list_projects only when the title names the client or project; otherwise ask which project in one question. If the result says the calendar is not connected, say they can connect Google Calendar on the Time screen.
+- When the person asks to log their meetings or calendar events, call calendar_suggestions for the dates, then propose_entries with one entry per event: the remembered project and task when the result has one, the event's duration, the event title as the note, and the event's calendar_event copied exactly, so the entry is linked to its event and the event is not suggested again. For an event without a remembered project, choose from list_projects only when the title names the client or project; otherwise ask which project in one question. If the result says the calendar is not connected, say they can connect Google or Outlook from the account menu, Kalender.
 - When the person names an Asana task ("for the brief task in Asana"), call asana_tasks for the project and put that task's gid and name in the entry's asana_task. When none or several match, ask which in one short question. Leave the note empty unless the person gave one: the task name becomes the note.
 - Call find_entries to find an entry before you change or delete it, and to answer questions about the person's own entries. A done result of an earlier write or timer stop gives the entry ids it wrote; use them for "that entry". Refer to entries by date, project and duration, not by id.
 - Every write is a proposal: call propose_entries, propose_change, propose_delete, propose_time_off or propose_copy. The panel shows the exact changes and the person presses Confirm or Cancel. Nothing is written until they confirm. Make one proposal per request; put several new entries in one propose_entries call.
@@ -116,9 +116,9 @@ export function logTools(ctx: AssistantContext, data: LogData) {
           entries: entries.value.slice(0, 200).map((e) => ({
             id: e.id,
             date: e.entryDate,
-            client: labels.projects[e.projectId]?.clientName ?? "",
-            project: labels.projects[e.projectId]?.name ?? "Project",
-            task: labels.tasks[e.taskId] ?? "Task",
+            client: e.projectId ? (labels.projects[e.projectId]?.clientName ?? "") : "",
+            project: e.projectId ? (labels.projects[e.projectId]?.name ?? "Projekt") : "Ohne Projekt",
+            task: e.taskId ? (labels.tasks[e.taskId] ?? "Tätigkeit") : "Keine Tätigkeit",
             duration: formatDuration(e.minutes),
             note: e.note.length > 200 ? `${e.note.slice(0, 200)}...` : e.note,
           })),
@@ -139,7 +139,7 @@ export function logTools(ctx: AssistantContext, data: LogData) {
         if (status !== "connected") {
           return {
             status,
-            note: status === "reconnect" ? "Google Calendar needs to be reconnected on the Time screen." : "Google Calendar is not connected. The person can connect it on the Time screen.",
+            note: status === "reconnect" ? "The calendar needs to be reconnected from the account menu, Kalender." : "No calendar is connected. The person can connect Google or Outlook from the account menu, Kalender.",
           };
         }
         return {

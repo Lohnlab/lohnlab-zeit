@@ -40,7 +40,7 @@ function Section({ title, note, children }: { title: string; note?: string; chil
 function when(iso: string | null): string {
   if (!iso) return "";
   const d = new Date(iso);
-  return `${formatDate(iso.slice(0, 10))}, ${d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" })}`;
+  return `${formatDate(iso.slice(0, 10))}, ${d.toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit", hour12: false })}`;
 }
 
 export function AsanaScreen({ slug, initial }: { slug: string; initial: AsanaStatus }) {

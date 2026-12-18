@@ -38,21 +38,21 @@ function Pending({ email, dueAt, workspaces }: Props) {
   return (
     <>
       <div className={entry.intro}>
-        <h1 className={entry.title}>Your account is scheduled for deletion</h1>
+        <h1 className={entry.title}>Dein Konto wird gelöscht</h1>
         <p className={entry.lede}>
-          The account {email} and its sign-in are deleted on {longDate(dueAt)}. Cancel to keep using it as before.
+          Das Konto {email} und die Anmeldung werden am {longDate(dueAt)} gelöscht. Brich die Löschung ab, wenn du es weiter nutzen willst.
         </p>
       </div>
       <div className={entry.card}>
         <div className={styles.block}>
           {deleted.length ? (
             <p className={styles.text}>
-              Deleted with the account, because you are their only person: {deleted.map((w) => w.name).join(", ")}.
+              Wird mit dem Konto gelöscht, weil du dort die einzige Person bist: {deleted.map((w) => w.name).join(", ")}.
             </p>
           ) : null}
           {removed.length ? (
             <p className={styles.text}>
-              Removed from {removed.map((w) => w.name).join(", ")}, with your entries kept there under &quot;Removed person&quot;.
+              Du wirst aus {removed.map((w) => w.name).join(", ")} entfernt. Deine Einträge bleiben dort unter &quot;Entfernte Person&quot;.
             </p>
           ) : null}
           <FormError error={error} />
@@ -66,10 +66,10 @@ function Pending({ email, dueAt, workspaces }: Props) {
                   run(() => cancelAccountDeletion(), { onOk: () => router.push("/sign-in"), onError: setError });
                 }}
               >
-                Cancel deletion
+                Löschung abbrechen
               </Button>
               <Button variant="dangerQuiet" disabled={pending} onClick={() => setNow(true)}>
-                Delete now
+                Jetzt löschen
               </Button>
             </div>
           ) : (
@@ -87,17 +87,17 @@ function Pending({ email, dueAt, workspaces }: Props) {
                 });
               }}
             >
-              <p className={styles.textStrong}>Deleted now, without waiting until {longDate(dueAt)}. This cannot be undone.</p>
+              <p className={styles.textStrong}>Wird jetzt gelöscht, ohne auf den {longDate(dueAt)} zu warten. Das lässt sich nicht rückgängig machen.</p>
               {reauth ? <Reauth next="/account" /> : null}
-              <Field label={`Type ${PHRASE} to confirm`}>
+              <Field label={`Tippe ${PHRASE} zur Bestätigung`}>
                 <Input value={typed} onChange={(e) => setTyped(e.target.value)} autoComplete="off" spellCheck={false} autoFocus />
               </Field>
               <div className={styles.actionsRow}>
                 <Button variant="quiet" onClick={() => setNow(false)}>
-                  Back
+                  Zurück
                 </Button>
                 <Button type="submit" variant="danger" loading={pending} disabled={typed.trim().toLowerCase().replace(/\s+/g, " ") !== PHRASE}>
-                  Delete account now
+                  Konto jetzt löschen
                 </Button>
               </div>
             </form>
@@ -105,10 +105,10 @@ function Pending({ email, dueAt, workspaces }: Props) {
         </div>
       </div>
       <div className={entry.footer}>
-        <span>Signed in as {email}</span>
+        <span>Angemeldet als {email}</span>
         <form action="/auth/sign-out" method="post">
           <Button type="submit" variant="quiet" size="sm">
-            Sign out
+            Abmelden
           </Button>
         </form>
       </div>

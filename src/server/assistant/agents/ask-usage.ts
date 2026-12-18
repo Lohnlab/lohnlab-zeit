@@ -15,7 +15,8 @@ const MAX_TASKS = 40;
 const NAME_MAX = 120;
 
 const clip = (s: string | null | undefined, n = NAME_MAX) => (s ? (s.length > n ? `${s.slice(0, n)}...` : s) : s);
-const dollars = (cents: number) => `$${(Math.round(cents) / 100).toFixed(2)}`;
+const dollars = (cents: number) =>
+  (Math.round(cents) / 100).toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 const hoursOf = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
 
 /** Usage totals grouped one way, largest first. Cost only when the rows carry it (an owner). */

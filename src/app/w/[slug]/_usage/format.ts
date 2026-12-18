@@ -2,14 +2,21 @@
 
 export { formatTokens } from "@/domain/usage/prices";
 
-/** Cents per million tokens as dollars, cents always and up to 4 decimals when needed: 300 is "$3.00", 12.5 is "$0.125", 0.5 is "$0.005". */
+/** Cents per million tokens as euros, cents always and up to 4 decimals when needed: 300 is "3,00 €". */
 export function perMillion(cents: number): string {
-  return `$${(cents / 100).toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 4 })}`;
+  return (cents / 100).toLocaleString("de-DE", {
+    style: "currency",
+    currency: "EUR",
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 4,
+  });
 }
 
-/** A typed dollar price per million tokens ("3", "$0.30", "0.015") as cents, or null. */
+/** A typed euro price per million tokens ("3", "0,30 €", "0.015") as cents, or null. */
 export function parsePerMillion(text: string): number | null {
-  const t = text.trim().replace(/^\$\s*/, "").replace(/,/g, "");
+  let t = text.trim().replace(/^[€$]\s*/, "").replace(/\s*[€$]\s*$/, "").trim();
+  if (/^\d+,\d{1,4}$/.test(t)) t = t.replace(",", ".");
+  else t = t.replace(/,/g, "");
   if (!/^(\d+(\.\d{0,4})?|\.\d{1,4})$/.test(t)) return null;
   const cents = Math.round(Number(t) * 100 * 10_000) / 10_000;
   return Number.isFinite(cents) && cents <= 10_000_000 ? cents : null;
@@ -24,11 +31,11 @@ export function parseCount(text: string): number | null {
   return Number.isSafeInteger(n) ? n : null;
 }
 
-/** Cents of AI cost to dollars with cents, since one entry often costs under a dollar. */
+/** Cents of AI cost to euros with cents, since one entry often costs under a euro. */
 export function aiMoney(cents: number): string {
-  const dollars = cents / 100;
-  if (dollars !== 0 && Math.abs(dollars) < 0.01) return "<$0.01";
-  return `$${dollars.toLocaleString("de-DE", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+  const euros = cents / 100;
+  if (euros !== 0 && Math.abs(euros) < 0.01) return "< 0,01 €";
+  return euros.toLocaleString("de-DE", { style: "currency", currency: "EUR" });
 }
 
 export type UsageFilter = { from: string; to: string; project?: string | null; client?: string | null; model?: string | null };

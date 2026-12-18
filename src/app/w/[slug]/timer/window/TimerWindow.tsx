@@ -374,8 +374,8 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
 
   function saveForm() {
     const { projectId, taskId, note } = values;
-    if (!projectId) return setError(ERR_CHOOSE_PROJECT);
-    if (!taskId) return setError(ERR_CHOOSE_TASK);
+    if (projectId && !taskId) return setError(ERR_CHOOSE_TASK);
+    if (!projectId && taskId) return setError(ERR_CHOOSE_PROJECT);
     const asanaTaskGid = values.asana === undefined ? undefined : (values.asana?.gid ?? null);
     if (timer) {
       run(async () => {
@@ -392,8 +392,8 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
 
   function saveStopped(r: StoppedRun) {
     const { projectId, taskId, note } = values;
-    if (!projectId) return setError(ERR_CHOOSE_PROJECT);
-    if (!taskId) return setError(ERR_CHOOSE_TASK);
+    if (projectId && !taskId) return setError(ERR_CHOOSE_TASK);
+    if (!projectId && taskId) return setError(ERR_CHOOSE_PROJECT);
     const parsed = parseDuration(values.duration);
     if (!parsed.ok) return setError(parsed.error);
     const minutes = parsed.minutes;
@@ -504,7 +504,12 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
               action={newProject.action}
               onChange={(id) => {
                 setError(null);
-                setValues((v) => ({ ...v, projectId: id, taskId: taskForProject(byId.get(id), v.taskId), asana: id === v.projectId ? v.asana : null }));
+                setValues((v) => ({
+                  ...v,
+                  projectId: id,
+                  taskId: id ? taskForProject(byId.get(id), v.taskId) : null,
+                  asana: id === v.projectId ? v.asana : null,
+                }));
               }}
             />
           </div>
@@ -537,7 +542,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
               aria-label="Notiz"
               rows={2}
               className={styles.note}
-              placeholder={api.notesRequired ? "Woran hast du gearbeitet?" : "Optional"}
+              placeholder={api.notesRequired ? "Woran arbeitest du?" : "Optional"}
               value={values.note}
               onChange={(e) => setValues((v) => ({ ...v, note: e.target.value }))}
             />
@@ -590,7 +595,7 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
       </form>
     );
   } else if (view.kind === "note" && timer) {
-    const project = byId.get(timer.projectId);
+    const project = timer.projectId ? byId.get(timer.projectId) : undefined;
     body = (
       <form
         className={styles.noteView}
@@ -641,16 +646,16 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
     );
   } else if (view.kind === "stopped") {
     const r = view.run;
-    const project = byId.get(r.projectId);
+    const project = r.projectId ? byId.get(r.projectId) : undefined;
     const task = project?.tasks.find((t) => t.id === r.taskId);
     body = (
       <section className={styles.instrument} aria-label="Eintrag gespeichert">
         <header className={styles.head}>
           <Brand />
           <span className={styles.rule} aria-hidden="true" />
-          <Logo name={project?.clientName || project?.name || "Projekt"} src={project?.clientLogoUrl} size={16} />
+          <Logo name={project?.clientName || project?.name || "Ohne Projekt"} src={project?.clientLogoUrl} size={16} />
           <span className={styles.ident}>
-            <Name text={project?.name ?? "Projekt"} className={styles.project} />
+            <Name text={project?.name ?? "Ohne Projekt"} className={styles.project} />
           </span>
           {status}
           <IconButton
@@ -683,12 +688,12 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
           </span>
         </div>
         <p className="visually-hidden" role="status">
-          {`${formatDuration(r.minutes)} auf ${project?.name ?? "das Projekt"} gebucht.`}
+          {`${formatDuration(r.minutes)} auf ${project?.name ?? "Ohne Projekt"} gebucht.`}
         </p>
       </section>
     );
   } else if (timer) {
-    const project = byId.get(timer.projectId);
+    const project = timer.projectId ? byId.get(timer.projectId) : undefined;
     body = (
       <section className={styles.instrument} aria-label="Timer läuft">
         <header className={styles.head}>
@@ -757,8 +762,11 @@ export function TimerWindow({ slug, timezone, mode, onSize, canCreateProjects = 
         ) : (
           <ul className={styles.pairs}>
             {pairs.map((p) => {
-              const project = byId.get(p.projectId)!;
-              const task = project.tasks.find((t) => t.id === p.taskId)!;
+              if (!p.projectId || !p.taskId) return null;
+              const project = byId.get(p.projectId);
+              if (!project) return null;
+              const task = project.tasks.find((t) => t.id === p.taskId);
+              if (!task) return null;
               return (
                 <li key={`${p.projectId}:${p.taskId}`}>
                   <button

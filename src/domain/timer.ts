@@ -10,17 +10,17 @@ export type TimerEntry = {
 };
 
 /**
- * The entry a timer writes when it stops. The entry goes on the start date. The run is rounded to
- * whole minutes, at least 1 and at most 1440. The entry keeps the start minute when it ends by
- * midnight; a run that crosses midnight is written without a start time.
+ * The entry a timer writes when it stops. The entry goes on the start date and always keeps the
+ * minute the timer was started. The run is rounded to whole minutes, at least 1. A run that would
+ * pass midnight ends at midnight, so the clock time stays on that day.
  */
 export function timerEntry(startedAt: Date, stoppedAt: Date, timezone: string): TimerEntry {
   const startIso = new Date(Math.floor(startedAt.getTime() / 60_000) * 60_000).toISOString();
   const zoned = utcToZoned(startIso, timezone);
   const ms = stoppedAt.getTime() - startedAt.getTime();
-  const minutes = Math.min(1440, Math.max(1, Math.round(ms / 60_000)));
-  const start = zoned.minutes + minutes <= 1440 ? zoned.minutes : null;
-  return { entryDate: zoned.date, minutes, start };
+  const room = Math.max(1, 1440 - zoned.minutes);
+  const minutes = Math.min(room, Math.max(1, Math.round(ms / 60_000)));
+  return { entryDate: zoned.date, minutes, start: zoned.minutes };
 }
 
 /** Elapsed time for the running timer: "4:05" under an hour, "1:04:05" from an hour. */

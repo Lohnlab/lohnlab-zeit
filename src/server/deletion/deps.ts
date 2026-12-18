@@ -2,7 +2,7 @@ import "server-only";
 import { createServiceSupabase } from "@/lib/supabase/service";
 import { readTokenKey } from "@/server/calendar/crypto";
 import { revokeToken } from "@/server/calendar/google";
-import { loadConnection } from "@/server/calendar/store";
+import { loadConnections } from "@/server/calendar/store";
 import { LOGO_BUCKET } from "@/server/logos/url";
 import type { DeletionDeps } from "./run";
 
@@ -19,8 +19,9 @@ export async function revokeCalendarTokens(memberIds: string[]): Promise<void> {
   if (!key) return;
   for (const memberId of memberIds) {
     try {
-      const conn = await loadConnection(memberId, key);
-      if (conn?.refreshToken && !(await revokeToken(fetch, conn.refreshToken))) {
+      const conns = await loadConnections(memberId, key);
+      const google = conns.find((c) => c.provider === "google");
+      if (google?.refreshToken && !(await revokeToken(fetch, google.refreshToken))) {
         console.error("Deletion: Google did not confirm a calendar token revocation");
       }
     } catch (e) {
@@ -33,8 +34,8 @@ export async function revokeCalendarTokens(memberIds: string[]): Promise<void> {
 export async function prepareCalendarRevocation(memberId: string): Promise<() => Promise<void>> {
   const key = readTokenKey();
   if (!key) return async () => {};
-  const conn = await loadConnection(memberId, key).catch(() => null);
-  const token = conn?.refreshToken;
+  const conns = await loadConnections(memberId, key).catch(() => []);
+  const token = conns.find((c) => c.provider === "google")?.refreshToken;
   if (!token) return async () => {};
   return async () => {
     if (!(await revokeToken(fetch, token))) console.error("Deletion: Google did not confirm a calendar token revocation");

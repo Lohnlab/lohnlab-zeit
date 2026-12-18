@@ -3,9 +3,9 @@
 // The default artwork is the LohnLab Zeit wordmark in public/brand (TRADEMARKS.md).
 //
 //   NEXT_PUBLIC_BRAND_NAME             product name in the top bar, sign-in page and browser tab
-//   NEXT_PUBLIC_BRAND_MARK_URL         square mark next to the name (SVG or PNG path or URL)
+//   NEXT_PUBLIC_BRAND_MARK_URL         square mark (PNG path or URL), the LohnLab icon
 //   NEXT_PUBLIC_BRAND_ICON_URL         browser tab icon
-//   NEXT_PUBLIC_BRAND_APPLE_ICON_URL   home screen icon for iOS (a 180 x 180 PNG)
+//   NEXT_PUBLIC_BRAND_APPLE_ICON_URL   home screen icon for iOS
 //   NEXT_PUBLIC_BRAND_SUPPORT_EMAIL    support address; also the reply-to address when BRAND_REPLY_TO is not set
 //   NEXT_PUBLIC_BRAND_CREDIT           "off" removes the small maker credit on the sign-in page
 //   BRAND_EMAIL_FROM                   sender of notice emails, such as "LohnLab Zeit <notices@example.com>"
@@ -35,9 +35,9 @@ export type BrandEnv = {
 
 export const DEFAULT_BRAND: Brand = {
   name: "LohnLab Zeit",
-  markUrl: "/brand/mark.svg",
-  iconUrl: "/brand/mark.svg",
-  appleIconUrl: "/brand/mark.svg",
+  markUrl: "/brand/icon.png",
+  iconUrl: "/brand/icon.png",
+  appleIconUrl: "/brand/icon.png",
   supportEmail: null,
   credit: null,
 };

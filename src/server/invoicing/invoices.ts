@@ -468,7 +468,7 @@ export async function recordPayment(c: BillingCtx, id: string, p: { amountCents:
   const demo = await refuseDemo();
   if (demo) return demo;
   if (!isUuid(id)) return fail("That invoice no longer exists.");
-  if (!Number.isSafeInteger(p.amountCents) || p.amountCents <= 0) return fail("Enter an amount over $0.");
+  if (!Number.isSafeInteger(p.amountCents) || p.amountCents <= 0) return fail("Enter an amount over 0 €.");
   if (!isIsoDate(p.paidDate)) return fail("Choose the payment date.");
   if ((p.note ?? "").length > 500) return fail("Keep the note under 500 characters.");
   const { data, error } = await c.db

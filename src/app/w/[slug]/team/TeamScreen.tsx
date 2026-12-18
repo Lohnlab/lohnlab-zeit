@@ -21,7 +21,7 @@ import type { MissingTimeRow } from "@/server/reports/capacity";
 import { Dialog } from "@/ui/Dialog";
 import { EmptyState } from "@/ui/EmptyState";
 import { HelpButton, HelpTextLink } from "@/app/help/HelpLink";
-import { Field, Input } from "@/ui/Field";
+import { Field, Input, MoneyInput } from "@/ui/Field";
 import { Select } from "@/ui/Select";
 import { Switch } from "@/ui/Switch";
 import { Tabs } from "@/ui/Tabs";
@@ -756,7 +756,7 @@ function RatesDialog({ slug, row, rates, seesCost, onClose }: { slug: string; ro
               </Field>
             ) : null}
             <Field label="Betrag pro Stunde">
-              <Input value={amount} onChange={(e) => setAmount(e.target.value)} inputMode="decimal" placeholder="0,00 €" data-autofocus />
+              <MoneyInput value={amount} onChange={setAmount} placeholder="0,00" data-autofocus />
             </Field>
           </div>
           <Field label="Gültig ab">

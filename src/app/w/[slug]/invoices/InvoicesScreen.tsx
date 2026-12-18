@@ -88,7 +88,7 @@ export function InvoicesScreen({
   const router = useRouter();
   const [view, setView] = useUrlState({ view: "invoices", state: "all", client: "", period: "all", q: "" });
   const tab = canEdit && (view.view === "uninvoiced" || view.view === "recurring") ? view.view : "invoices";
-  const currency = invoices[0]?.currency ?? "USD";
+  const currency = invoices[0]?.currency ?? "EUR";
   const money = (c: number) => formatCurrency(c, currency);
 
   const isOverdue = (i: InvoiceItem) => i.state === "open" && i.due_date < today;

@@ -49,7 +49,7 @@ export function compatibilityMarkdown(): string {
     "- Errors have Harvest's bodies, checked against the real Harvest API: a missing record is 404 with status and error; 400 and 422 have message only, such as Name can't be blank; a 401 has error and error_description. An unknown path, or a known path with another method, is a 404 HTML page (Harvest has no 405), and a body that is not JSON a 400 HTML page. No account id is 400 bad_request; an account id that is not the token's workspace is 404 No such account. in plain text. 403, 413, 429 and 500 have status, error and message. A request without User-Agent is refused with 400, as in Harvest.",
     "- A request without Bearer credentials (no Authorization header, or another scheme) is a 404 with an empty body, as in Harvest; Bearer with a bad or empty token is 401 invalid_token. A .json suffix is accepted and PUT is taken as PATCH, as in Harvest. Responses are application/json; charset=utf-8.",
     "- Still different from Harvest: a path with a trailing slash is redirected (308) to the path without it, where Harvest answers it directly. Answering it directly needs skipTrailingSlashRedirect in next.config for the whole app, not only this API.",
-    "- Money is in US dollars (currency USD). The time tracker has no invoices, estimates, expenses, client contacts, timesheet approval or time rounding.",
+    "- Money is in euros (currency EUR). The time tracker has no invoices, estimates, expenses, client contacts, timesheet approval or time rounding.",
     "",
   ];
   for (const area of AREAS) {

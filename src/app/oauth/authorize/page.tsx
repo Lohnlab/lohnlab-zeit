@@ -11,7 +11,7 @@ import type { Role } from "../../w/[slug]/settings/connect/connect";
 import { AuthorizeScreen } from "./AuthorizeScreen";
 import styles from "./authorize.module.css";
 
-export const metadata: Metadata = { title: `Connect an AI assistant | ${brand.name}`, robots: { index: false } };
+export const metadata: Metadata = { title: "KI-Assistent verbinden", robots: { index: false } };
 
 // Reads the session and the query string, so the page renders per request.
 export const instant = false;
@@ -45,21 +45,21 @@ export default async function AuthorizePage({ searchParams }: Props) {
   const query = q.toString();
 
   const parsed = parseAuthorize(q);
-  if (!parsed.ok && parsed.where === "page") return <Frame title="This connection cannot start"><p>{parsed.message}</p></Frame>;
+  if (!parsed.ok && parsed.where === "page") return <Frame title="Diese Verbindung geht so nicht"><p>{parsed.message}</p></Frame>;
   const clientId = parsed.ok ? parsed.value.clientId : parsed.clientId;
   const redirectUri = parsed.ok ? parsed.value.redirectUri : parsed.redirectUri;
   const client = await oauthService.client(clientId);
   if (!client || !redirectAllowed(client.redirectUris, redirectUri)) {
-    return <Frame title="This connection cannot start"><p>The assistant that sent you here is not registered with {brand.name}, or its return address changed. Start again from your assistant.</p></Frame>;
+    return <Frame title="Diese Verbindung geht so nicht"><p>Der Assistent, der dich hierher geschickt hat, ist bei {brand.name} nicht registriert, oder die Rückadresse hat sich geändert. Starte erneut in deinem Assistenten.</p></Frame>;
   }
   // A request with an error is shown here and not sent on: anyone can register an assistant, so an
   // automatic redirect would let a link to this app forward a person to any website.
-  if (!parsed.ok) return <Frame title="This connection cannot start"><p>The assistant sent a request that cannot be used: {parsed.description} Start again from your assistant.</p></Frame>;
+  if (!parsed.ok) return <Frame title="Diese Verbindung geht so nicht"><p>Der Assistent hat eine Anfrage geschickt, die sich nicht verwenden lässt: {parsed.description} Starte erneut in deinem Assistenten.</p></Frame>;
 
   const session = await getSession();
   if (!session || session.demo) redirect(`/sign-in?next=${encodeURIComponent(`${AUTHORIZE_PATH}?${query}`)}`);
   if (session.memberships.length === 0) {
-    return <Frame title="Connect an AI assistant"><p>{session.email} is not in a workspace yet, so there is nothing to connect. Ask an owner for an invitation.</p></Frame>;
+    return <Frame title="KI-Assistent verbinden"><p>{session.email} ist noch in keinem Arbeitsbereich, deshalb gibt es nichts zu verbinden. Bitte eine Person mit Eigentümerrolle um eine Einladung.</p></Frame>;
   }
 
   const workspaces = session.memberships.map((m) => ({ slug: m.slug, name: m.name, role: m.role, canRates: scopeAllowed(m.role as Role, "rates:read") }));
@@ -67,13 +67,13 @@ export default async function AuthorizePage({ searchParams }: Props) {
   // name is what the assistant called itself when it registered, and is shown as that.
   const from = redirectLabel(redirectUri);
   return (
-    <Frame title="Connect an AI assistant">
+    <Frame title="KI-Assistent verbinden">
       <ul className={styles.facts}>
         <li>
-          This request comes from <strong>{from}</strong>, and you go back there after you allow it.
+          Diese Anfrage kommt von <strong>{from}</strong>. Nach dem Erlauben geht es dorthin zurück.
         </li>
-        <li>The assistant calls itself &ldquo;{client.name}&rdquo;. {brand.name} has not verified that name.</li>
-        <li>It reads and changes time tracking data as {session.email}, within the access you choose.</li>
+        <li>Der Assistent nennt sich &ldquo;{client.name}&rdquo;. {brand.name} hat diesen Namen nicht geprüft.</li>
+        <li>Er liest und ändert Zeiten als {session.email}, in dem Zugriff, den du auswählst.</li>
       </ul>
       <AuthorizeScreen query={query} workspaces={workspaces} denyUrl={withParams(redirectUri, { error: "access_denied", error_description: "The person canceled.", state: parsed.value.state })} />
     </Frame>

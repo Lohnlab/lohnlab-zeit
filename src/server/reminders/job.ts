@@ -17,6 +17,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { reminderDue, weekShortfall, type WeekEntry } from "@/domain/reminders";
 import { addDays } from "@/domain/zoned";
 import { emailConfig, sendEmail, type EmailConfig } from "@/server/email/send";
+import { loadWorkspaceHolidays } from "@/server/holiday-calendar";
 import { reminderEmail, weekLink } from "./email";
 
 export type ReminderWorkspace = {
@@ -209,7 +210,7 @@ export function supabaseReminderStore(db: SupabaseClient): ReminderStore {
           .gte("entry_date", from)
           .lte("entry_date", to)
           .limit(20_000),
-        db.from("workspace_holidays").select("holiday_on").eq("workspace_id", workspaceId).gte("holiday_on", from).lte("holiday_on", to),
+        loadWorkspaceHolidays(db, workspaceId, from, to),
       ]);
       type E = { member_id: string; entry_date: string; minutes: number; project: { type: string } | { type: string }[] };
       return {
@@ -217,7 +218,7 @@ export function supabaseReminderStore(db: SupabaseClient): ReminderStore {
           const project = Array.isArray(e.project) ? e.project[0] : e.project;
           return { memberId: e.member_id, date: String(e.entry_date).slice(0, 10), minutes: Number(e.minutes), timeOff: project?.type === "time_off" };
         }),
-        holidays: (must(holidays, "workspace_holidays") as { holiday_on: string }[]).map((h) => String(h.holiday_on).slice(0, 10)),
+        holidays: holidays.holidays.map((h) => h.date),
       };
     },
     async sends(workspaceId, weekStart) {

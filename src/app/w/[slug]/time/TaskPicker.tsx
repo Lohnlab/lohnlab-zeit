@@ -4,6 +4,9 @@ import { useCallback, useMemo } from "react";
 import { filterTasks, groupLabel, preselectTask, RECENT_GROUP, type TaskInfo } from "@/domain/tasks/picker";
 import type { PickerProject, PickerTask } from "@/server/time-types";
 import { Combobox, type ComboboxOption } from "@/ui/Combobox";
+import { Tooltip } from "@/ui/Tooltip";
+import styles from "./TaskPicker.module.css";
+
 
 const info = (t: PickerTask): TaskInfo => ({
   id: t.id,
@@ -81,7 +84,7 @@ export function TaskPicker({ project, value, onChange, placeholder, ...rest }: P
     },
     [tasks],
   );
-  return (
+  const field = (
     <Combobox
       {...rest}
       options={options}
@@ -96,8 +99,14 @@ export function TaskPicker({ project, value, onChange, placeholder, ...rest }: P
       details
       showGroup={false}
       disabled={!project}
-      placeholder={project ? (placeholder ?? "Aufgabe") : "Zuerst ein Projekt wählen"}
+      placeholder={placeholder ?? "Tätigkeit"}
       emptyText="Keine passende Aufgabe. Ein Wort aus der Beschreibung versuchen."
     />
+  );
+  if (project) return field;
+  return (
+    <Tooltip label="Zuerst ein Projekt wählen" side="bottom">
+      <span className={styles.locked}>{field}</span>
+    </Tooltip>
   );
 }

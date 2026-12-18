@@ -10,26 +10,29 @@ import { cleanWidths } from "@/domain/table-widths";
 import { TimerProvider } from "./timer/Timer";
 import { AssistantProvider } from "./assistant/AssistantProvider";
 import { WorkspaceFrame } from "./WorkspaceFrame";
-import { calendarEnabled } from "@/server/calendar/config";
+import { anyCalendarEnabled } from "@/server/calendar/config";
 import { DeletionBanner } from "./_deletion/DeletionBanner";
 import { installAdminEmails } from "@/server/install/admins";
 import { moduleSections } from "@/server/invoicing/nav";
 import { DemoBanner } from "./_demo/DemoBanner";
 import { DemoProvider } from "./_demo/DemoContext";
-import { ExtensionNudge } from "@/ui/ExtensionNudge";
+import { brand } from "@/brand/config";
 
 // Reads the session and the workspace slug, so the workspace frame renders per request and an
 // unknown workspace answers with a real 404.
 export const instant = false;
 
-/** The browser tab shows the workspace logo when it has one, otherwise the app icon (src/brand/config.ts). */
+/** Tab title: page, then the workspace, then the product. The icon stays the LohnLab mark. */
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
   const session = await getSession();
-  const logo = session?.memberships.find((m) => m.slug === slug)?.logoUrl;
+  const name = session?.memberships.find((m) => m.slug === slug)?.name.replaceAll("%", "").trim();
   // The public demo's pages are not for search engines.
   const robots = session?.demo ? { index: false, follow: false } : undefined;
-  return { ...(logo ? { icons: { icon: [{ url: logo }] } } : {}), ...(robots ? { robots } : {}) };
+  return {
+    ...(name ? { title: { default: name, template: `%s | ${name} | ${brand.name}` } } : {}),
+    ...(robots ? { robots } : {}),
+  };
 }
 
 export default async function WorkspaceLayout({
@@ -148,13 +151,8 @@ export default async function WorkspaceLayout({
             timezone={workspace.timezone}
             timerWindowAuto={prefs?.timer_window_auto === true}
             reminder={demo ? null : reminderFor(me, prefs?.reminder_off === true)}
-            calendarEnabled={!demo && calendarEnabled()}
-            banner={
-              <>
-                {banner}
-                {!demo ? <ExtensionNudge /> : null}
-              </>
-            }
+            calendarEnabled={!demo && anyCalendarEnabled()}
+            banner={banner}
             memberId={membership.memberId}
             installAdmin={!demo && installAdminEmails().includes(email.toLowerCase())}
             modules={modules}
@@ -170,7 +168,7 @@ export default async function WorkspaceLayout({
   );
 }
 
-const DAYS = ["Sundays", "Mondays", "Tuesdays", "Wednesdays", "Thursdays", "Fridays", "Saturdays"];
+const DAYS = ["Sonntags", "Montags", "Dienstags", "Mittwochs", "Donnerstags", "Freitags", "Samstags"];
 
 /** The account menu's timesheet reminder switch: shown when the workspace sends reminders and the person tracks time. */
 function reminderFor(
@@ -180,6 +178,6 @@ function reminderFor(
   const ws = (Array.isArray(me?.workspace) ? me?.workspace[0] : me?.workspace) as { reminder_enabled?: boolean; reminder_weekday?: number; reminder_hour?: number } | undefined;
   if (!ws?.reminder_enabled || me?.tracks_time === false) return null;
   const h = Number(ws.reminder_hour ?? 15);
-  const time = `${h % 12 === 0 ? 12 : h % 12}:00 ${h < 12 ? "AM" : "PM"}`;
-  return { on: !off, when: `${DAYS[Number(ws.reminder_weekday ?? 5)] ?? "Fridays"} at ${time}` };
+  const time = `${String(h).padStart(2, "0")}:00`;
+  return { on: !off, when: `${DAYS[Number(ws.reminder_weekday ?? 5)] ?? "Freitags"} um ${time}` };
 }

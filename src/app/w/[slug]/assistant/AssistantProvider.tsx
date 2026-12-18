@@ -195,10 +195,10 @@ export function AssistantProvider({ setup, children }: { setup: AssistantSetup; 
       return { status: "refused", error: res.error };
     }
     broadcastTimer([res.entry]);
-    const label = setupRef.current.labels.projects[res.entry.projectId];
+    const label = res.entry.projectId ? setupRef.current.labels.projects[res.entry.projectId] : undefined;
     return {
       status: "done",
-      summary: `Stopped the timer and logged ${formatDuration(res.entry.minutes)} to ${label ? `${label.clientName} / ${label.name}` : "the project"} on ${DAY.format(new Date(`${res.entry.entryDate}T00:00:00Z`))}.`,
+      summary: `Stopped the timer and logged ${formatDuration(res.entry.minutes)} to ${label ? `${label.clientName} / ${label.name}` : "Ohne Projekt"} on ${DAY.format(new Date(`${res.entry.entryDate}T00:00:00Z`))}.`,
       entryIds: [res.entry.id],
     };
   }

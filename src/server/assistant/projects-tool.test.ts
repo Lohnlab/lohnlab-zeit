@@ -71,15 +71,15 @@ describe("projects_report", () => {
       client: "Example Client A",
       project: "Website redesign",
       type: "Fixed fee",
-      status: "Over budget",
+      status: "Über Budget",
       usedHours: "110.00",
       budgetHours: "100.00",
       budgetIsEstimate: true,
-      totalFee: "$12,000",
+      totalFee: "12.000,00\u00a0€",
       feeSource: "total fee",
-      feePerHourWorked: "$109",
-      // $12,000 less 110 hours at $60.
-      margin: "$5,400",
+      feePerHourWorked: "109,09\u00a0€",
+      // 12.000 € less 110 hours at 60 €.
+      margin: "5.400,00\u00a0€",
     });
     expect(out.link).toBe("/w/e2e/reports/projects");
   });
@@ -89,7 +89,7 @@ describe("projects_report", () => {
     const out = (await tools.projects_report.execute!({} as never, OPTS)) as { projects: Record<string, unknown>[] };
     expect(out.projects[0]).not.toHaveProperty("margin");
     expect(out.projects[0]).not.toHaveProperty("cost");
-    expect(out.projects[0].feePerHourWorked).toBe("$109");
+    expect(out.projects[0].feePerHourWorked).toBe("109,09\u00a0€");
   });
 
   it("passes a member's refusal through", async () => {
@@ -150,8 +150,8 @@ describe("projects_report", () => {
     for await (const m of readUIMessageStream<AssistantMessage>({ stream: simulateReadableStream({ chunks, initialDelayInMs: null, chunkDelayInMs: null }) })) message = m;
     expect(message?.metadata?.agent).toBe("ask");
     expect(calls).toEqual([[]]);
-    // The tool result the model read says Over budget and carries no margin for an admin.
-    expect(toolResult).toContain("Over budget");
+    // The tool result the model read says Über Budget and carries no margin for an admin.
+    expect(toolResult).toContain("Über Budget");
     expect(toolResult).not.toContain("margin");
   });
 });

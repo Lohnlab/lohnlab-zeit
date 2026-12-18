@@ -4,6 +4,7 @@ import { NextResponse, type NextRequest } from "next/server";
 import { afterSignIn } from "@/lib/auth/after-sign-in";
 import { authOrigin } from "@/lib/auth/request-origin";
 import { DEMO_COOKIE } from "@/lib/demo/token";
+import { AUTH_COOKIE_ENCODE } from "@/lib/supabase/auth-cookies";
 import { supabasePublishableKey, supabaseUrl } from "@/lib/supabase/env";
 
 const EMAIL_OTP_TYPES = new Set<EmailOtpType>(["recovery", "signup", "invite", "magiclink", "email", "email_change"]);
@@ -35,6 +36,7 @@ export async function GET(request: NextRequest) {
   const pendingCookies: { name: string; value: string; options: CookieOptions }[] = [];
   const supabase = createServerClient(supabaseUrl(), supabasePublishableKey(), {
     cookies: {
+      encode: AUTH_COOKIE_ENCODE,
       getAll() {
         return request.cookies.getAll();
       },
@@ -51,7 +53,15 @@ export async function GET(request: NextRequest) {
     ? await supabase.auth.exchangeCodeForSession(code)
     : await supabase.auth.verifyOtp({ token_hash: tokenHash!, type: type! });
 
-  if (authResult.error || !authResult.data.user) return fail("callback");
+  if (authResult.error || !authResult.data.user || !authResult.data.session) return fail("callback");
+
+  // Microsoft puts its own tokens on the session. They make the login cookie so large that the
+  // browser drops a piece on the next reload and the person is signed out. The app only needs
+  // the Supabase access and refresh token.
+  const session = authResult.data.session;
+  if (session.provider_token || session.provider_refresh_token) {
+    await supabase.auth.setSession({ access_token: session.access_token, refresh_token: session.refresh_token });
+  }
 
   const destination = await afterSignIn(supabase, authResult.data.user.id, next);
   const response = NextResponse.redirect(new URL(destination, origin));

@@ -17,7 +17,7 @@ export function StartForm() {
 
   return (
     <form action={action} className={styles.form}>
-      <Field label="Name des Workspace">
+      <Field label="Name">
         <Input
           name="name"
           required
@@ -45,7 +45,7 @@ export function StartForm() {
         />
       </Field>
       <Button type="submit" variant="primary" className={styles.wide} loading={pending}>
-        {pending ? "Wird angelegt…" : "Workspace anlegen"}
+        {pending ? "Wird angelegt…" : "Arbeitsbereich anlegen"}
       </Button>
       {state.error ? (
         <p role="alert" className={styles.error}>

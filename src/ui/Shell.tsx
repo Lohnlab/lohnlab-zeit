@@ -2,25 +2,38 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useId, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  ViewTransition,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from "react";
 import { LOHNLAB_IMPRINT_URL, LOHNLAB_PRIVACY_URL } from "@/brand/links";
 import { SourceCodeLink } from "@/brand/source";
 import { Wordmark } from "@/brand/wordmark";
+import { HeaderSlotAnchor } from "@/ui/HeaderSlot";
 import { useT } from "@/i18n/client/i18n-provider";
 import type { MessageKey } from "@/i18n/catalog";
 import {
   IconAdd,
   IconCheck,
-  IconChevronDown,
   IconChevronsUpDown,
   IconClients,
   IconDocs,
   IconEstimates,
   IconExpenses,
-  IconFeatures,
   IconInvoices,
   IconMore,
   IconOpenExternal,
+  IconPin,
+  IconPinOff,
   IconProjects,
   IconReports,
   IconSettings,
@@ -115,9 +128,6 @@ export function navItemsFor(role: ShellRole, modules: ModuleSection[] = []): She
   return NAV.filter((i) => RANK[role] >= RANK[i.minRole] && (!i.module || modules.includes(i.section as ModuleSection))).map((i) => i.section);
 }
 
-/** The label of the group that holds the optional modules' sections (German source). */
-export const FEATURES_LABEL = "Weitere Funktionen";
-
 /**
  * The entries of the "Other Features" group: the modules this person sees and, for owners and
  * admins, the modules that are off, which link to Settings where they are turned on. Empty means
@@ -169,55 +179,70 @@ export function Shell({
   const features = featureItemsFor(role, modules);
   const mainItems = items.filter((i) => !i.module);
   const featureAfter = mainItems.filter((i) => i.section !== "settings").at(-1)?.section;
-  const activeIsFeature = features.some((f) => f.section === active);
-  const [featuresOpen, setFeaturesOpen] = useState(false);
-  const featuresId = useId();
-  const featuresShown = featuresOpen || activeIsFeature;
+  const moreActive = Boolean(active && bottom.more.includes(active));
+  const phoneNav = usePhoneNav();
+  const navLayout = useNavLayout(phoneNav);
+  const navListRef = useRef<HTMLUListElement>(null);
+  const bottomBarRef = useRef<HTMLElement>(null);
+  const navPill = useSlidingPill(navListRef, active, !phoneNav, navLayout.expanded);
+  const bottomPill = useSlidingPill(bottomBarRef, active, phoneNav);
   const labelOf = (item: NavItem) => t(item.labelKey);
-  const group = features.length ? (
-    <li key="features">
-      <button
-        type="button"
-        className={styles.navLink}
-        data-group=""
-        aria-expanded={featuresShown}
-        aria-controls={featuresId}
-        onClick={() => setFeaturesOpen(!featuresShown)}
-      >
-        <IconFeatures className={styles.icon} />
-        <span>{t("nav.otherFeatures")}</span>
-        <IconChevronDown className={styles.groupChevron} />
-      </button>
-      <ul id={featuresId} className={styles.navSub} hidden={!featuresShown}>
-        {features.map((f) => {
-          const item = NAV.find((i) => i.section === f.section)!;
-          return (
-            <li key={f.section}>
-              <Link
-                href={f.on ? `${base}/${f.section}` : `${base}/settings#modules`}
-                className={styles.navLink}
-                aria-current={f.on && active === f.section ? "page" : undefined}
-                aria-label={f.on ? undefined : `${labelOf(item)}, aus. In den Einstellungen einschalten`}
-              >
-                {item.icon}
-                <span>{labelOf(item)}</span>
-                {f.on ? null : <span className={styles.offTag}>Aus</span>}
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </li>
-  ) : null;
+  const featureLinks = features.map((f) => {
+    const item = NAV.find((i) => i.section === f.section)!;
+    const on = f.on && active === f.section;
+    const label = labelOf(item);
+    return (
+      <li key={f.section}>
+        <NavItemLink
+          href={f.on ? `${base}/${f.section}` : `${base}/settings#modules`}
+          label={label}
+          current={on}
+          collapsed={!navLayout.expanded}
+          ariaLabel={f.on ? undefined : `${label}, aus. In den Einstellungen einschalten`}
+        >
+          {item.icon}
+          <span className={styles.navLabel}>{label}</span>
+          {f.on ? null : <span className={styles.offTag}>Aus</span>}
+        </NavItemLink>
+      </li>
+    );
+  });
+
+  const pinLabel = navLayout.pinned ? "Menü lösen" : "Menü fixieren";
+
+  // Touch has no mouseleave: a tap outside the overlay closes the hover-expanded rail.
+  useEffect(() => {
+    if (navLayout.pinned || !navLayout.expanded || phoneNav) return;
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element | null;
+      if (target?.closest(`.${styles.nav}`)) return;
+      navLayout.hoverClose();
+    };
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [navLayout.pinned, navLayout.expanded, navLayout.hoverClose, phoneNav]);
 
   return (
-    <div className={styles.app} data-aside={aside && asideOpen ? "" : undefined}>
+    <div
+      className={styles.app}
+      data-aside={aside && asideOpen ? "" : undefined}
+      data-nav-expanded={navLayout.expanded ? "" : undefined}
+      data-nav-pinned={navLayout.pinned ? "" : undefined}
+      data-nav-overlay={navLayout.expanded && !navLayout.pinned ? "" : undefined}
+      data-nav-animate={navLayout.animate ? "" : undefined}
+      style={
+        {
+          "--nav-reserved": `${navLayout.reservedWidth}px`,
+          "--nav-current": `${navLayout.width}px`,
+        } as CSSProperties
+      }
+    >
       <div className={styles.ground} aria-hidden="true">
         <span className={styles.shapeA} />
         <span className={styles.shapeB} />
       </div>
 
-      <header className={styles.topBar}>
+      <header className={styles.topBar} style={{ viewTransitionName: "shell-top" }}>
         <div className={styles.topStart}>
           <Link href={`${base}/time`} className={styles.brand} aria-label={`${brand.name}, ${t("nav.time")}`}>
             <Wordmark height={32} label={false} />
@@ -263,6 +288,7 @@ export function Shell({
               </Link>
             ) : null}
           </Menu>
+          <HeaderSlotAnchor className={styles.personSlot} />
         </div>
 
         {timer ? <div className={styles.timer}>{timer}</div> : null}
@@ -309,43 +335,85 @@ export function Shell({
         </div>
       </header>
 
-      <nav className={styles.nav} aria-label={t("nav.mainNavigation")}>
-        <ul className={styles.navList}>
-          {mainItems.flatMap((item) => [
-            <li key={item.section}>
-              <Link
-                href={`${base}/${item.section}`}
-                className={styles.navLink}
-                aria-current={active === item.section ? "page" : undefined}
+      <div className={styles.navSlot}>
+        <nav
+          className={styles.nav}
+          aria-label={t("nav.mainNavigation")}
+          onMouseEnter={navLayout.hoverOpen}
+          onMouseLeave={navLayout.hoverClose}
+        >
+          <ul className={styles.navList} ref={navListRef}>
+            <SlidingPill state={navPill} />
+            {mainItems.flatMap((item) => {
+              const label = labelOf(item);
+              const current = active === item.section;
+              return [
+                <li key={item.section}>
+                  <NavItemLink
+                    href={`${base}/${item.section}`}
+                    label={label}
+                    current={current}
+                    collapsed={!navLayout.expanded}
+                  >
+                    {item.icon}
+                    <span className={styles.navLabel}>{label}</span>
+                  </NavItemLink>
+                </li>,
+                item.section === featureAfter ? featureLinks : null,
+              ];
+            })}
+          </ul>
+          <div className={styles.navFoot}>
+            <DocsMenu align="start" up iconOnly={!navLayout.expanded} />
+            {navLayout.expanded ? (
+              <button
+                type="button"
+                className={styles.pinButton}
+                aria-label={pinLabel}
+                aria-pressed={navLayout.pinned}
+                title={pinLabel}
+                onClick={navLayout.togglePinned}
               >
-                {item.icon}
-                <span>{labelOf(item)}</span>
-              </Link>
-            </li>,
-            item.section === featureAfter ? group : null,
-          ])}
-        </ul>
-        <div className={styles.navFoot}>
-          <DocsMenu align="start" up />
-        </div>
-      </nav>
+                {navLayout.pinned ? <IconPinOff /> : <IconPin />}
+              </button>
+            ) : null}
+          </div>
+        </nav>
+      </div>
 
       <main className={styles.main}>
         <div className={styles.content}>
-          {banner}
-          {children}
+          <ViewTransition
+            key={active ?? pathname ?? "content"}
+            name="workspace-content"
+            share="page-fade"
+            enter="page-fade"
+            exit="page-fade"
+            default="none"
+          >
+            <div className={styles.page}>
+              {banner}
+              {children}
+            </div>
+          </ViewTransition>
         </div>
       </main>
 
-      {aside && asideOpen ? <div className={styles.aside}>{aside}</div> : null}
+      {aside && asideOpen ? (
+        <div className={styles.aside} style={{ viewTransitionName: "shell-aside" }}>
+          {aside}
+        </div>
+      ) : null}
 
-      <nav className={styles.bottomBar} aria-label={t("nav.mainNavigation")}>
+      <nav ref={bottomBarRef} className={styles.bottomBar} aria-label={t("nav.mainNavigation")}>
+        <SlidingPill state={bottomPill} />
         {items.filter((i) => bottom.bar.includes(i.section)).map((item) => (
           <Link
             key={item.section}
             href={`${base}/${item.section}`}
             className={styles.bottomLink}
             aria-current={active === item.section ? "page" : undefined}
+            data-nav-active={active === item.section ? "" : undefined}
           >
             {item.icon}
             <span>{labelOf(item)}</span>
@@ -357,6 +425,7 @@ export function Shell({
             up
             label="Mehr"
             triggerClass={styles.bottomLink}
+            triggerCurrent={moreActive}
             trigger={
               <>
                 <IconMore className={styles.icon} />
@@ -366,12 +435,7 @@ export function Shell({
           >
             {items
               .filter((i) => bottom.more.includes(i.section))
-              .flatMap((item, index, list) => [
-                item.module && !list[index - 1]?.module ? (
-                  <div key="features-heading" className={styles.menuHeading}>
-                    {t("nav.otherFeatures")}
-                  </div>
-                ) : null,
+              .flatMap((item) => [
                 <Link
                   key={item.section}
                   href={`${base}/${item.section}`}
@@ -391,8 +455,219 @@ export function Shell({
   );
 }
 
+type PillRect = { x: number; y: number; width: number; height: number };
+type PillState = { rect: PillRect | null; animate: boolean };
+
+/**
+ * Tracks the active nav control and returns a rect for one sliding pill.
+ * Enabled only for the visible nav (side list or phone bottom bar).
+ */
+function useSlidingPill(
+  containerRef: RefObject<HTMLElement | null>,
+  active: ShellSection | undefined,
+  enabled: boolean,
+  /** Remeasure when the side nav expands or collapses. */
+  layoutKey?: boolean,
+): PillState {
+  const [rect, setRect] = useState<PillRect | null>(null);
+  const [animate, setAnimate] = useState(false);
+
+  const measure = useCallback(() => {
+    const root = containerRef.current;
+    if (!root || !enabled || !active) {
+      setRect(null);
+      return;
+    }
+    const el = root.querySelector<HTMLElement>("[data-nav-active]");
+    if (!el) {
+      setRect(null);
+      return;
+    }
+    const rootBox = root.getBoundingClientRect();
+    const box = el.getBoundingClientRect();
+    setRect({
+      x: box.left - rootBox.left + root.scrollLeft,
+      y: box.top - rootBox.top + root.scrollTop,
+      width: box.width,
+      height: box.height,
+    });
+  }, [active, containerRef, enabled]);
+
+  useLayoutEffect(() => {
+    measure();
+    const id = requestAnimationFrame(() => setAnimate(true));
+    const root = containerRef.current;
+    if (!root || !enabled) return () => cancelAnimationFrame(id);
+    const ro = new ResizeObserver(measure);
+    ro.observe(root);
+    for (const node of root.querySelectorAll("a, button")) ro.observe(node);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(id);
+      ro.disconnect();
+      window.removeEventListener("resize", measure);
+    };
+  }, [active, containerRef, enabled, layoutKey, measure]);
+
+  return { rect, animate };
+}
+
+function NavItemLink({
+  href,
+  label,
+  current,
+  collapsed,
+  ariaLabel,
+  children,
+}: {
+  href: string;
+  label: string;
+  current: boolean;
+  collapsed: boolean;
+  ariaLabel?: string;
+  children: ReactNode;
+}) {
+  const link = (
+    <Link
+      href={href}
+      className={styles.navLink}
+      aria-current={current ? "page" : undefined}
+      data-nav-active={current ? "" : undefined}
+      aria-label={ariaLabel ?? (collapsed ? label : undefined)}
+    >
+      {children}
+    </Link>
+  );
+  if (!collapsed) return link;
+  return (
+    <Tooltip label={label} side="bottom">
+      {link}
+    </Tooltip>
+  );
+}
+
+const NAV_PIN_KEY = "lohnlab-zeit-nav-pinned-v1";
+/** Icon rail only in a narrow window. A normal laptop, including a MacBook Pro, keeps the labels. */
+const NAV_COMPACT_QUERY = "(min-width: 768px) and (max-width: 1279px)";
+const NAV_WIDTH_EXPANDED = 216;
+const NAV_WIDTH_COLLAPSED = 56;
+
+function readNavPinned(): boolean | null {
+  try {
+    const stored = localStorage.getItem(NAV_PIN_KEY);
+    return stored === null ? null : stored === "1";
+  } catch {
+    return null;
+  }
+}
+
+function writeNavPinned(pinned: boolean) {
+  try {
+    localStorage.setItem(NAV_PIN_KEY, pinned ? "1" : "0");
+  } catch {
+    /* Session-only if storage is blocked. */
+  }
+}
+
+/**
+ * Side nav collapse, like LohnLab Cockpit: icon rail by default on compact
+ * widths, expand on hover, pin to keep it open and reserve space.
+ */
+function useNavLayout(phoneNav: boolean) {
+  const compact = useSyncExternalStore(
+    (onChange) => {
+      const mq = window.matchMedia(NAV_COMPACT_QUERY);
+      mq.addEventListener("change", onChange);
+      return () => mq.removeEventListener("change", onChange);
+    },
+    () => window.matchMedia(NAV_COMPACT_QUERY).matches,
+    () => true,
+  );
+  const [storedPinned, setStoredPinned] = useState<boolean | null>(null);
+  const [hydrated, setHydrated] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [animate, setAnimate] = useState(false);
+
+  useEffect(() => {
+    setStoredPinned(readNavPinned());
+    setHydrated(true);
+    const id = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
+    return () => cancelAnimationFrame(id);
+  }, []);
+
+  useEffect(() => {
+    setHovered(false);
+  }, [compact, phoneNav]);
+
+  const pinned = phoneNav ? false : (storedPinned ?? (!compact && hydrated));
+  const expanded = !phoneNav && (pinned || hovered);
+  const width = expanded ? NAV_WIDTH_EXPANDED : NAV_WIDTH_COLLAPSED;
+  const reservedWidth = phoneNav ? 0 : pinned ? NAV_WIDTH_EXPANDED : NAV_WIDTH_COLLAPSED;
+
+  const togglePinned = useCallback(() => {
+    const next = !pinned;
+    setStoredPinned(next);
+    writeNavPinned(next);
+  }, [pinned]);
+
+  const hoverOpen = useCallback(() => {
+    if (!phoneNav) setHovered(true);
+  }, [phoneNav]);
+  const hoverClose = useCallback(() => setHovered(false), []);
+
+  return {
+    expanded,
+    pinned,
+    width,
+    reservedWidth,
+    animate: animate && !phoneNav,
+    togglePinned,
+    hoverOpen,
+    hoverClose,
+  };
+}
+
+function SlidingPill({ state }: { state: PillState }) {
+  if (!state.rect) return null;
+  const { x, y, width, height } = state.rect;
+  const style = {
+    width,
+    height,
+    transform: `translate3d(${x}px, ${y}px, 0)`,
+    transition: state.animate
+      ? "transform var(--duration-nav) var(--ease), width var(--duration-nav) var(--ease), height var(--duration-nav) var(--ease)"
+      : "none",
+    viewTransitionName: "shell-nav-pill",
+  } satisfies CSSProperties;
+  return <span className={styles.navPill} style={style} aria-hidden="true" />;
+}
+
+const phoneNavQuery = "(max-width: 767px)";
+const subscribePhoneNav = (onStoreChange: () => void) => {
+  const mq = window.matchMedia(phoneNavQuery);
+  mq.addEventListener("change", onStoreChange);
+  return () => mq.removeEventListener("change", onStoreChange);
+};
+
+/** Matches the Shell CSS phone breakpoint where the bottom bar replaces the side nav. */
+function usePhoneNav() {
+  return useSyncExternalStore(
+    subscribePhoneNav,
+    () => window.matchMedia(phoneNavQuery).matches,
+    () => false,
+  );
+}
+
 /** Docs: the guides and the API docs, at the foot of the navigation and, on phones, in the top bar. */
-function DocsMenu({ align, up = false, iconOnly = false }: { align: "start" | "end"; up?: boolean; iconOnly?: boolean }) {
+function DocsMenu({
+  align,
+  up = false,
+  iconOnly = false,
+}: {
+  align: "start" | "end";
+  up?: boolean;
+  iconOnly?: boolean;
+}) {
   const t = useT();
   return (
     <Menu
@@ -404,7 +679,7 @@ function DocsMenu({ align, up = false, iconOnly = false }: { align: "start" | "e
       trigger={
         <>
           <IconDocs className={styles.icon} />
-          {iconOnly ? null : <span>{t("nav.docs")}</span>}
+          {iconOnly ? null : <span className={styles.navLabel}>{t("nav.docs")}</span>}
         </>
       }
     >
@@ -425,6 +700,7 @@ function Menu({
   align,
   up = false,
   tooltip = false,
+  triggerCurrent = false,
   children,
 }: {
   label: string;
@@ -435,6 +711,8 @@ function Menu({
   up?: boolean;
   /** Shows the label as a tooltip, for an icon-only trigger. */
   tooltip?: boolean;
+  /** Marks the trigger as the current page (phone More when the section is in that menu). */
+  triggerCurrent?: boolean;
   children: ReactNode;
 }) {
   const [open, setOpen] = useState(false);
@@ -479,6 +757,8 @@ function Menu({
       aria-expanded={open}
       aria-controls={open ? menuId : undefined}
       aria-label={label}
+      aria-current={triggerCurrent ? "page" : undefined}
+      data-nav-active={triggerCurrent ? "" : undefined}
       onClick={() => setOpen((o) => !o)}
     >
       {trigger}

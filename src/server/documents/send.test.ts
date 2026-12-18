@@ -9,7 +9,7 @@ import type { DocumentPayload } from "./payload";
 
 const payload: DocumentPayload = {
   kind: "invoice", id: "inv", number: "1042", purchase_order: "", subject: "", notes: "", issue_date: "2026-11-01",
-  due_date: "2026-12-01", currency: "USD", tax_percent: null, tax2_percent: null, discount_percent: null,
+  due_date: "2026-12-01", currency: "EUR", tax_percent: null, tax2_percent: null, discount_percent: null,
   subtotal_cents: 150_000, discount_cents: 0, tax_cents: 0, tax2_cents: 0, total_cents: 150_000, paid_cents: 0, due_cents: 150_000,
   state: "draft", sent_at: null, token: "a".repeat(64), lines: [],
   workspace: { id: "w", name: "Studio <b>Bold</b>", logo_path: null }, settings: null, client: { id: "c", name: "Client & Co", logo_path: null },
@@ -81,7 +81,7 @@ describe("sending documents (dry run)", () => {
   it("builds the link from the given origin and escapes the HTML", () => {
     const v = templateValues(payload, "https://app.example.com/");
     expect(v.link).toBe(`https://app.example.com/invoice/${"a".repeat(64)}`);
-    expect(v.amount).toBe("$1,500.00");
+    expect(v.amount).toBe("1.500,00\u00a0€");
     expect(documentHtml(`See ${v.link}\n"quoted" & <tag>`, v.link)).toContain("&quot;quoted&quot; &amp; &lt;tag&gt;");
   });
 });

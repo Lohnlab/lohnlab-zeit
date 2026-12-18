@@ -3,7 +3,7 @@
   flex-direction: column;
   gap: 12px;
   padding: 16px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--line);
   border-radius: 12px;
   background: var(--surface);
 }
@@ -12,7 +12,7 @@
   margin: 0;
   font-size: 13px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .row {
@@ -23,14 +23,14 @@
   padding: 12px;
   border: 0;
   border-radius: 10px;
-  background: var(--canvas);
-  color: inherit;
+  background: var(--bg);
+  color: var(--text);
   cursor: pointer;
   text-align: start;
 }
 
 .row:hover {
-  background: var(--hover);
+  background: var(--bg-hover);
 }
 
 .flag {
@@ -41,7 +41,8 @@
   height: 24px;
   padding: 0 6px;
   border-radius: 4px;
-  background: var(--border);
+  background: var(--bg-active);
+  color: var(--text);
   font-size: 11px;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -67,7 +68,7 @@
 .hint {
   margin: 0;
   font-size: 12px;
-  color: var(--muted);
+  color: var(--text-muted);
   line-height: 1.4;
 }
 
@@ -88,7 +89,7 @@
 }
 
 .option:hover {
-  background: var(--hover);
+  background: var(--bg-hover);
 }
 
 .group {
@@ -98,14 +99,14 @@
 .groupTitle {
   font-size: 12px;
   font-weight: 600;
-  color: var(--muted);
+  color: var(--text-muted);
   margin-bottom: 4px;
 }
 
 .badge {
   margin-inline-start: auto;
   font-size: 11px;
-  color: var(--muted);
+  color: var(--text-muted);
 }
 
 .requestLink {

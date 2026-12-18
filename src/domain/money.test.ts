@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
+  completeMoneyInput,
   formatHours,
   formatMoney,
   moneyInputValue,
@@ -7,6 +8,7 @@ import {
   parseMoney,
   parseOptionalHours,
   parseOptionalMoney,
+  sanitizeMoneyInput,
 } from "./money";
 
 describe("parseMoney", () => {
@@ -16,18 +18,24 @@ describe("parseMoney", () => {
     ["150.05", 15005],
     ["$3,000", 300000],
     ["$ 1,500.00", 150000],
+    ["3.000 €", 300000],
+    ["1.500,00 €", 150000],
+    ["€150", 15000],
+    ["150,50", 15050],
     ["0", 0],
     [".5", 50],
     ["  42 ", 4200],
     ["1,234,567.89", 123456789],
+    ["1.234", 123400],
+    ["0.50", 50],
   ])("reads %s as %i cents", (input, cents) => {
     expect(parseMoney(input)).toEqual({ ok: true, value: cents });
   });
 
-  it.each(["", "abc", "-5", "1.234", "1,50", "1,5000", "$", ".", "1e3", "10000001", "12,345,678.90"])("refuses %j", (input) => {
+  it.each(["", "abc", "-5", "1.2345", "1,5000", "$", ".", "1e3", "10000001", "12,345,678.90"])("refuses %j", (input) => {
     const result = parseMoney(input);
     expect(result.ok).toBe(false);
-    if (!result.ok) expect(result.error).toMatch(/Enter/);
+    if (!result.ok) expect(result.error).toMatch(/Euro|Betrag|Gib/);
   });
 
   it("treats an empty optional amount as none", () => {
@@ -39,20 +47,35 @@ describe("parseMoney", () => {
 
 describe("formatMoney", () => {
   it.each([
-    [15000, "$150.00"],
-    [300000, "$3,000.00"],
-    [5, "$0.05"],
-    [0, "$0.00"],
-    [123456789, "$1,234,567.89"],
-    [-2500, "-$25.00"],
+    [15000, "150,00\u00a0€"],
+    [300000, "3.000,00\u00a0€"],
+    [5, "0,05\u00a0€"],
+    [0, "0,00\u00a0€"],
+    [123456789, "1.234.567,89\u00a0€"],
+    [-2500, "-25,00\u00a0€"],
   ])("formats %i as %s", (cents, text) => {
     expect(formatMoney(cents)).toBe(text);
   });
 
   it("round-trips through the form value", () => {
-    expect(moneyInputValue(300000)).toBe("3000.00");
+    expect(moneyInputValue(300000)).toBe("3000,00");
     expect(parseMoney(moneyInputValue(300000))).toEqual({ ok: true, value: 300000 });
     expect(moneyInputValue(null)).toBe("");
+  });
+});
+
+describe("sanitizeMoneyInput and completeMoneyInput", () => {
+  it("blocks a third decimal place", () => {
+    expect(sanitizeMoneyInput("12,345")).toBe("12,34");
+    expect(sanitizeMoneyInput("12.345")).toBe("12,34");
+    expect(sanitizeMoneyInput("-12,345")).toBe("-12,34");
+  });
+
+  it("pads to two decimals on blur", () => {
+    expect(completeMoneyInput("50")).toBe("50,00");
+    expect(completeMoneyInput("50,5")).toBe("50,50");
+    expect(completeMoneyInput("")).toBe("");
+    expect(completeMoneyInput("-20")).toBe("-20,00");
   });
 });
 
@@ -86,9 +109,9 @@ describe("parseHours", () => {
 describe("formatHours", () => {
   it.each([
     [1200, "20"],
-    [450, "7.5"],
-    [470, "7.83"],
-    [60000, "1,000"],
+    [450, "7,5"],
+    [470, "7,83"],
+    [60000, "1.000"],
     [0, "0"],
   ])("formats %i minutes as %s", (minutes, text) => {
     expect(formatHours(minutes)).toBe(text);

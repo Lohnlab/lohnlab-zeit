@@ -18,6 +18,27 @@ export function weekOf(date: string, weekStartsOn: 0 | 1): string[] {
   return Array.from({ length: 7 }, (_, i) => toIso(start + i * DAY_MS));
 }
 
+/** Saturday or Sunday. The week math uses the UTC weekday of the ISO date. */
+export function isWeekend(date: string): boolean {
+  const dow = new Date(parseIso(date)).getUTCDay();
+  return dow === 0 || dow === 6;
+}
+
+/** Monday to Friday, in the order of the week they came from. */
+export function workdaysOf(days: string[]): string[] {
+  return days.filter((d) => !isWeekend(d));
+}
+
+/** ISO calendar week (KW). Week 1 holds the first Thursday of the year. */
+export function calendarWeek(date: string): number {
+  const ms = parseIso(date);
+  const dow = new Date(ms).getUTCDay() || 7;
+  const thursday = ms + (4 - dow) * DAY_MS;
+  const year = new Date(thursday).getUTCFullYear();
+  const jan1 = Date.UTC(year, 0, 1);
+  return Math.floor((thursday - jan1) / DAY_MS / 7) + 1;
+}
+
 export function todayIn(timezone: string, now: Date = new Date()): string {
   const parts = new Intl.DateTimeFormat("de-DE", {
     timeZone: timezone,

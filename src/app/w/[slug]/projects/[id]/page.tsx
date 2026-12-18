@@ -17,7 +17,7 @@ import { costVisibleTo } from "@/domain/reports/cost";
 import { canSeeProjectFees } from "@/domain/projects/fees";
 import { loadProjectFees } from "@/server/project-fees";
 
-export const metadata: Metadata = { title: "Project" };
+export const metadata: Metadata = { title: "Projekt" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

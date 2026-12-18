@@ -17,20 +17,20 @@ describe("describeBudgetChange", () => {
   it("says what the first row set", () => {
     expect(describeBudgetChange(null, row({ budgetSource: "estimated" }), "Total fee")).toEqual([
       "Hours budget set to 80 hours, estimated from the fee.",
-      "Total fee set to $12,000.",
-      "Start date set to January 4, 2027.",
-      "End date set to March 31, 2027.",
+      "Total fee set to 12.000\u00a0€.",
+      "Start date set to 4. Januar 2027.",
+      "End date set to 31. März 2027.",
     ]);
   });
 
   it("names a raise, a lowered budget, a moved date and a removed cap", () => {
     expect(describeBudgetChange(row({}), row({ budgetMinutes: 6600, endsOn: "2027-04-15" }), "Total fee")).toEqual([
       "Hours budget raised from 80 to 110 hours.",
-      "End date moved from March 31, 2027 to April 15, 2027.",
+      "End date moved from 31. März 2027 to 15. April 2027.",
     ]);
     expect(describeBudgetChange(row({}), row({ budgetMinutes: 3000, budgetCents: null }), "Cap")).toEqual([
       "Hours budget lowered from 80 to 50 hours.",
-      "Cap of $12,000 removed.",
+      "Cap of 12.000\u00a0€ removed.",
     ]);
   });
 

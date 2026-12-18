@@ -21,6 +21,7 @@ function ev(id: string, start: string, end: string, patch: Partial<CachedEvent> 
     attendeeDomains: ["client-a.example"],
     organizerEmail: null,
     responseStatus: "accepted",
+    meeting: null,
     updatedAt: "2026-11-20T12:00:00.000Z",
     ...patch,
   };

@@ -41,6 +41,7 @@ export async function GET(request: NextRequest) {
     .from("calendar_connections")
     .select("google_email, needs_reconnect")
     .eq("member_id", membership.memberId)
+    .eq("provider", "google")
     .maybeSingle<{ google_email: string | null; needs_reconnect: boolean }>();
   const listCalendars = request.nextUrl.searchParams.get("calendars") === "1";
 

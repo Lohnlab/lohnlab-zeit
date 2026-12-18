@@ -3,7 +3,7 @@ import { loadLinkScreen } from "@/server/asana/actions";
 import { pageAccess } from "../../../_manage/access";
 import { LinkProjectsScreen } from "./LinkProjectsScreen";
 
-export const metadata: Metadata = { title: "Link projects" };
+export const metadata: Metadata = { title: "Projekte verknüpfen" };
 
 // Reads the session, so the page renders per request.
 export const instant = false;

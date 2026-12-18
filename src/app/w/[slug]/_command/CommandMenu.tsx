@@ -243,7 +243,7 @@ function CommandMenu({
   const timeOff = projects.find((p) => p.type === "time_off");
   const actions: Item[] = useMemo(() => {
     const list: Item[] = [
-      { key: "a:entry", kind: "action", id: "entry", label: "Neuer Eintrag", icon: <IconTime size={16} />, run: () => go(`${base}/time?new=1`) },
+      { key: "a:entry", kind: "action", id: "entry", label: "Zeit erfassen", icon: <IconTime size={16} />, run: () => go(`${base}/time?new=1`) },
     ];
     if (manager) {
       list.push(
@@ -265,21 +265,13 @@ function CommandMenu({
         key: "a:timer",
         kind: "action",
         id: "timer",
-        label: timer?.timer ? "Timer stoppen" : "Timer starten",
+        label: timer?.timer ? "Timer stoppen" : "Aufnehmen",
         icon: <IconPlay size={16} />,
         run: () => {
           onClose();
           if (!timer) return;
           if (timer.timer) timer.stop();
-          else if (timer.quick?.projectId) timer.startQuick();
-          else if (timer.draft.projectId && timer.draft.taskId) timer.start();
-          else
-            window.setTimeout(() => {
-              // Nothing chosen yet: the top bar's timer takes focus on its project field, or opens on a narrow screen.
-              const field = document.querySelector<HTMLInputElement>('form[aria-label="Timer"] input[aria-label="Projekt"]');
-              if (field && field.offsetParent !== null) field.focus();
-              else document.querySelector<HTMLElement>('[aria-label="Timer starten"]')?.click();
-            }, 0);
+          else timer.openStart();
         },
       },
       { key: "a:assistant", kind: "action", id: "assistant", label: "Assistent öffnen", icon: <IconAssistant size={16} />, run: () => (onClose(), assistant?.setOpen(true)) },

@@ -140,6 +140,7 @@ export async function loadPicker(
   const lastTask = new Map<string, string>();
   const usage = new Map<string, Map<string, { taskId: string; minutes: number; lastDate: string }>>();
   for (const e of usageResult.data ?? []) {
+    if (!e.project_id || !e.task_id) continue;
     if (!lastTask.has(e.project_id)) lastTask.set(e.project_id, e.task_id);
     if (e.entry_date < recentFrom) continue;
     const byTask = usage.get(e.project_id) ?? new Map();
@@ -215,8 +216,8 @@ export const ENTRY_COLUMNS =
 export type EntryRow = {
   id: string;
   member_id: string;
-  project_id: string;
-  task_id: string;
+  project_id: string | null;
+  task_id: string | null;
   entry_date: string;
   minutes: number;
   note: string;
