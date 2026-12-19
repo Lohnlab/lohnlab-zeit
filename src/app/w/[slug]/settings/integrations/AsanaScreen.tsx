@@ -54,9 +54,9 @@ export function AsanaScreen({ slug, initial }: { slug: string; initial: AsanaSta
 
   return (
     <div className={styles.page}>
-      <Link href={`/w/${slug}/settings`} className={styles.back}>
+      <Link href={`/w/${slug}/connectors`} className={styles.back}>
         <IconBack size={14} />
-        Settings
+        Konnektoren
       </Link>
       <div className={styles.head}>
         <div className={styles.titleBlock}>

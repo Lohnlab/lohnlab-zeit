@@ -15,6 +15,7 @@ import {
   asanaEnabled,
   deleteAsanaConnection,
   loadAsanaConnection,
+  loadAsanaConnectorMeta,
   saveAsanaConnection,
   setEstimateField,
   writeProjectTasks,
@@ -37,7 +38,44 @@ export type AsanaStatus = {
   cachedTasks: number;
 };
 
-const NOT_CONNECTED = "Asana is not connected. An owner or admin connects it in Settings, Integrations.";
+const NOT_CONNECTED = "Asana is not connected. An owner or admin connects it on Konnektoren.";
+
+export type AsanaConnectorStatus = {
+  enabled: boolean;
+  connected: boolean;
+  workspaceName: string | null;
+  connectedAt: string | null;
+  lastError: string | null;
+  linkedProjects: number;
+};
+
+/** Workspace Asana status for Konnektoren. Members see whether it is connected. */
+export async function loadAsanaConnectorStatus(slug: string): Promise<Result<{ status: AsanaConnectorStatus }>> {
+  const c = await context(slug, "member");
+  if (!c.ok) return c;
+  const { db, m } = c.ctx;
+  const canManage = atLeast(m.role, "admin");
+  let meta;
+  try {
+    meta = await loadAsanaConnectorMeta(m.workspaceId);
+  } catch {
+    return { ok: false, error: "Asana konnte nicht gelesen werden." };
+  }
+  const links = canManage
+    ? await db.from("project_asana_links").select("project_id", { count: "exact", head: true }).eq("workspace_id", m.workspaceId)
+    : null;
+  return {
+    ok: true,
+    status: {
+      enabled: asanaEnabled(),
+      connected: Boolean(meta),
+      workspaceName: meta?.workspaceName ?? null,
+      connectedAt: canManage ? (meta?.connectedAt ?? null) : null,
+      lastError: canManage ? (meta?.lastError ?? null) : null,
+      linkedProjects: links?.count ?? 0,
+    },
+  };
+}
 
 /** The connection status for Settings, owner and admin only. */
 export async function loadAsanaStatus(slug: string): Promise<Result<{ status: AsanaStatus }>> {

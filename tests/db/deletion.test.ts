@@ -34,6 +34,7 @@ const WORKSPACE_TABLES = [
   "public.calendar_events",
   "public.calendar_rules",
   "public.client_contacts",
+  "public.client_hubspot_links",
   "public.clients",
   "public.document_events",
   "public.document_messages",
@@ -41,6 +42,11 @@ const WORKSPACE_TABLES = [
   "public.estimates",
   "public.expense_categories",
   "public.expenses",
+  "public.hubspot_companies",
+  "public.hubspot_connections",
+  "public.hubspot_contacts",
+  "public.hubspot_deals",
+  "public.hubspot_pipelines",
   "public.import_runs",
   "public.invitation_sends",
   "public.invoice_line_items",
@@ -60,6 +66,7 @@ const WORKSPACE_TABLES = [
   "public.project_contracts",
   "public.project_group_links",
   "public.project_groups",
+  "public.project_hubspot_links",
   "public.project_member_rates",
   "public.project_members",
   "public.project_rates",
@@ -166,6 +173,16 @@ async function seedEveryTable(db: TestDb, f: Fixture) {
     insert into public.project_asana_links (project_id, asana_project_gid, workspace_id, name) values ($3, '201', $1, 'B board');
     insert into public.asana_tasks (workspace_id, asana_project_gid, asana_task_gid, name) values ($1, '201', '301', 'B task');
     insert into public.asana_project_syncs (workspace_id, asana_project_gid, synced_at) values ($1, '201', now());
+    insert into public.hubspot_connections (workspace_id, portal_id, portal_name, refresh_token_ciphertext, connected_by)
+      values ($1, '424242', 'B HubSpot', 'v1.iv.ct.tag', $2);
+    insert into public.hubspot_companies (workspace_id, hubspot_id, name, domain) values ($1, '101', 'B Firma', 'b.example');
+    insert into public.hubspot_contacts (workspace_id, hubspot_id, first_name, last_name, email, company_id)
+      values ($1, '201', 'B', 'Kontakt', 'b-hub@example.com', '101');
+    insert into public.hubspot_pipelines (workspace_id, hubspot_id, label, stages) values ($1, 'default', 'B Pipeline', '[]');
+    insert into public.hubspot_deals (workspace_id, hubspot_id, name, company_id, pipeline_id) values ($1, '301', 'B Deal', '101', 'default');
+    insert into public.client_hubspot_links (workspace_id, client_id, hubspot_company_id, created_by)
+      values ($1, (select id from public.clients where workspace_id = $1 limit 1), '101', $2);
+    insert into public.project_hubspot_links (workspace_id, project_id, hubspot_deal_id, created_by) values ($1, $3, '301', $2);
     insert into public.model_prices (workspace_id, model, input_per_million_cents, output_per_million_cents, effective_from)
       values ($1, 'b-model', 100, 200, '2026-01-01');
     insert into public.usage_entries (workspace_id, project_id, task_id, entry_date, model, input_tokens, member_id)

@@ -24,7 +24,15 @@
 
       <div id="error" class="error hidden" role="alert"></div>
 
-      <div id="view-main" class="stack">
+      <div id="view-login" class="stack hidden">
+        <p class="help">
+          Melde dich mit deinem LohnLab-Zeit-Konto an. Die Erweiterung merkt sich die Verbindung nur in diesem Browser.
+        </p>
+        <button type="button" class="btn btn-primary btn-block" id="btn-login">Mit LohnLab Zeit anmelden</button>
+        <button type="button" class="linkish" id="btn-login-fallback">Anmeldung klappt nicht</button>
+      </div>
+
+      <div id="view-main" class="stack hidden">
         <div class="status-bar" id="status-bar" data-state="setup">
           <span class="status-dot" aria-hidden="true"></span>
           <span class="status-text" id="status-text">Verbindung</span>
@@ -81,25 +89,32 @@
 
       <div id="view-settings" class="settings hidden">
         <h2>Verbindung</h2>
-        <p class="help">
-          Token mit <code>reports:read</code> und <code>time:write</code> unter Einstellungen, API-Tokens in der App anlegen.
-          Konto-ID steht auf derselben Seite.
+        <p class="help" id="settings-help">
+          Standardweg: mit LohnLab Zeit anmelden. Die Felder darunter sind nur nötig, wenn die Anmeldung nicht klappt.
         </p>
+        <button type="button" class="btn btn-primary btn-block" id="btn-login-settings">Mit LohnLab Zeit anmelden</button>
+        <details class="fallback" id="manual-fallback">
+          <summary>Anmeldung klappt nicht</summary>
+          <p class="help">
+            Token mit <code>reports:read</code> und <code>time:write</code> unter Einstellungen, API-Tokens in der App anlegen.
+            Konto-ID steht auf derselben Seite.
+          </p>
+          <div class="field">
+            <label for="accountId">Konto-ID oder Workspace-Slug</label>
+            <input class="control" id="accountId" type="text" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="workspaceSlug">Workspace-Slug (für Review-Link)</label>
+            <input class="control" id="workspaceSlug" type="text" placeholder="mein-workspace" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="token">API-Token</label>
+            <input class="control" id="token" type="password" autocomplete="off" />
+          </div>
+        </details>
         <div class="field">
           <label for="baseUrl">App-URL</label>
           <input class="control" id="baseUrl" type="url" placeholder="https://zeit.lohnlab.de" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="accountId">Konto-ID oder Workspace-Slug</label>
-          <input class="control" id="accountId" type="text" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="workspaceSlug">Workspace-Slug (für Review-Link)</label>
-          <input class="control" id="workspaceSlug" type="text" placeholder="mein-workspace" autocomplete="off" />
-        </div>
-        <div class="field">
-          <label for="token">API-Token</label>
-          <input class="control" id="token" type="password" autocomplete="off" />
         </div>
         <div class="field">
           <label for="idleMinutes">Idle nach (Minuten)</label>

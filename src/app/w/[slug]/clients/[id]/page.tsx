@@ -7,6 +7,7 @@ import { listContacts } from "@/server/invoicing/settings";
 import { logoUrl } from "@/server/logos/url";
 import { pageAccess } from "../../_manage/access";
 import { ClientScreen } from "./ClientScreen";
+import { loadClientHubSpot } from "@/server/hubspot/actions";
 
 export const metadata: Metadata = { title: "Kunde" };
 
@@ -24,6 +25,7 @@ export default async function ClientPage({ params }: { params: Promise<{ slug: s
     .eq("id", id)
     .maybeSingle();
   if (!client) notFound();
+  const hubspot = await loadClientHubSpot(slug, id);
   const modules = await readModules(db, m.workspaceId);
   const docs = (modules.invoices || modules.estimates) && (await canReadDocuments(db, m.workspaceId, m.role));
   const [contacts, invoices, estimates] = await Promise.all([
@@ -39,6 +41,7 @@ export default async function ClientPage({ params }: { params: Promise<{ slug: s
     <ClientScreen
       slug={slug}
       client={{ id: client.id as string, name: client.name as string, website: (client.website_domain as string | null) ?? null, logoUrl: logoUrl(client.logo_path as string | null), archived: client.archived_at !== null }}
+      hubspot={hubspot}
       projects={((client.projects ?? []) as { id: string; name: string; type: string; archived_at: string | null }[]).map((p) => ({ id: p.id, name: p.name, type: p.type, archived: p.archived_at !== null }))}
       contacts={contacts}
       canEdit={atLeast(m.role, "manager")}

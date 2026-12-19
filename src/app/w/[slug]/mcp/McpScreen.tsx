@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useSyncExternalStore, type ReactNode } from "react";
 import { createApiToken, revokeApiToken, type ApiTokenRow } from "@/server/usage/actions";
@@ -10,11 +11,12 @@ import { Button } from "@/ui/Button";
 import { Dialog } from "@/ui/Dialog";
 import { Field } from "@/ui/Field";
 import { IconButton } from "@/ui/IconButton";
-import { IconCheck, IconClients, IconCopy, IconDelete, IconLock, IconNext, IconProjects, IconReports, IconTeam, IconTime } from "@/ui/icons";
+import { IconBack, IconCheck, IconClients, IconCopy, IconDelete, IconLock, IconNext, IconProjects, IconReports, IconTeam, IconTime } from "@/ui/icons";
 import { Select } from "@/ui/Select";
 import { useToast } from "@/ui/Toast";
 import { Check, FormError, useRun } from "../_manage/shared";
 import { accessFor, accessLabel, isConnection, scopesFor, type AccessId, type Role } from "../settings/connect/connect";
+import manage from "../_manage/manage.module.css";
 import styles from "./mcp.module.css";
 
 const noSubscription = () => () => {};
@@ -119,8 +121,12 @@ export function McpScreen({
 
   return (
     <div className={styles.page}>
+      <Link href={`/w/${slug}/connectors`} className={manage.back}>
+        <IconBack size={14} />
+        Konnektoren
+      </Link>
       <header className={styles.head}>
-        <h1 className={styles.title}>MCP-Zugang</h1>
+        <h1 className={styles.title}>LohnLab Zeit woanders nutzen</h1>
         <p className={styles.lead}>Verbinde Claude, ChatGPT, Gemini, Langdock, Cursor oder ein anderes KI-Werkzeug mit LohnLab Zeit.</p>
       </header>
 

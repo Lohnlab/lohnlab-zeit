@@ -10,6 +10,8 @@ import { formatHours, parseOptionalMoney } from "@/domain/money";
 import { BudgetFields, EMPTY_BUDGET, type BudgetValues } from "../_budget/BudgetFields";
 import { useEstimateRate } from "../_budget/BudgetDialog";
 import { linkAsanaProjects } from "@/server/asana/actions";
+import { linkClientToHubSpot, linkProjectToHubSpot, loadClientHubSpot } from "@/server/hubspot/actions";
+import { HubSpotCompanySearch, HubSpotDealPick } from "./HubSpotFill";
 import { AsanaMark } from "@/ui/AsanaMark";
 import { NewProjectAsana } from "./NewProjectAsana";
 import { createProjectWithClient, type OneStepProjectInput, type ProjectDialogData, type ProjectType } from "@/server/projects";
@@ -37,10 +39,10 @@ const KIND_NOTE: Record<ProjectType, string> = {
   time_off: "Urlaub, Krankheit, Feiertag",
 };
 const ROLLOVER = [
-  { value: "0", label: "Nicht mitnehmen" },
-  { value: "1", label: "1 Monat mitnehmen" },
-  { value: "2", label: "2 Monate mitnehmen" },
-  { value: "3", label: "3 Monate mitnehmen" },
+  { value: "0", label: "Keine" },
+  { value: "1", label: "1 Monat" },
+  { value: "2", label: "2 Monate" },
+  { value: "3", label: "3 Monate" },
 ];
 const RENEWALS = [
   { value: "manual", label: "Nach Absprache" },
@@ -55,7 +57,7 @@ function thisMonth(): string {
 
 const kindOf = (type: ProjectType) => (type === "internal" ? "internal" : type === "time_off" ? "time_off" : "client");
 
-type ClientChoice = { kind: "existing"; id: string } | { kind: "new"; name: string; website: string } | null;
+type ClientChoice = { kind: "existing"; id: string } | { kind: "new"; name: string; website: string; companyId?: string } | null;
 
 export function NewProjectDialog({
   slug,
@@ -94,6 +96,8 @@ export function NewProjectDialog({
   const [groupIds, setGroupIds] = useState<string[]>([]);
   const [asanaOpen, setAsanaOpen] = useState(false);
   const [asanaGids, setAsanaGids] = useState<string[]>([]);
+  const [hubCompanyId, setHubCompanyId] = useState<string | null>(null);
+  const [hubDeal, setHubDeal] = useState<{ id: string; name: string; url: string | null } | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const newNameRef = useRef<HTMLInputElement>(null);
@@ -156,6 +160,8 @@ export function NewProjectDialog({
     }
     // Asana links are written after the project exists; a failed link leaves the project as created.
     if (r.ok && asanaGids.length) await linkAsanaProjects(slug, r.id, asanaGids).catch(() => null);
+    if (r.ok && hubCompanyId) await linkClientToHubSpot(slug, r.clientId, hubCompanyId).catch(() => null);
+    if (r.ok && hubDeal) await linkProjectToHubSpot(slug, r.id, hubDeal.id).catch(() => null);
     setPending(false);
     if (!r.ok) return setError(r.error);
     onCreated({
@@ -186,11 +192,11 @@ export function NewProjectDialog({
             <span />
           )}
           <div className={styles.footerButtons}>
-            <Button variant="quiet" onClick={onClose}>
+            <Button variant="secondary" onClick={onClose}>
               Abbrechen
             </Button>
             <Button variant="primary" type="submit" form="new-project-form" loading={pending} disabled={!data}>
-              Projekt anlegen
+              Anlegen
             </Button>
           </div>
         </div>
@@ -239,6 +245,16 @@ export function NewProjectDialog({
         </div>
 
         <Section title="Für wen">
+        <HubSpotCompanySearch
+          slug={slug}
+          onPick={(pick) => {
+            const existingClient = data?.clients.find((c) => c.name === pick.name);
+            if (existingClient) setClient({ kind: "existing", id: existingClient.id });
+            else setClient({ kind: "new", name: pick.name, website: pick.website, companyId: pick.companyId });
+            setHubCompanyId(pick.companyId);
+            setHubDeal(null);
+          }}
+        />
         {client?.kind === "new" ? (
           <div className={styles.newClient}>
             <div className={styles.row2}>
@@ -251,7 +267,7 @@ export function NewProjectDialog({
                   onChange={(e) => setClient({ ...client, name: e.target.value })}
                 />
               </Field>
-              <Field label="Website" hint="Optional. Daraus wird das Logo.">
+              <Field label="Website">
                 <Input
                   value={client.website}
                   placeholder="beispiel.de"
@@ -273,7 +289,11 @@ export function NewProjectDialog({
               value={client?.kind === "existing" ? client.id : null}
               placeholder={data ? "Kunden suchen" : "Kunden werden geladen"}
               emptyText="Kein Kunde mit diesem Namen"
-              onChange={(id) => setClient({ kind: "existing", id })}
+              onChange={(id) => {
+                  setClient({ kind: "existing", id });
+                  setHubDeal(null);
+                  void loadClientHubSpot(slug, id).then((link) => setHubCompanyId(link?.companyId ?? null));
+                }}
               action={{
                 label: (q) => (q ? `Kunde „${q}“ anlegen` : "Kunde anlegen"),
                 onSelect: (q) => {
@@ -285,7 +305,16 @@ export function NewProjectDialog({
           </Field>
         )}
 
-        <Field label="Projektname" hint={name.trim() ? undefined : `Ohne Eingabe heißt das Projekt „${TYPE_LABELS[type]}“.`}>
+        <HubSpotDealPick
+          slug={slug}
+          companyId={hubCompanyId ?? (client?.kind === "new" ? client.companyId ?? null : null)}
+          value={hubDeal?.id ?? null}
+          onChange={(deal) => {
+            setHubDeal(deal);
+            if (deal && !name.trim()) setName(deal.name);
+          }}
+        />
+        <Field label="Projektname">
           <Input
             value={name}
             placeholder={TYPE_LABELS[type]}
@@ -308,7 +337,7 @@ export function NewProjectDialog({
               <Field label="Beginn">
                 <Input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} />
               </Field>
-              <Field label="Ungenutzte Stunden">
+              <Field label="Übertrag">
                 <Select value={rollover} onChange={(e) => setRollover(e.target.value)} options={ROLLOVER} />
               </Field>
             </div>
@@ -320,7 +349,7 @@ export function NewProjectDialog({
           <Section title="Budget und Zeitraum">
             <BudgetFields type={type as "fixed_fee" | "hourly"} values={budget} onChange={setBudget} rate={estimateRate} idPrefix="new-project-budget" />
             <div className={styles.row2}>
-              <Field label="Projektsatz" hint="Optional. Ersetzt den Satz der Personen in diesem Projekt.">
+              <Field label="Projektsatz">
                 <MoneyInput value={rate} onChange={setRate} placeholder="150,00" />
               </Field>
             </div>
@@ -421,7 +450,7 @@ export function NewProjectDialog({
               }
             >
               {data?.teams.length ? (
-                <Field label="Teams" hint="Die Personen jedes Teams können hier Zeit erfassen, auch später hinzugefügte.">
+                <Field label="Teams">
                   <InlineChecks
                     label="Teams"
                     items={data.teams.map((t) => ({ id: t.id, label: t.name, color: t.color, meta: (t.memberIds?.length ?? 0) === 1 ? "1 Person" : `${t.memberIds?.length ?? 0} Personen` }))}

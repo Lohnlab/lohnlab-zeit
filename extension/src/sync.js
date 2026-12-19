@@ -1,5 +1,6 @@
 import { api } from "./api.js";
 import { withActivity } from "./session.js";
+import { loadSettings } from "./storage.js";
 
 const BATCH = 40;
 
@@ -61,7 +62,6 @@ export async function flushQueue() {
  * @param {{ method?: string, body?: unknown }} [opts]
  */
 async function apiActivity(path, opts = {}) {
-  const { loadSettings } = await import("./storage.js");
   const s = await loadSettings();
   if (!s.baseUrl?.trim() || !s.token?.trim() || !s.accountId?.trim()) {
     throw new Error("Bitte zuerst App-URL, Konto-ID und API-Token speichern.");

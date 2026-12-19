@@ -17,11 +17,10 @@ import {
 import type { ClientListRow } from "@/server/lists";
 import { Button } from "@/ui/Button";
 import { IconButton } from "@/ui/IconButton";
-import { IconAdd, IconArchive, IconContacts, IconDelete, IconEdit, IconProjects, IconRestore, IconUploadImage } from "@/ui/icons";
+import { IconAdd, IconContacts, IconDelete, IconEdit, IconUploadImage } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
 import { Dialog } from "@/ui/Dialog";
 import { EmptyState } from "@/ui/EmptyState";
-import { HelpTextLink } from "@/app/help/HelpLink";
 import { Field, Input } from "@/ui/Field";
 import { Tabs } from "@/ui/Tabs";
 import { useToast } from "@/ui/Toast";
@@ -31,7 +30,7 @@ import { HeadCell, SizedTable } from "@/ui/columns/SizedTable";
 import { useColumnSizing, type ColumnSpec } from "@/ui/columns/useColumnSizing";
 import { Switch } from "@/ui/Switch";
 import { useCreate } from "../_create/CreateProvider";
-import { countText, LastEntry, onRowsKeyDown, RowMenu, SearchField, SortHead, useStickyHead, useUrlState, type SortDir } from "../_lists/parts";
+import { LastEntry, onRowsKeyDown, RowMenu, SearchField, SortHead, useStickyHead, useUrlState, type SortDir } from "../_lists/parts";
 import styles from "../_lists/lists.module.css";
 import manageStyles from "../_manage/manage.module.css";
 import { setClientParent } from "@/server/groups";
@@ -167,50 +166,50 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
   const openClient = (r: ClientRow) => router.push(`/w/${slug}/projects?client=${r.id}&status=all`);
   const monthTitle =
     role === "manager"
-      ? "Gebuchte Stunden in diesem Monat. Bei Projekten ohne deine Verwaltung nur deine eigenen Stunden."
-      : "Gebuchte Stunden in diesem Monat von allen Personen.";
+      ? "Stunden in diesem Monat, bei fremden Projekten nur deine."
+      : "Stunden in diesem Monat.";
+  const workspaceEmpty = rows.length === 0;
 
   return (
     <div className={styles.page} ref={pageRef}>
       <div className={styles.stickyHead} ref={headRef}>
         <div className={styles.headRow}>
           <h1 className={styles.title}>Kunden</h1>
-          <div className={styles.headActions}>
-            <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openClient()}>
-              Neuer Kunde
-            </Button>
-          </div>
-        </div>
-        <div className={styles.toolbar} role="search" aria-label="Kunden finden">
-          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Kunden suchen" placeholder="Kunden suchen" />
-          <Tabs
-            aria-label="Kundenstatus"
-            size="sm"
-            value={status}
-            onChange={(next) => setView({ status: next })}
-            items={[
-              { value: "active", label: "Aktiv", count: active.length },
-              { value: "inactive", label: "Inaktiv", count: inactive.length },
-              { value: "all", label: "Alle", count: matches.length },
-            ]}
-          />
-          {hasChildren.size > 0 ? (
-            <div className={styles.toolbarGroup}>
-              <Switch
-                checked={view.tree === "1"}
-                text="Als Baum anzeigen"
-                label="Untergeordnete Kunden unter dem übergeordneten Kunden anzeigen"
-                disabled={view.sort !== "client"}
-                onChange={(v) => setView({ tree: v ? "1" : "0" })}
-              />
+          {workspaceEmpty ? null : (
+            <div className={styles.headActions}>
+              <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openClient()}>
+                Neuer Kunde
+              </Button>
             </div>
-          ) : null}
-          <div className={styles.toolbarEnd}>
-            <span className={styles.count} aria-live="polite">
-              {countText(shown.length, "Kunde", "Kunden")}
-            </span>
-          </div>
+          )}
         </div>
+        {workspaceEmpty ? null : (
+          <div className={styles.toolbar} role="search" aria-label="Kunden finden">
+            <SearchField value={view.q} onChange={(q) => setView({ q })} label="Kunden suchen" placeholder="Kunden suchen" />
+            <Tabs
+              aria-label="Kundenstatus"
+              size="sm"
+              value={status}
+              onChange={(next) => setView({ status: next })}
+              items={[
+                { value: "active", label: "Aktiv", count: active.length },
+                { value: "inactive", label: "Inaktiv", count: inactive.length },
+                { value: "all", label: "Alle", count: matches.length },
+              ]}
+            />
+            {hasChildren.size > 0 ? (
+              <div className={styles.toolbarGroup}>
+                <Switch
+                  checked={view.tree === "1"}
+                  text="Baum"
+                  label="Untergeordnete Kunden unter dem übergeordneten Kunden anzeigen"
+                  disabled={view.sort !== "client"}
+                  onChange={(v) => setView({ tree: v ? "1" : "0" })}
+                />
+              </div>
+            ) : null}
+          </div>
+        )}
       </div>
 
       {shown.length > 0 ? (
@@ -286,12 +285,8 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                       ...(r.archived
                         ? []
                         : [{ kind: "button" as const, label: "Projekt hinzufügen", icon: <IconAdd size={16} />, onSelect: () => create?.openProject({ clientId: r.id }) }]),
-                      { kind: "link", label: "Projekte anzeigen", href: `/w/${slug}/projects?client=${r.id}&status=all`, icon: <IconProjects size={16} /> },
                       { kind: "link", label: "Kontakte", href: `/w/${slug}/clients/${r.id}`, icon: <IconContacts size={16} /> },
                       { kind: "button", label: "Bearbeiten", icon: <IconEdit size={16} />, onSelect: () => editing.start(r) },
-                      r.archived
-                        ? { kind: "button", label: "Aktiv setzen", icon: <IconRestore size={16} />, onSelect: () => setActive(r, true) }
-                        : { kind: "button", label: "Inaktiv setzen", icon: <IconArchive size={16} />, onSelect: () => setActive(r, false) },
                     ]}
                   />
                 </td>
@@ -300,20 +295,21 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           </tbody>
         </SizedTable>
       ) : view.q ? (
-        <EmptyState title="Keine passenden Kunden" description={"Kein Kundenname passt zu „" + view.q + "“."} />
+        <EmptyState title="Keine Treffer" description={"Nichts passt zu „" + view.q + "“."} />
       ) : status === "inactive" ? (
-        <EmptyState title="Keine inaktiven Kunden" description="Kunden, die du inaktiv setzt, erscheinen hier und können wieder aktiv gesetzt werden." />
-      ) : (
+        <EmptyState title="Keine inaktiven Kunden" description="Inaktive Kunden erscheinen hier." />
+      ) : workspaceEmpty ? (
         <EmptyState
-          title="Keine Kunden"
-          description="Leg einen Kunden an und erstell anschließend dessen Projekte."
-          footnote={<HelpTextLink topic="setUp" />}
+          title="Noch keine Kunden"
+          description="Lege den ersten Kunden an."
           action={
-            <Button variant="primary" size="sm" onClick={() => create?.openClient()}>
+            <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openClient()}>
               Neuer Kunde
             </Button>
           }
         />
+      ) : (
+        <EmptyState title="Keine aktiven Kunden" description="Wechsle zu Inaktiv oder Alle, um die übrigen zu sehen." />
       )}
 
       {editing.open && editing.item ? (
@@ -324,7 +320,6 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           initialId={editing.item.id}
           rows={rows}
           onClose={editing.close}
-          onSetActive={setActive}
           canSetParent={role === "owner" || role === "admin"}
         />
       ) : null}
@@ -336,15 +331,16 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
           title={asking.active ? `${asking.row.name} aktiv setzen` : `${asking.row.name} inaktiv setzen`}
           description={
             asking.active
-              ? `${asking.children.length === 1 ? "1 untergeordneter Kunde ist" : `${asking.children.length} untergeordnete Kunden sind`} inaktiv: ${asking.children.map((c) => c.name).join(", ")}. Wenn du sie aktiv setzt, werden nur die Kunden wiederhergestellt, die zusammen mit ${asking.row.name} inaktiv gesetzt wurden, und die mit ihnen archivierten Projekte.`
-              : `${asking.row.name} hat ${asking.children.length === 1 ? "1 aktiven untergeordneten Kunden" : `${asking.children.length} aktive untergeordnete Kunden`}: ${asking.children.map((c) => c.name).join(", ")}. Wenn du sie inaktiv setzt, werden auch deren aktive Projekte archiviert.`
+              ? `${asking.children.map((c) => c.name).join(", ")} ${asking.children.length === 1 ? "ist" : "sind"} ebenfalls inaktiv. Mitziehen stellt nur Kunden wieder her, die zusammen mit diesem inaktiv wurden.`
+              : `${asking.children.map((c) => c.name).join(", ")} ${asking.children.length === 1 ? "ist" : "sind"} noch aktiv. Mitziehen archiviert auch deren Projekte.`
           }
           footer={
             <>
-              <Button variant="quiet" onClick={() => setAsking(null)}>
+              <Button variant="secondary" onClick={() => setAsking(null)}>
                 Abbrechen
               </Button>
               <Button
+                variant="secondary"
                 onClick={() => {
                   setActive(asking.row, asking.active, false);
                   setAsking(null);
@@ -359,7 +355,7 @@ export function ClientsScreen({ slug, rows, today, seesFees, role }: { slug: str
                   setAsking(null);
                 }}
               >
-                {asking.children.length === 1 ? "Mit 1 untergeordnetem Kunden" : `Mit ${asking.children.length} untergeordneten Kunden`}
+                {asking.children.length === 1 ? "Mit Unterkunde" : `Mit ${asking.children.length} Unterkunden`}
               </Button>
             </>
           }
@@ -375,7 +371,6 @@ function ClientDialog({
   initialId,
   rows,
   onClose,
-  onSetActive,
   canSetParent,
 }: {
   slug: string;
@@ -383,8 +378,6 @@ function ClientDialog({
   initialId: string | null;
   rows: ClientRow[];
   onClose: () => void;
-  /** The screen's switch action, so the dialog applies the same cascade, toast and Undo. */
-  onSetActive: (row: ClientRow, active: boolean) => void;
   /** Owners and admins set a client's parent. */
   canSetParent: boolean;
 }) {
@@ -476,30 +469,14 @@ function ClientDialog({
       title={client ? "Kunde bearbeiten" : "Kunde hinzufügen"}
       width="sm"
       footer={
-        <div className={manageStyles.footerSplit}>
-          {client ? (
-            <Button
-              variant="quiet"
-              disabled={pending}
-              onClick={() => {
-                onSetActive(client, client.archived);
-                onClose();
-              }}
-            >
-              {client.archived ? "Aktiv setzen" : "Inaktiv setzen"}
-            </Button>
-          ) : (
-            <span />
-          )}
-          <div className={manageStyles.footerEnd}>
-            <Button variant="quiet" onClick={onClose}>
-              Abbrechen
-            </Button>
-            <Button variant="primary" type="submit" form="client-form" loading={pending}>
-              {client ? "Kunde speichern" : "Kunde hinzufügen"}
-            </Button>
-          </div>
-        </div>
+        <>
+          <Button variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button variant="primary" type="submit" form="client-form" loading={pending}>
+            Sichern
+          </Button>
+        </>
       }
     >
       <form
@@ -513,10 +490,10 @@ function ClientDialog({
         <Field label="Kundenname">
           <Input value={name} onChange={(e) => setName(e.target.value)} data-autofocus autoComplete="off" />
         </Field>
-        <Field label="Website" hint="Das Logo ist das Symbol dieser Website.">
+        <Field label="Website">
           <Input
             value={website}
-            placeholder="example.com"
+            placeholder="beispiel.de"
             inputMode="url"
             autoComplete="off"
             spellCheck={false}
@@ -526,11 +503,7 @@ function ClientDialog({
         {canSetParent ? (
           <Field
             label="Übergeordneter Kunde"
-            hint={
-              isParent
-                ? "Dieser Kunde hat untergeordnete Kunden und kann deshalb keinen übergeordneten Kunden haben."
-                : "Agenturpartner oder Muttergesellschaft. Berichte können ihn mit seinen untergeordneten Kunden zusammenfassen."
-            }
+            hint={isParent ? "Hat selbst Unterkunden." : undefined}
           >
             <Combobox
               options={parentOptions}

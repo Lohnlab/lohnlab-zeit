@@ -5,7 +5,7 @@ import { refresh } from "next/cache";
 import { kindOfProjectType, type TaskKind } from "@/domain/tasks/standard";
 import { parseOptionalMoney, parseHours, MAX_CENTS } from "@/domain/money";
 import { readBudgetFields, type BudgetFields } from "./budget-fields";
-import { atLeast, cleanName, context, dbMessage, fail, isDate, isId, monthStart, NO_PERMISSION, type Ctx, type Result } from "./act";
+import { atLeast, cleanName, context, dbMessage, fail, isDate, isId, monthStart, NO_PERMISSION, refreshSoon, type Ctx, type Result } from "./act";
 import { setClientWebsite } from "./clients";
 import { normalizeDomain } from "./logos/hosts";
 import { logoUrl } from "./logos/url";
@@ -675,7 +675,7 @@ export async function createProjectWithClient(slug: string, input: OneStepProjec
     // The icon fetch runs after the transaction; the client is saved either way.
     await setClientWebsite(slug, out.client_id, website).catch(() => undefined);
   }
-  refresh();
+  refreshSoon();
   return { ok: true, id: out.project_id, clientId: out.client_id, clientCreated: out.client_created, clientName: out.client_name };
 }
 

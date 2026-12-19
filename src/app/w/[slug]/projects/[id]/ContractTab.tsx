@@ -17,7 +17,7 @@ type DialogState = { kind: "new" | "edit" | "renew" | "end"; key: number } | nul
 
 function renewalText(c: Contract): string {
   if (c.renewal === "auto" && c.renewalTermMonths) {
-    return `${RENEWAL_LABELS.auto}, ${c.renewalTermMonths} ${c.renewalTermMonths === 1 ? "month" : "months"}`;
+    return `${RENEWAL_LABELS.auto}, ${c.renewalTermMonths} ${c.renewalTermMonths === 1 ? "Monat" : "Monate"}`;
   }
   return RENEWAL_LABELS[c.renewal];
 }
@@ -46,11 +46,11 @@ export function ContractTab({
     return (
       <>
         <EmptyState
-          title="No contract"
-          description="Record the contract's dates and renewal so its notice deadline reaches the owners and admins in time."
+          title="Noch kein Vertrag"
+          description="Lege Laufzeit und Verlängerung fest."
           action={
             <Button variant="primary" icon={<IconAddContract size={16} />} onClick={() => open("new")}>
-              Add contract
+              Vertrag hinzufügen
             </Button>
           }
         />
@@ -66,15 +66,15 @@ export function ContractTab({
   const started = current.startsOn <= today;
 
   const columns: TableColumn<Contract>[] = [
-    { key: "start", header: "Starts", width: 144, render: (c) => formatDate(c.startsOn) },
-    { key: "end", header: "Ends", width: 144, render: (c) => (c.endsOn ? formatDate(c.endsOn) : <span className={styles.faint}>No end date</span>) },
-    { key: "renewal", header: "Renewal", hideOnMobile: true, render: (c) => renewalText(c) },
-    { key: "notice", header: "Notice period", width: "120px", hideOnMobile: true, render: (c) => `${c.noticeDays} days` },
+    { key: "start", header: "Beginn", width: 144, render: (c) => formatDate(c.startsOn) },
+    { key: "end", header: "Ende", width: 144, render: (c) => (c.endsOn ? formatDate(c.endsOn) : <span className={styles.faint}>Kein Enddatum</span>) },
+    { key: "renewal", header: "Verlängerung", hideOnMobile: true, render: (c) => renewalText(c) },
+    { key: "notice", header: "Kündigungsfrist", width: "120px", hideOnMobile: true, render: (c) => `${c.noticeDays} Tage` },
   ];
 
   return (
     <div className={styles.contract}>
-      <section className={styles.panel} aria-label="Current contract">
+      <section className={styles.panel} aria-label="Aktueller Vertrag">
         <div className={styles.panelHead}>
           <div className={styles.deadline}>
             <p className={styles.deadlineText}>{deadlineText(current, today)}</p>
@@ -82,41 +82,41 @@ export function ContractTab({
               <ContractStatus status={status} />
               <span>
                 {current.endsOn
-                  ? `${started ? "Ends" : `Starts ${longDate(current.startsOn)}, ends`} ${longDate(current.endsOn)}`
-                  : `Started ${longDate(current.startsOn)}`}
+                  ? `${started ? "Endet" : `Beginnt ${longDate(current.startsOn)}, endet`} ${longDate(current.endsOn)}`
+                  : `Begonnen am ${longDate(current.startsOn)}`}
               </span>
             </div>
           </div>
           <div className={styles.actions}>
-            <IconButton variant="secondary" label="Edit contract" icon={<IconEdit />} onClick={() => open("edit")} />
+            <IconButton variant="secondary" label="Vertrag bearbeiten" icon={<IconEdit />} onClick={() => open("edit")} />
             <Button icon={<IconRenew size={16} />} onClick={() => open("renew")} disabled={!current.endsOn}>
-              Renew
+              Verlängern
             </Button>
             <Button variant="quiet" onClick={() => open("end")}>
-              End contract
+              Vertrag beenden
             </Button>
           </div>
         </div>
 
         <dl className={styles.facts}>
           <div className={styles.fact}>
-            <dt>Starts</dt>
+            <dt>Beginn</dt>
             <dd>{longDate(current.startsOn)}</dd>
           </div>
           <div className={styles.fact}>
-            <dt>Ends</dt>
-            <dd>{current.endsOn ? longDate(current.endsOn) : <span className={styles.faint}>No end date</span>}</dd>
+            <dt>Ende</dt>
+            <dd>{current.endsOn ? longDate(current.endsOn) : <span className={styles.faint}>Kein Enddatum</span>}</dd>
           </div>
           <div className={styles.fact}>
-            <dt>Renewal</dt>
+            <dt>Verlängerung</dt>
             <dd>{renewalText(current)}</dd>
           </div>
           <div className={styles.fact}>
-            <dt>Notice period</dt>
-            <dd>{current.noticeDays} days before the end</dd>
+            <dt>Kündigungsfrist</dt>
+            <dd>{current.noticeDays} Tage vor dem Ende</dd>
           </div>
           <div className={styles.fact}>
-            <dt>Responsible</dt>
+            <dt>Verantwortlich</dt>
             <dd>
               {owner ? (
                 <span className={styles.person}>
@@ -124,20 +124,20 @@ export function ContractTab({
                   <span className={styles.factText}>{owner.name}</span>
                 </span>
               ) : (
-                <span className={styles.faint}>No one</span>
+                <span className={styles.faint}>Niemand</span>
               )}
             </dd>
           </div>
           <div className={styles.fact}>
-            <dt>Signed agreement</dt>
+            <dt>Unterzeichnete Vereinbarung</dt>
             <dd>
               {current.documentUrl ? (
                 <a className={styles.docLink} href={current.documentUrl} target="_blank" rel="noreferrer noopener">
                   <IconDocument size={16} />
-                  <span className={styles.factText}>Open agreement</span>
+                  <span className={styles.factText}>Vereinbarung öffnen</span>
                 </a>
               ) : (
-                <span className={styles.faint}>No link</span>
+                <span className={styles.faint}>Kein Link</span>
               )}
             </dd>
           </div>
@@ -148,9 +148,9 @@ export function ContractTab({
       {earlier.length ? (
         <section className={styles.contract} aria-labelledby="earlier-contracts">
           <h2 id="earlier-contracts" className={styles.historyTitle}>
-            Earlier contracts
+            Frühere Verträge
           </h2>
-          <Table tableKey="project.contracts" caption="Earlier contracts" columns={columns} rows={earlier} rowKey={(c) => c.id} />
+          <Table tableKey="project.contracts" caption="Frühere Verträge" columns={columns} rows={earlier} rowKey={(c) => c.id} />
         </section>
       ) : null}
 

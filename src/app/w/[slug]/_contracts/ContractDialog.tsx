@@ -154,7 +154,7 @@ export function ContractDialog({
       }
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="contract-form" loading={pending}>
@@ -246,7 +246,7 @@ export function EndContractDialog({
       description="Der Vertrag endet an diesem Datum und verlängert sich nicht."
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Abbrechen
           </Button>
           <Button variant="danger" type="submit" form="end-contract-form" loading={pending}>

@@ -111,7 +111,7 @@ export function SearchField({
         }}
       />
       {value ? (
-        <button type="button" className={styles.searchClear} aria-label="Clear search" onClick={() => {
+        <button type="button" className={styles.searchClear} aria-label="Suche löschen" onClick={() => {
           onChange("");
           ref.current?.focus();
         }}>
@@ -184,6 +184,7 @@ export type MenuItem =
 /** The "More actions" icon button at the end of a row and its menu. Clicks inside do not open the row. */
 export function RowMenu({ label, items }: { label: string; items: MenuItem[] }) {
   const [open, setOpen] = useState(false);
+  if (!items.length) return null;
   return (
     <div className={styles.rowMenu} onClick={(e) => e.stopPropagation()} onKeyDown={(e) => e.stopPropagation()}>
       <Popover

@@ -86,6 +86,8 @@ export type PickerProject = {
   lastTaskId?: string | null;
   /** The viewer may set an entry's billable flag on this project: owner, admin, or the project's manager. */
   canSetBillable?: boolean;
+  /** HubSpot company, domain, contacts and deal names, so the picker finds the project by those words. */
+  hubspotSearch?: string;
 };
 
 /** Names for drawing entries, including projects and tasks the person can no longer log to. */

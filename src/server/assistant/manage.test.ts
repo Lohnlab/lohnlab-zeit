@@ -204,7 +204,7 @@ describe("Manage agent", () => {
 
   it("refuses a member before any proposal: no proposal tools, a plain sentence, and the resolver refuses too", async () => {
     const tools = manageTools(ctxFor("member"), askData);
-    expect(Object.keys(tools)).toEqual(["list_workspace"]);
+    expect(Object.keys(tools)).toEqual(["list_workspace", "search_hubspot"]);
     expect(manageInstructions(ctxFor("member"))).toContain("Your role is Member, which cannot create or change clients, projects or people.");
     const model = scripted([{ text: "Your role is Member, which cannot create or change clients, projects or people. An owner, admin or manager can do this." }]);
     const message = await run("member", model, [user("create a new client called Example Client Q")]);

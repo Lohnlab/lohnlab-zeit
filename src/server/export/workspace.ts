@@ -227,6 +227,52 @@ export async function* exportFiles(input: ExportInput): AsyncGenerator<ZipFile> 
 
   // Client contacts, when the workspace has any; then the files of the modules that are on. With
   // every module off and no contacts the archive is the same as before these existed.
+  const hubCompanies = await all(db, "hubspot_companies", "hubspot_id, name, domain, website", ws, ["name", "hubspot_id"]).catch(() => []);
+  if (hubCompanies.length) {
+    yield {
+      name: "hubspot_companies.csv",
+      chunks: [line(["HubSpot id", "Name", "Domain", "Website"]), ...hubCompanies.map((c) => line([str(c.hubspot_id), str(c.name), str(c.domain), str(c.website)]))],
+    };
+  }
+  const hubContacts = await all(db, "hubspot_contacts", "hubspot_id, first_name, last_name, email, company_id", ws, ["hubspot_id"]).catch(() => []);
+  if (hubContacts.length) {
+    yield {
+      name: "hubspot_contacts.csv",
+      chunks: [
+        line(["HubSpot id", "First name", "Last name", "Email", "Company id"]),
+        ...hubContacts.map((c) => line([str(c.hubspot_id), str(c.first_name), str(c.last_name), str(c.email), str(c.company_id)])),
+      ],
+    };
+  }
+  const hubDeals = await all(db, "hubspot_deals", "hubspot_id, name, pipeline_id, stage_id, amount, company_id", ws, ["hubspot_id"]).catch(() => []);
+  if (hubDeals.length) {
+    yield {
+      name: "hubspot_deals.csv",
+      chunks: [
+        line(["HubSpot id", "Name", "Pipeline", "Stage", "Amount", "Company id"]),
+        ...hubDeals.map((d) => line([str(d.hubspot_id), str(d.name), str(d.pipeline_id), str(d.stage_id), str(d.amount), str(d.company_id)])),
+      ],
+    };
+  }
+  const clientLinks = await all(db, "client_hubspot_links", "client_id, hubspot_company_id", ws, ["client_id"]).catch(() => []);
+  if (clientLinks.length) {
+    const clientName = nameMap(await all(db, "clients", "id, name", ws, ["id"]));
+    yield {
+      name: "hubspot_client_links.csv",
+      chunks: [line(["Client", "HubSpot company id"]), ...clientLinks.map((r) => line([clientName.get(str(r.client_id)) ?? "", str(r.hubspot_company_id)]))],
+    };
+  }
+  const projectLinks = await all(db, "project_hubspot_links", "project_id, hubspot_deal_id", ws, ["project_id", "hubspot_deal_id"]).catch(() => []);
+  if (projectLinks.length) {
+    yield {
+      name: "hubspot_project_links.csv",
+      chunks: [
+        line(["Project", "HubSpot deal id"]),
+        ...projectLinks.map((r) => line([projectName.get(str(r.project_id)) ?? "", str(r.hubspot_deal_id)])),
+      ],
+    };
+  }
+
   const contacts = await all(db, "client_contacts", "client_id, name, email, title, phone", ws, ["client_id", "email"]);
   if (contacts.length) {
     const clientName = nameMap(await all(db, "clients", "id, name", ws, ["id"]));

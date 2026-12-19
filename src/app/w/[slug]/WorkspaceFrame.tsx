@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { IconApiToken, IconCalendarEvent, IconDeleteAccount, IconDocs, IconInstallation, IconRemovePerson, IconSignIn } from "@/ui/icons";
+import { IconApiToken, IconDeleteAccount, IconDocs, IconInstallation, IconRemovePerson, IconSignIn } from "@/ui/icons";
 import { RemovePersonDialog } from "./_deletion/RemovePerson";
 import { DeleteAccountDialog } from "./_deletion/DeleteAccount";
 import { HeaderSlotProvider } from "@/ui/HeaderSlot";
@@ -52,7 +52,7 @@ export function WorkspaceFrame({
   timezone,
   timerWindowAuto,
   reminder = null,
-  calendarEnabled = false,
+  calendarEnabled: _calendarEnabled = false,
   memberId,
   installAdmin = false,
   demo = null,
@@ -111,12 +111,6 @@ export function WorkspaceFrame({
           </>
         ) : (
         <>
-          {calendarEnabled ? (
-            <Link href={`/w/${props.workspace.slug}/calendar`} role="menuitem" className={className}>
-              <IconCalendarEvent size={16} />
-              <span>Kalender</span>
-            </Link>
-          ) : null}
           <TimerWindowSetting className={className} />
           {reminder ? <ReminderSetting slug={props.workspace.slug} className={className} initialOn={reminder.on} when={reminder.when} /> : null}
           {/* Every role creates its own API tokens; members reach the page only from here. */}

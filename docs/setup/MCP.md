@@ -4,7 +4,7 @@ The time tracker has a Model Context Protocol (MCP) server at `/api/mcp`. An AI 
 
 ## Connect an assistant
 
-In the app, open **MCP** in the left menu. Copy the server address, pick your assistant, and sign in when the assistant asks. If sign-in does not work, create a key on the same page. The key is shown once.
+In the app, open **Konnektoren** in the left menu. Under **LohnLab Zeit woanders nutzen** press **Einrichten**. Copy the server address, pick your assistant, and sign in when the assistant asks. If sign-in does not work, create a key on the same page. The key is shown once.
 
 Each person connects their own assistant. A connection is an API token named for the assistant, such as "Claude Code connection". It is listed on the same screen, with its access and when it was last used, and **Disconnect** revokes it.
 
@@ -16,7 +16,7 @@ Each person connects their own assistant. A connection is an API token named for
 
 **Include billable rates and fees** adds `rates:read`. No scope reads cost, margin or cost rates.
 
-To connect by hand, give the assistant the address `https://<your host>/api/mcp` and the header `Authorization: Bearer <token>`, with a token from **Settings**, **API tokens** or from **Key erstellen** on the MCP page.
+To connect by hand, give the assistant the address `https://<your host>/api/mcp` and the header `Authorization: Bearer <token>`, with a token from **Settings**, **API tokens** or from **Key erstellen** under Konnektoren, Einrichten.
 
 ## Sign in from the assistant (OAuth)
 
@@ -86,6 +86,7 @@ App tools cover workspace admin work that is not on `/api/v2`:
 | Holidays | `list_holidays`, `add_holiday`, `add_statutory_holidays` | same |
 | Settings | `get_workspace_settings`, `update_workspace_settings` (timezone, notes required, billable target) | same |
 | Notices | `list_notice_settings`, `list_notices`, `dismiss_notice` | same |
+| HubSpot | `hubspot_status`, `search_hubspot`, `list_hubspot_pipelines`, `resolve_hubspot`, `create_client_from_hubspot`, `create_project_from_hubspot`, `link_client_to_hubspot`, `link_project_to_hubspot` | read: `reports:read`; writes: `projects:write` |
 
 A connection is shown only the tools its scopes allow: a read only connection lists no tool that writes. **Read and change everything I can** includes `projects:write`, so an owner, admin or manager sees the app write tools their role may actually run.
 
@@ -121,4 +122,5 @@ curl -s https://<your host>/api/mcp \
 - `src/server/mcp/app-call.ts`: runs an app tool as the token's person.
 - `src/server/mcp/serve.ts`: the token check, the protocol messages and running a tool call.
 - `src/app/api/mcp/route.ts`: the route.
-- `src/app/w/[slug]/mcp/`: the MCP page, with the server address, the steps for each assistant and the person's connections. `src/app/w/[slug]/settings/connect/` keeps the access levels and redirects to the MCP page.
+- `src/app/w/[slug]/connectors/`: the connectors page. **LohnLab Zeit woanders nutzen** is the MCP connector used from an assistant. **In LohnLab Zeit anschließen** holds calendars, HubSpot and Asana.
+- `src/app/w/[slug]/connectors/mcp/`: the setup page, with the server address, the steps for each assistant and the person's connections. `/w/<slug>/mcp` redirects here. `src/app/w/[slug]/mcp/McpScreen.tsx` is the screen. `src/app/w/[slug]/settings/connect/` keeps the access levels and redirects to the setup page.

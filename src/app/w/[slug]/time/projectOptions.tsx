@@ -12,5 +12,6 @@ export function projectOptions(projects: PickerProject[]): ComboboxOption[] {
     label: p.name,
     group: p.clientGroupName ?? p.clientName,
     leading: <Logo name={p.clientName || p.name} src={p.clientLogoUrl} size={16} />,
+    searchText: p.hubspotSearch,
   }));
 }

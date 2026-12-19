@@ -31,6 +31,28 @@ export type AsanaConnectionRow = {
   token: string | null;
 };
 
+export type AsanaConnectorMeta = {
+  workspaceName: string;
+  lastError: string | null;
+  connectedAt: string | null;
+};
+
+/** Connection name and last error for the connectors page. Never the token. */
+export async function loadAsanaConnectorMeta(workspaceId: string): Promise<AsanaConnectorMeta | null> {
+  const { data, error } = await db()
+    .from("asana_connections")
+    .select("asana_workspace_name, last_error, connected_at")
+    .eq("workspace_id", workspaceId)
+    .maybeSingle();
+  if (error) throw new Error("Could not read the Asana connection.");
+  if (!data) return null;
+  return {
+    workspaceName: (data.asana_workspace_name as string) || "Asana",
+    lastError: (data.last_error as string | null) ?? null,
+    connectedAt: (data.connected_at as string | null) ?? null,
+  };
+}
+
 /** The workspace's connection with its decrypted token (null when it does not decrypt), or null. */
 export async function loadAsanaConnection(workspaceId: string): Promise<AsanaConnectionRow | null> {
   const { data, error } = await db()

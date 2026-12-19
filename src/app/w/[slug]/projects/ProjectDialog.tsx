@@ -162,11 +162,11 @@ export function ProjectDialog({
       title={editing ? "Projekt bearbeiten" : "Neues Projekt"}
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
+          <Button variant="secondary" onClick={onClose}>
             Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="project-form" loading={pending}>
-            {editing ? "Projekt speichern" : "Projekt anlegen"}
+            {editing ? "Sichern" : "Anlegen"}
           </Button>
         </>
       }
@@ -225,7 +225,7 @@ export function ProjectDialog({
               <Field label="Monatliche Stunden">
                 <Input value={monthlyHours} onChange={(e) => setMonthlyHours(e.target.value)} inputMode="decimal" placeholder="20" />
               </Field>
-              <Field label="Monatliches Honorar" hint="Optional.">
+              <Field label="Monatliches Honorar">
                 <MoneyInput value={monthlyFee} onChange={setMonthlyFee} placeholder="0,00" />
               </Field>
             </div>
@@ -233,7 +233,7 @@ export function ProjectDialog({
               <Field label="Startmonat">
                 <Input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} />
               </Field>
-              <Field label="Übertrag" hint="Nicht genutzte Stunden werden auf spätere Monate angerechnet.">
+              <Field label="Übertrag">
                 <Select value={rollover} onChange={(e) => setRollover(e.target.value)} options={ROLLOVER_OPTIONS} />
               </Field>
             </div>
@@ -253,7 +253,7 @@ export function ProjectDialog({
           </Field>
         ) : null}
         {editing && teams && teams.all.length ? (
-          <Field label="Teams" hint="Personen jedes Teams können hier Zeit buchen, auch nachträglich hinzugefügte Personen.">
+          <Field label="Teams">
             <InlineChecks
               label="Teams"
               items={teams.all.filter((t) => !t.archived || teamIds.includes(t.id)).map((t) => ({ id: t.id, label: t.name, color: t.color }))}
@@ -263,12 +263,7 @@ export function ProjectDialog({
           </Field>
         ) : null}
 
-        <Check
-          label="Für den gesamten Workspace offen"
-          hint="Jede Person im Workspace kann hier Zeit buchen, nicht nur zugewiesene Personen."
-          checked={openToAll}
-          onChange={setOpenToAll}
-        />
+        <Check label="Für alle im Workspace offen" checked={openToAll} onChange={setOpenToAll} />
         <FormError error={error} />
       </form>
     </Dialog>

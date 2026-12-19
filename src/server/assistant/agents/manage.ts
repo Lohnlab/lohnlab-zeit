@@ -7,6 +7,7 @@
 // database's role rules decide. A member gets no proposal tools at all.
 
 import { ToolLoopAgent, isStepCount, tool, type LanguageModel, type ToolSet } from "ai";
+import { z } from "zod";
 import {
   proposeBillingInput,
   proposeExpenseInput,
@@ -59,6 +60,7 @@ ${roleRules(ctx)}
 
 How to work:
 - Call list_workspace (clients, projects, people, teams or project_groups) to turn names into records before you propose. Use ids or exact names from it. Never invent a client, project or person.
+- When HubSpot is connected, call search_hubspot before proposing a client or project from a company or deal. Pass hubspotCompanyId and hubspotDealId from that search. Do not invent HubSpot ids.
 - A new project for a client that does not exist yet is ONE proposal: call propose_project with newClient. Do not call propose_client first. Use propose_client only when the person asks for a client alone.
 - When a required detail is missing or a name matches more than one record, ask one short question. For a retainer, the monthly hours, the monthly fee and the start month are required: when more than one is missing, ask for all the missing ones in the same question, never one per message.
 - Months and dates come from today's date in the workspace time zone above. "Next month" is the month after this one. A month name alone, such as "January", is the next January that has not started yet. Pass months as YYYY-MM.
@@ -91,7 +93,20 @@ export function manageTools(ctx: AssistantContext, data: AskData) {
         }),
       }
     : {};
-  const list = { list_workspace: askTools(ctx, data).list_workspace, ...expense };
+  const list = {
+    list_workspace: askTools(ctx, data).list_workspace,
+    search_hubspot: tool({
+      description: "Search HubSpot companies, contacts and deals in this workspace. Read only. Use the ids when proposing a client or project from HubSpot.",
+      inputSchema: z.object({ query: z.string().min(1).max(200) }),
+      execute: async ({ query }) => {
+        const { searchHubSpot } = await import("@/server/hubspot/actions");
+        const r = await searchHubSpot(ctx.slug, query);
+        if (!r.ok) return { error: r.error };
+        return { hits: r.hits.slice(0, 15) };
+      },
+    }),
+    ...expense,
+  };
   if (ctx.person.role === "member") return list;
   const proposals = {
     propose_client: tool({

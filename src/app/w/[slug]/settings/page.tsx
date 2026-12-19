@@ -6,7 +6,6 @@ import { pageAccess, readFailed } from "../_manage/access";
 import { emailConfig } from "@/server/notices/email";
 import { loadPublicHolidayView } from "@/server/holiday-calendar";
 import { SettingsScreen } from "./SettingsScreen";
-import { anyCalendarEnabled } from "@/server/calendar/config";
 import { readModules } from "@/server/invoicing/context";
 
 export const metadata: Metadata = { title: "Einstellungen" };
@@ -150,7 +149,6 @@ export default async function SettingsPage({ params }: { params: Promise<{ slug:
         thresholdPercent: Number(ws.data.reminder_threshold_percent ?? 10),
       }}
       unconfirmedEmails={typeof unconfirmed.data === "number" ? unconfirmed.data : 0}
-      calendar={anyCalendarEnabled()}
     />
   );
 }

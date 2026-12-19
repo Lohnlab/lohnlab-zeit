@@ -13,6 +13,8 @@ export type ComboboxOption = {
   leading?: ReactNode;
   /** Text read with the option and, with `details`, shown under the list while the option is active. */
   description?: string;
+  /** Extra words the filter matches, such as a HubSpot company or deal name. */
+  searchText?: string;
   /** Short faint text at the end of the option, such as its group in a filtered list. */
   meta?: string;
   /** A unique key when one value is listed twice, such as a task under Recent and under its group. */
@@ -50,6 +52,8 @@ export type ComboboxProps = {
    * the end while the person types; label returns null to hide it for a query.
    */
   action?: { label: (query: string) => string | null; onSelect: (query: string) => void; icon?: ReactNode };
+  /** Called with the typed query while the list is open. */
+  onQueryChange?: (query: string) => void;
 };
 
 const ACTION_VALUE = "\u0000action";
@@ -62,7 +66,10 @@ export function filterOptions(options: ComboboxOption[], query: string): Combobo
   const q = query.trim().toLowerCase();
   if (!q) return options;
   return options.filter(
-    (o) => o.label.toLowerCase().includes(q) || (o.group ? o.group.toLowerCase().includes(q) : false),
+    (o) =>
+      o.label.toLowerCase().includes(q) ||
+      (o.group ? o.group.toLowerCase().includes(q) : false) ||
+      (o.searchText ? o.searchText.toLowerCase().includes(q) : false),
   );
 }
 
@@ -145,6 +152,7 @@ export function Combobox({
   details = false,
   fullWidthGroup,
   action,
+  onQueryChange,
   ...aria
 }: ComboboxProps) {
   const autoId = useId();
@@ -275,6 +283,7 @@ export function Combobox({
 
   function openList(nextQuery: string) {
     setQuery(nextQuery);
+    onQueryChange?.(nextQuery);
     setOpen(true);
     const nextFlat = filter(options, nextQuery);
     const selectedIndex = nextQuery ? -1 : nextFlat.findIndex((o) => o.value === value);

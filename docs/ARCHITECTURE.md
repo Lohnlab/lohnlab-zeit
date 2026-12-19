@@ -6,7 +6,7 @@ LohnLab Zeit is one Next.js App Router application backed by one Supabase projec
 
 | Path | Contents |
 |---|---|
-| `src/app/` | Routes. `/sign-in`, `/auth/callback`, `/start` (create a workspace), `/w/<slug>/...` (the app, with `/w/<slug>/calendar` for a person's Google Calendar settings), `/timer-window/<slug>`, `/api/cron/notices`, `/api/w/<slug>/assistant`, `/api/google/calendar/start` and `/api/google/calendar/callback`. |
+| `src/app/` | Routes. `/sign-in`, `/auth/callback`, `/start` (create a workspace), `/w/<slug>/...` (the app, with `/w/<slug>/calendar` for a person's Google Calendar settings and `/w/<slug>/connectors` for using LohnLab Zeit elsewhere and for calendars, HubSpot and Asana, with `/w/<slug>/connectors/mcp` for the assistant setup), `/timer-window/<slug>`, `/api/cron/notices`, `/api/cron/hubspot`, `/api/w/<slug>/assistant`, `/api/google/calendar/start`, `/api/google/calendar/callback`, `/api/hubspot/start` and `/api/hubspot/callback`. |
 | `src/domain/` | Pure TypeScript: durations, dates, report and trend formulas, assistant parsing. No I/O; most unit tests are here. |
 | `src/server/` | Server actions and data loading: entries, timer, members, reports, notices, logos, the Harvest import, the assistant. |
 | `src/ui/` | Shared components and the design tokens (`tokens.css`). |
@@ -35,6 +35,7 @@ Everything belongs to a workspace (`workspaces`), one per agency. A workspace ha
 - `workspace_holidays`, `project_groups`, `member_prefs`, `member_table_prefs`, `audit_log`, `assistant_usage`, `import_runs`.
 - `calendar_connections`, `calendar_events`, `calendar_rules`: a person's Google Calendar connection, their cached events and their remembered assignments (see Google Calendar suggestions). `time_entries.calendar_id` and `calendar_event_id` link an entry to the event it was logged from.
 - `asana_connections`, `project_asana_links`, `asana_tasks`, `asana_project_syncs`: the workspace's Asana connection, the Asana projects each project reads, and the task cache (see Asana). `time_entries` and `timers` carry `asana_task_gid` and a copy of the task's name.
+- `hubspot_connections`, `hubspot_companies`, `hubspot_contacts`, `hubspot_deals`, `hubspot_pipelines`, `client_hubspot_links`, `project_hubspot_links`: the workspace HubSpot connection, the read-only CRM cache and the links to clients and projects (see HubSpot).
 - `usage_entries`, `usage_entry_costs`, `usage_entry_billable`, `model_prices`, `api_tokens`: AI usage entries beside time entries, their cost (owner only) and billable amount, the price list per model, and workspace API tokens (see AI usage).
 
 ## Roles and row-level security
@@ -63,6 +64,10 @@ Tokens are encrypted by the app with AES-256-GCM (`src/server/calendar/crypto.ts
 `src/server/calendar/sync.ts` reads events for the visible week (recurring events expanded, every page) into `calendar_events` when that week was read more than 5 minutes ago, or on the refresh button: the first read lists the week, later reads ask only for events changed since (`updatedMin`). An expired access token is refreshed; a refresh Google refuses (`invalid_grant`) marks the connection for reconnecting. Which events become suggestions is a pure function (`src/domain/gcal/suggest.ts`): cancelled, declined, working location and out of office events are never kept; all-day and free events only when the person includes them; events over 8 hours or across midnight, events linked to an entry, dismissed events, hidden names, and events an entry covers by more than half are left out. Remembered assignments (`calendar_rules`) match a recurring series first, then the normalized title (`src/domain/gcal/title.ts`), and are ignored while their project is archived or closed to the person. Logging writes through the same `writeEntry` as every entry, with source `calendar`, so the month lock, archived projects and task lists apply.
 
 Calendar data is personal: `calendar_connections`, `calendar_events` and `calendar_rules` are readable only by the person they belong to, never by owners, admins or managers (`tests/db/calendar.test.ts`). The assistant's Log agent reads a person's unlogged events only through its `calendar_suggestions` tool, when the person asks; event titles reach the model as data.
+
+## HubSpot
+
+An owner or admin connects the workspace HubSpot account with OAuth (`src/server/hubspot/oauth.ts`). Tokens are encrypted with `CALENDAR_TOKEN_KEY` and the workspace id, stored in `hubspot_connections`, which the API role cannot read. Members read the cache fields needed to find a client or project. The client (`src/server/hubspot/client.ts`) reads companies, contacts, deals and deal pipelines and writes nothing back. After connect, a full read fills the cache; later reads are incremental, with a full read at most once a day (`/api/cron/hubspot`). Linking and creating clients and projects from HubSpot happens only after a person confirms it. See docs/setup/HUBSPOT.md.
 
 ## Asana
 

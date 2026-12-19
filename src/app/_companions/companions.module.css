@@ -1,0 +1,704 @@
+/*
+  Companion landing pages for the Chrome extension and the Mac menu bar app.
+  Same tokens as the rest of LohnLab Zeit. Screenshot frames are drawn in HTML,
+  so they follow light and dark mode without separate image files.
+*/
+
+.main {
+  justify-self: center;
+  width: 100%;
+  max-width: 1080px;
+  display: grid;
+  gap: var(--space-10);
+  padding-bottom: var(--space-8);
+}
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(280px, 0.95fr);
+  gap: var(--space-8);
+  align-items: center;
+}
+
+.heroCopy {
+  display: grid;
+  gap: var(--space-4);
+  align-content: start;
+}
+
+.kicker {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0.02em;
+}
+
+.title {
+  margin: 0;
+  font-size: 28px;
+  line-height: 32px;
+  letter-spacing: -0.025em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 46ch;
+  color: var(--text-muted);
+  font-size: 16px;
+  line-height: 24px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.primary {
+  height: var(--control-height-lg);
+  padding: 0 var(--space-6);
+}
+
+.hint {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.section {
+  display: grid;
+  gap: var(--space-6);
+}
+
+.sectionHead {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 62ch;
+}
+
+.sectionHead h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl-lh);
+}
+
+.sectionHead p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.benefits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-4);
+}
+
+.benefit {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.benefit h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: var(--text-lg);
+  line-height: var(--text-lg-lh);
+  font-weight: var(--weight-strong);
+  letter-spacing: 0;
+}
+
+.benefit p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+  line-height: 20px;
+}
+
+.example {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+  padding-top: var(--space-3);
+  box-shadow: inset 0 1px 0 var(--line);
+}
+
+.exampleLabel {
+  color: var(--text);
+  font-size: var(--text-xs);
+  font-weight: var(--weight-strong);
+}
+
+.shots {
+  display: grid;
+  gap: var(--space-8);
+}
+
+.shot {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(240px, 0.72fr);
+  gap: var(--space-6);
+  align-items: center;
+}
+
+.shotFlip {
+  grid-template-columns: minmax(240px, 0.72fr) minmax(0, 1fr);
+}
+
+.shotFlip .shotCopy {
+  order: -1;
+}
+
+.shotCopy {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shotCopy h3 {
+  margin: 0;
+  font-family: var(--font-sans);
+  font-size: 18px;
+  line-height: 24px;
+  font-weight: var(--weight-strong);
+  letter-spacing: 0;
+}
+
+.shotCopy p {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.figure {
+  margin: 0;
+}
+
+.figure figcaption {
+  margin-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: var(--text-xs);
+  line-height: 16px;
+}
+
+.frame {
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 18px 40px color-mix(in oklab, var(--text) 8%, transparent);
+}
+
+.browserBar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0 12px;
+  background: color-mix(in oklab, var(--bg) 70%, var(--surface));
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.dots {
+  display: flex;
+  gap: 5px;
+}
+
+.dots span {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--line-strong, var(--line));
+}
+
+.url {
+  flex: 1;
+  min-width: 0;
+  height: 22px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--control-fill);
+  color: var(--text-muted);
+  font-size: 11px;
+  line-height: 22px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.browserBody {
+  position: relative;
+  min-height: 392px;
+  padding: 18px 18px 16px;
+  background:
+    linear-gradient(180deg, color-mix(in oklab, var(--accent-faint, var(--control-fill)) 55%, transparent), transparent 90px),
+    var(--bg);
+}
+
+.pageGhost {
+  display: grid;
+  gap: 10px;
+  max-width: 58%;
+  opacity: 0.72;
+}
+
+.pageGhost strong {
+  font-size: 15px;
+}
+
+.pageGhost p,
+.line {
+  margin: 0;
+  height: 8px;
+  border-radius: 999px;
+  background: var(--control-fill);
+}
+
+.lineShort {
+  width: 62%;
+}
+
+.popup {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 248px;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 12px 28px color-mix(in oklab, var(--text) 12%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.popupHead,
+.macHead {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.mark {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+}
+
+.popupHead strong,
+.macHead strong {
+  display: block;
+  font-size: 12px;
+}
+
+.muted {
+  color: var(--text-muted);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 8px;
+  border-radius: 8px;
+  background: var(--control-fill);
+  font-weight: 600;
+}
+
+.dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ll-teal);
+}
+
+.context {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.field {
+  display: grid;
+  gap: 3px;
+}
+
+.field span {
+  color: var(--text-muted);
+}
+
+.control,
+.timer {
+  height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--control-fill);
+  box-shadow: inset 0 0 0 1px var(--line-field, var(--line));
+  line-height: 28px;
+}
+
+.row {
+  display: flex;
+  gap: 6px;
+}
+
+.fakeBtn,
+.fakePrimary,
+.fakeDanger {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.fakeBtn {
+  background: var(--control-fill);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.fakePrimary {
+  background: var(--bg-inverse);
+  color: var(--text-inverse);
+}
+
+.fakeDanger {
+  background: var(--danger);
+  color: #fff;
+}
+
+.elapsed {
+  font-size: 28px;
+  line-height: 32px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeline {
+  display: grid;
+  gap: 6px;
+}
+
+.timeline li {
+  display: grid;
+  grid-template-columns: 52px 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+}
+
+.review {
+  display: grid;
+  gap: 10px;
+  padding: 14px;
+}
+
+.reviewHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.reviewTitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-weight: 650;
+}
+
+.pill {
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--accent-soft, var(--control-fill));
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.reviewActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.reviewActions .fakeBtn,
+.reviewActions .fakePrimary,
+.reviewRow .fakeBtn {
+  flex: none;
+}
+
+.reviewRow {
+  display: grid;
+  grid-template-columns: 8px 1fr auto;
+  gap: 10px;
+  align-items: start;
+  padding: 8px 0;
+  box-shadow: inset 0 -1px 0 var(--line);
+}
+
+.marker {
+  width: 8px;
+  height: 8px;
+  margin-top: 5px;
+  border-radius: 50%;
+  background: var(--ll-blue);
+}
+
+.macStage {
+  position: relative;
+  min-height: 320px;
+  padding: 0 0 18px;
+  overflow: hidden;
+  background: linear-gradient(180deg, #5b7c99, #8aa4b8 42%, #c5d0c4);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .macStage {
+    background: linear-gradient(180deg, #1b2430, #243140 48%, #1a1f18);
+  }
+}
+
+:root[data-theme="dark"] .macStage {
+  background: linear-gradient(180deg, #1b2430, #243140 48%, #1a1f18);
+}
+
+.menuBar {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 12px;
+  min-width: 0;
+  height: 26px;
+  padding: 0 10px;
+  background: color-mix(in oklab, #fff 55%, transparent);
+  color: #1d1d1f;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) .menuBar {
+    background: color-mix(in oklab, #000 45%, transparent);
+    color: rgba(255, 255, 255, 0.92);
+  }
+}
+
+:root[data-theme="dark"] .menuBar {
+  background: color-mix(in oklab, #000 45%, transparent);
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.menuIcon {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  gap: 4px;
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: color-mix(in oklab, #fff 35%, transparent);
+}
+
+.macPop {
+  width: min(280px, calc(100% - 20px));
+  margin: 10px 10px 0 auto;
+  display: grid;
+  gap: 10px;
+  padding: 12px;
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--text);
+  box-shadow:
+    inset 0 0 0 1px var(--line),
+    0 16px 36px color-mix(in oklab, #000 18%, transparent);
+  font-size: 12px;
+  line-height: 16px;
+}
+
+.metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.metric {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--control-fill);
+}
+
+.metric strong {
+  font-size: 16px;
+  font-variant-numeric: tabular-nums;
+}
+
+.nowCard,
+.todayItem {
+  display: grid;
+  gap: 2px;
+  padding: 8px;
+  border-radius: 8px;
+  background: var(--bg);
+  box-shadow: inset 0 0 0 1px var(--line);
+}
+
+.steps {
+  display: grid;
+  gap: var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  counter-reset: step;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  gap: var(--space-3);
+  align-items: start;
+  counter-increment: step;
+}
+
+.steps li::before {
+  content: counter(step);
+  display: grid;
+  place-items: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: var(--control-fill);
+  font-size: var(--text-sm);
+  font-weight: var(--weight-strong);
+}
+
+.privacy {
+  display: grid;
+  gap: var(--space-3);
+  padding: var(--space-5);
+  border-radius: var(--radius-card);
+  background: var(--accent-faint, var(--control-fill));
+  box-shadow: inset 0 0 0 1px var(--accent-soft, var(--line));
+}
+
+.privacy h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl-lh);
+}
+
+.privacy p {
+  margin: 0;
+  font-size: 15px;
+  line-height: 23px;
+}
+
+.privacy a {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.close {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+  padding: var(--space-6);
+  border-radius: var(--radius-dialog, 24px);
+  background: var(--surface);
+  box-shadow: var(--shadow-raised, inset 0 0 0 1px var(--line));
+}
+
+.close h2 {
+  margin: 0;
+  font-size: var(--text-2xl);
+  line-height: var(--text-2xl-lh);
+}
+
+.close p {
+  margin: 0;
+  max-width: 52ch;
+  color: var(--text-muted);
+}
+
+.related {
+  color: var(--text-muted);
+  font-size: var(--text-sm);
+}
+
+.related a {
+  color: var(--text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+@media (max-width: 900px) {
+  .hero,
+  .shot,
+  .shotFlip {
+    grid-template-columns: 1fr;
+  }
+
+  .shotFlip .shotCopy {
+    order: 0;
+  }
+
+  .benefits {
+    grid-template-columns: 1fr;
+  }
+
+  .title {
+    font-size: 28px;
+    line-height: 32px;
+  }
+
+  .pageGhost {
+    max-width: 100%;
+    opacity: 0.35;
+  }
+}
+
+@media (max-width: 767px) {
+  .popup {
+    position: static;
+    width: 100%;
+    margin-top: 12px;
+  }
+
+  .browserBody {
+    min-height: 0;
+  }
+
+  .reviewRow {
+    grid-template-columns: 8px 1fr;
+  }
+
+  .reviewRow .fakeBtn {
+    grid-column: 2;
+    justify-self: start;
+  }
+
+  .primary {
+    width: 100%;
+  }
+}

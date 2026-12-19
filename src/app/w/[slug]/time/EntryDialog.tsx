@@ -19,6 +19,7 @@ import { IconNoticeSoon } from "@/ui/icons";
 import type { EventChange } from "./calendar/useCalendar";
 import { clock, parseTimeInput, timeInputValue, weekdayShort } from "./format";
 import { projectOptions } from "./projectOptions";
+import { HubSpotPickerHint } from "./HubSpotPickerHint";
 import { AsanaTaskPicker, type AsanaChoice } from "./AsanaTaskPicker";
 import { TaskPicker, taskForProject } from "./TaskPicker";
 import { Check } from "../_manage/shared";
@@ -90,6 +91,7 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
   // follows the task (and is not sent), as the database does for everyone else.
   const [billable, setBillable] = useState<boolean | null>(null);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [projectQuery, setProjectQuery] = useState("");
 
   // Keep a project the person can no longer log to selectable for this one entry.
   const options = projectOptions(projects);
@@ -183,6 +185,7 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
             setProjectId(id);
             setTaskId(taskForProject(projects.find((x) => x.id === id), taskId));
           }}
+          onQueryChange={setProjectQuery}
           action={
             create?.canCreate
               ? {
@@ -201,6 +204,7 @@ function EntryForm({ state, projects, projectLabel, notesRequired, onClose, onSa
           }
         />
       </Field>
+      <HubSpotPickerHint slug={billed?.slug ?? (typeof window !== "undefined" ? window.location.pathname.split("/")[2] ?? "" : "")} query={projectQuery} />
       <Field label="Tätigkeit" error={errors.task}>
         <TaskPicker project={project ?? null} value={taskId} placeholder="Tätigkeit wählen" onChange={setTaskId} />
       </Field>

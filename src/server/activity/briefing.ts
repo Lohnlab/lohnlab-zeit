@@ -269,6 +269,7 @@ export async function buildActivityBriefing(input: {
     catalog = picker.projects.slice(0, 60).map((p) => ({
       project: p.name,
       client: p.clientName,
+      hubspot: p.hubspotSearch ?? null,
     }));
   } catch {
     catalog = [];
