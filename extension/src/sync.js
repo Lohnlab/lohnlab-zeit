@@ -71,7 +71,7 @@ async function apiActivity(path, opts = {}) {
   const headers = {
     Authorization: `Bearer ${s.token.trim()}`,
     "Harvest-Account-Id": String(s.accountId).trim(),
-    "User-Agent": "LohnLab Zeit Chrome Extension (zeit@lohnlab.de)",
+    "User-Agent": "LohnLab Zeit Chrome Extension (https://zeit.lohnlab.de)",
     Accept: "application/json",
     "Content-Type": "application/json",
   };

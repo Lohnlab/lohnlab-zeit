@@ -11,6 +11,7 @@ describe("genericFindings", () => {
   it("passes reserved example addresses and package versions", () => {
     expect(genericFindings("mail pat@example.com or a@b.example.org, or x@site.test")).toEqual([]);
     expect(genericFindings('"react@19.3.0"')).toEqual([]);
+    expect(genericFindings('{ "filename" : "icon_16@2x.png" }')).toEqual([]);
   });
 
   it("flags other email addresses, home paths and key shapes, masking the match", () => {

@@ -139,7 +139,7 @@ struct ActivityAPI {
         request.setValue(accountHeader, forHTTPHeaderField: "Harvest-Account-Id")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("LohnLab Zeit macOS (zeit@lohnlab.de)", forHTTPHeaderField: "User-Agent")
+        request.setValue("LohnLab Zeit macOS (https://zeit.lohnlab.de)", forHTTPHeaderField: "User-Agent")
 
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
@@ -217,7 +217,7 @@ struct ActivityAPI {
         request.setValue(accountHeader, forHTTPHeaderField: "Harvest-Account-Id")
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
         request.setValue("application/json", forHTTPHeaderField: "Accept")
-        request.setValue("LohnLab Zeit macOS (zeit@lohnlab.de)", forHTTPHeaderField: "User-Agent")
+        request.setValue("LohnLab Zeit macOS (https://zeit.lohnlab.de)", forHTTPHeaderField: "User-Agent")
 
         let iso = ISO8601DateFormatter()
         iso.formatOptions = [.withInternetDateTime, .withFractionalSeconds]

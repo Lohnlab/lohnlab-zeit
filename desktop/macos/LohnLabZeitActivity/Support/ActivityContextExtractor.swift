@@ -212,7 +212,7 @@ enum ActivityContextExtractor {
             )
         }
 
-        // "Posteingang • lr@lohnlab.de"
+        // "Posteingang • person@example.com"
         let parts = title.split(separator: "•", maxSplits: 1, omittingEmptySubsequences: true)
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
         if parts.count == 2, parts[1].contains("@") {
