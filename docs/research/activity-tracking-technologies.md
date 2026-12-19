@@ -168,13 +168,12 @@ Eingabe an die KI: nur Metadaten (Zeit, App, Titel, Domain) plus Workspace-Stamm
 Chrome-Extension unter `extension/`: MV3 `evaluateState`, `storage.local`, Alarme, Sync-Queue → `POST /api/activity/segments`. Review und KI unter Zeit („Aus dem Browser“). Domain-Tests: `src/domain/activity/*.test.ts`. Bedienung und Store-Texte: `extension/README.md`.
 - Kein DOM-Scraping im MVP.
 
-### Phase Desktop (danach)
+### Phase Desktop (Plan 2, macOS nativ)
 
-- macOS zuerst: AX + CGWindow-Fallback + Idle-API, Poll ~1 Hz.
-- Kurze Segmente mergen, Idle-Schwelle konfigurierbar.
-- Permissions-UX ehrlich erklären (Accessibility / Screen Recording nur Titel).
-- Windows: `GetForegroundWindow`-Pfad.
-- Doppelzählung mit Extension von Tag 1 planen.
+- Xcode / SwiftUI Menüleisten-App unter `desktop/macos/` (kein Tauri).
+- Collector: `NSWorkspace`, Accessibility, `CGWindowList`-Fallback, Idle via CoreGraphics.
+- Sync: `POST /api/activity/segments` mit `client=desktop-macos`, Protokoll in `desktop/PROTOCOL.md`.
+- Windows später unter `desktop/windows/`, gleicher Vertrag.
 
 ### Nicht im MVP
 

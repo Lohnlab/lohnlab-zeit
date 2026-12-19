@@ -4,6 +4,35 @@
   border: 1px solid var(--line);
   border-radius: var(--radius-ui, 10px);
   background: var(--surface, var(--bg));
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  max-height: min(32vh, 240px);
+  flex: none;
+  overflow: hidden;
+}
+
+.list {
+  flex: 1;
+  overflow-y: auto;
+  min-height: 0;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+}
+
+.restore {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui, 10px);
+  background: var(--surface, var(--bg));
+  color: var(--muted);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
 }
 
 .head {

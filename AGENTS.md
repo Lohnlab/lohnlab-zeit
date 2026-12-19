@@ -82,7 +82,7 @@ Erledigt: Web-Service `zeit` auf Render (Frankfurt), Crons, Custom Domain `zeit.
 
 Ziel: Produktion meldet nur über Microsoft (Entra) an. Das ist der vorgesehene Weg der App.
 
-In Microsoft Entra (Tenant Lohnkonzepte) App-Registrierung „LohnLab Zeit“, Typ Web. Redirect-URI: `https://xmqzblamuhfvxsffrwiu.supabase.co/auth/v1/callback`. Client-Secret anlegen.
+In Microsoft Entra (Tenant Lohnkonzepte) App-Registrierung „LohnLab Zeit“, Typ Web. Redirect-URI: `https://<project-ref>.supabase.co/auth/v1/callback` mit dem Ref dieses Projekts. Client-Secret anlegen.
 
 Dann im Supabase-Projekt (nur dieses Ref):
 

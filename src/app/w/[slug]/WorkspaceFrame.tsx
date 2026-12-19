@@ -20,6 +20,7 @@ import type { Inbox } from "@/server/notices/inbox";
 import { CreateProvider } from "./_create/CreateProvider";
 import { CommandButton, CommandMenuProvider } from "./_command/CommandMenu";
 import { ExtensionButton } from "@/ui/ExtensionNudge";
+import { MacAppButton } from "@/ui/MacAppButton";
 
 const noSubscribe = () => () => {};
 
@@ -149,7 +150,12 @@ export function WorkspaceFrame({
       timerBottom={demo ? undefined : (className) => <BottomBarTimer className={className} />}
       topEndExtra={
         <>
-          {demo ? null : <ExtensionButton />}
+          {demo ? null : (
+            <>
+              <ExtensionButton />
+              <MacAppButton />
+            </>
+          )}
           <CommandButton />
           <NoticesButton slug={props.workspace.slug} inbox={inbox} />
           <AssistantButton />

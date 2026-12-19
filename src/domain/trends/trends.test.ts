@@ -165,7 +165,7 @@ describe("agency health", () => {
     expect(changes.map((c) => c.text)).toEqual([
       "Fee per hour worked rose from $210 in August to $300 in September.",
       "Hours logged fell from 19 in August to 14 in September.",
-      "Fees rose from $3,500 in August to $4,000 in September.",
+      "Fees rose from $3.500 in August to $4.000 in September.",
     ]);
   });
 });

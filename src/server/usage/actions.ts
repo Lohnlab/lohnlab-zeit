@@ -264,6 +264,7 @@ export type ApiTokenRow = {
   name: string;
   hint: string;
   scopes: string[];
+  createdById: string | null;
   createdByName: string | null;
   createdAt: string;
   lastUsedAt: string | null;
@@ -276,7 +277,7 @@ export async function listApiTokens(slug: string): Promise<Result<{ tokens: ApiT
   if (!c.ok) return c;
   const { data, error } = await c.ctx.db
     .from("api_tokens")
-    .select("id, name, token_hint, scopes, created_at, last_used_at, revoked_at, creator:members(name, email)")
+    .select("id, name, token_hint, scopes, created_at, last_used_at, revoked_at, created_by, creator:members(name, email)")
     .eq("workspace_id", c.ctx.m.workspaceId)
     .order("created_at", { ascending: false });
   if (error) return { ok: false, error: dbMessage(error) };
@@ -289,6 +290,7 @@ export async function listApiTokens(slug: string): Promise<Result<{ tokens: ApiT
         name: r.name as string,
         hint: (r.token_hint as string) ?? "",
         scopes: (r.scopes as string[]) ?? [],
+        createdById: (r.created_by as string | null) ?? null,
         createdByName: creator ? creator.name || creator.email : null,
         createdAt: r.created_at as string,
         lastUsedAt: (r.last_used_at as string | null) ?? null,

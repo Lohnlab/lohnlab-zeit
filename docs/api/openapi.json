@@ -1018,7 +1018,7 @@
                 "properties": {
                   "amount": {
                     "type": "number",
-                    "description": "The hourly rate in dollars."
+                    "description": "The hourly rate in euros."
                   },
                   "start_date": {
                     "type": "string",
@@ -1038,7 +1038,7 @@
                 "properties": {
                   "amount": {
                     "type": "number",
-                    "description": "The hourly rate in dollars."
+                    "description": "The hourly rate in euros."
                   },
                   "start_date": {
                     "type": "string",
@@ -1853,7 +1853,7 @@
       "get": {
         "operationId": "getClients",
         "summary": "List clients",
-        "description": "Supported with differences. Owners, admins and managers; a member is refused (403). address is null and currency is USD.",
+        "description": "Supported with differences. Owners, admins and managers; a member is refused (403). address is null and currency is EUR.",
         "tags": [
           "clients"
         ],
@@ -2967,7 +2967,7 @@
                   },
                   "fee": {
                     "type": "number",
-                    "description": "A fixed fee project's total fee in dollars."
+                    "description": "A fixed fee project's total fee in euros."
                   },
                   "budget": {
                     "type": "number",
@@ -3028,7 +3028,7 @@
                   },
                   "fee": {
                     "type": "number",
-                    "description": "A fixed fee project's total fee in dollars."
+                    "description": "A fixed fee project's total fee in euros."
                   },
                   "budget": {
                     "type": "number",
@@ -3688,7 +3688,7 @@
                   },
                   "hourly_rate": {
                     "type": "number",
-                    "description": "Their billable rate on this project, in dollars."
+                    "description": "Their billable rate on this project, in euros."
                   }
                 }
               }
@@ -3715,7 +3715,7 @@
                   },
                   "hourly_rate": {
                     "type": "number",
-                    "description": "Their billable rate on this project, in dollars."
+                    "description": "Their billable rate on this project, in euros."
                   }
                 }
               }
@@ -10651,7 +10651,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           },
           "day_entry_notes_required": {
             "type": [
@@ -10863,7 +10863,7 @@
           },
           "amount": {
             "type": "number",
-            "description": "The hourly rate in dollars."
+            "description": "The hourly rate in euros."
           },
           "start_date": {
             "type": [
@@ -11143,7 +11143,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           },
           "created_at": {
             "type": "string",
@@ -11196,7 +11196,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           }
         }
       },
@@ -11327,7 +11327,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           },
           "is_active": {
             "type": "boolean",
@@ -12396,7 +12396,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           },
           "total_hours": {
             "type": "number",
@@ -12487,7 +12487,7 @@
           },
           "currency": {
             "type": "string",
-            "description": "USD."
+            "description": "EUR."
           }
         }
       }

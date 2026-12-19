@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleDevelopmentRegion</key>
+	<string>$(DEVELOPMENT_LANGUAGE)</string>
+	<key>CFBundleDisplayName</key>
+	<string>LohnLab Zeit</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>de.lohnlab.zeit.activity</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>lohnlabzeit</string>
+			</array>
+		</dict>
+	</array>
+	<key>LLZeitOrigin</key>
+	<string>$(LL_ZEIT_ORIGIN)</string>
+	<key>CFBundleExecutable</key>
+	<string>$(EXECUTABLE_NAME)</string>
+	<key>CFBundleIdentifier</key>
+	<string>$(PRODUCT_BUNDLE_IDENTIFIER)</string>
+	<key>CFBundleInfoDictionaryVersion</key>
+	<string>6.0</string>
+	<key>CFBundleName</key>
+	<string>LohnLab Zeit</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>$(MARKETING_VERSION)</string>
+	<key>CFBundleVersion</key>
+	<string>$(CURRENT_PROJECT_VERSION)</string>
+	<key>LSApplicationCategoryType</key>
+	<string>public.app-category.productivity</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSAccessibilityUsageDescription</key>
+	<string>LohnLab Zeit liest den Namen und Fenstertitel der vordersten App, um Aktivitätssegmente für deine Projektzeiten vorzuschlagen. Es wird kein Seiteninhalt und kein Bildschirminhalt aufgezeichnet.</string>
+	<key>NSCalendarsUsageDescription</key>
+	<string>LohnLab Zeit zeigt optional den nächsten Kalendertermin lokal an, als Kontext für deine Zeiterfassung. Termine werden nicht an den Server gesendet.</string>
+	<key>NSCalendarsFullAccessUsageDescription</key>
+	<string>LohnLab Zeit zeigt optional den nächsten Kalendertermin lokal an, als Kontext für deine Zeiterfassung. Termine werden nicht an den Server gesendet.</string>
+	<key>NSFocusStatusUsageDescription</key>
+	<string>LohnLab Zeit kann den Fokusmodus erkennen, um die Erfassung zu markieren oder zu pausieren. Der Status bleibt auf diesem Mac.</string>
+	<key>NSPrincipalClass</key>
+	<string>NSApplication</string>
+	<key>NSScreenCaptureUsageDescription</key>
+	<string>Nur als Fallback für den Fenstertitel, wenn die App ihn über Bedienungshilfen nicht freigibt. Es werden keine Screenshots gespeichert oder hochgeladen.</string>
+</dict>
+</plist>

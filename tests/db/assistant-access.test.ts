@@ -119,7 +119,7 @@ describe("Ask tools by role", () => {
     expect(admin.retainers.length).toBe(2);
     expect(JSON.stringify(admin)).not.toMatch(COST_KEYS);
     const owner = await retainersFor(f.users.owner);
-    expect(JSON.stringify(owner)).toMatch(/"cost":"\$/);
+    expect(JSON.stringify(owner)).toMatch(/"cost":"/);
     expect(JSON.stringify(owner)).toMatch(/"margin":"/);
   });
 

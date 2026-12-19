@@ -1,6 +1,6 @@
 import { loadSettings } from "./storage.js";
 
-const USER_AGENT = "LohnLab Zeit Chrome Extension (zeit@lohnlab.de)";
+const USER_AGENT = "LohnLab Zeit Chrome Extension (https://zeit.lohnlab.de)";
 
 /**
  * @param {string} path

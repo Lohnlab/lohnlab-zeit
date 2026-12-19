@@ -36,6 +36,7 @@ import {
   IconPinOff,
   IconProjects,
   IconReports,
+  IconConnect,
   IconSettings,
   IconSignOut,
   IconTasks,
@@ -56,7 +57,7 @@ export const NEW_WORKSPACE_PATH = "/start";
 
 export type ShellRole = "owner" | "admin" | "manager" | "member";
 export type ShellWorkspace = { name: string; slug: string; logoUrl?: string | null };
-export type ShellSection = "time" | "expenses" | "invoices" | "estimates" | "reports" | "projects" | "clients" | "tasks" | "team" | "settings";
+export type ShellSection = "time" | "expenses" | "invoices" | "estimates" | "reports" | "projects" | "clients" | "tasks" | "team" | "mcp" | "settings";
 
 /** The sections of optional modules; shown only when listed in ShellProps.modules. */
 export type ModuleSection = "expenses" | "invoices" | "estimates";
@@ -117,6 +118,7 @@ const NAV: NavItem[] = [
   { section: "clients", labelKey: "nav.clients", icon: <IconClients className={styles.icon} />, minRole: "manager" },
   { section: "tasks", labelKey: "nav.tasks", icon: <IconTasks className={styles.icon} />, minRole: "manager" },
   { section: "team", labelKey: "nav.team", icon: <IconTeam className={styles.icon} />, minRole: "manager" },
+  { section: "mcp", labelKey: "nav.mcp", icon: <IconConnect className={styles.icon} />, minRole: "member" },
   // Optional modules, grouped under "Other Features" after Team.
   { section: "expenses", labelKey: "nav.expenses", icon: <IconExpenses className={styles.icon} />, minRole: "member", module: true },
   { section: "invoices", labelKey: "nav.invoices", icon: <IconInvoices className={styles.icon} />, minRole: "member", module: true },
@@ -140,11 +142,11 @@ export function featureItemsFor(role: ShellRole, modules: ModuleSection[] = []):
 }
 
 /**
- * The phone bottom bar: the whole list while no module adds to it (as before modules existed);
- * with a module's section, the first four and a More menu for the rest.
+ * The phone bottom bar: the whole list while it still fits; otherwise the first four and a
+ * More menu for the rest. MCP sits in that list for every role, so a full owner bar overflows.
  */
-export function bottomItemsFor(sections: ShellSection[], modules: ModuleSection[] = []): { bar: ShellSection[]; more: ShellSection[] } {
-  if (modules.length === 0 || sections.length <= 5) return { bar: sections, more: [] };
+export function bottomItemsFor(sections: ShellSection[]): { bar: ShellSection[]; more: ShellSection[] } {
+  if (sections.length <= 5) return { bar: sections, more: [] };
   return { bar: sections.slice(0, 4), more: sections.slice(4) };
 }
 
@@ -173,7 +175,7 @@ export function Shell({
   const base = `/w/${workspace.slug}`;
   const visible = navItemsFor(role, modules);
   const items = NAV.filter((i) => visible.includes(i.section));
-  const bottom = bottomItemsFor(visible, modules);
+  const bottom = bottomItemsFor(visible);
   const active =
     current ?? items.find((i) => pathname === `${base}/${i.section}` || pathname?.startsWith(`${base}/${i.section}/`))?.section;
   const features = featureItemsFor(role, modules);
@@ -583,31 +585,38 @@ function useNavLayout(phoneNav: boolean) {
     () => window.matchMedia(NAV_COMPACT_QUERY).matches,
     () => true,
   );
-  const [storedPinned, setStoredPinned] = useState<boolean | null>(null);
-  const [hydrated, setHydrated] = useState(false);
+  const storedPinned = useSyncExternalStore(
+    (onChange) => {
+      const handler = () => onChange();
+      window.addEventListener("storage", handler);
+      window.addEventListener("lohnlab-nav-pin", handler);
+      return () => {
+        window.removeEventListener("storage", handler);
+        window.removeEventListener("lohnlab-nav-pin", handler);
+      };
+    },
+    readNavPinned,
+    () => null,
+  );
   const [hovered, setHovered] = useState(false);
   const [animate, setAnimate] = useState(false);
 
   useEffect(() => {
-    setStoredPinned(readNavPinned());
-    setHydrated(true);
     const id = requestAnimationFrame(() => requestAnimationFrame(() => setAnimate(true)));
     return () => cancelAnimationFrame(id);
   }, []);
 
-  useEffect(() => {
-    setHovered(false);
-  }, [compact, phoneNav]);
+  if ((compact || phoneNav) && hovered) setHovered(false);
 
-  const pinned = phoneNav ? false : (storedPinned ?? (!compact && hydrated));
+  const pinned = phoneNav ? false : (storedPinned ?? !compact);
   const expanded = !phoneNav && (pinned || hovered);
   const width = expanded ? NAV_WIDTH_EXPANDED : NAV_WIDTH_COLLAPSED;
   const reservedWidth = phoneNav ? 0 : pinned ? NAV_WIDTH_EXPANDED : NAV_WIDTH_COLLAPSED;
 
   const togglePinned = useCallback(() => {
     const next = !pinned;
-    setStoredPinned(next);
     writeNavPinned(next);
+    window.dispatchEvent(new Event("lohnlab-nav-pin"));
   }, [pinned]);
 
   const hoverOpen = useCallback(() => {

@@ -200,9 +200,9 @@ export function SettingsScreen({
                 <IconApiToken size={16} />
                 API-Token
               </Link>
-              <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
+              <Link href={`/w/${slug}/mcp`} className={styles.actionLink}>
                 <IconConnect size={16} />
-                KI-Assistent verbinden
+                MCP-Zugang
               </Link>
             </div>
           </Section>
@@ -214,9 +214,9 @@ export function SettingsScreen({
                 <IconApiToken size={16} />
                 API-Token
               </Link>
-              <Link href={`/w/${slug}/settings/connect`} className={styles.actionLink}>
+              <Link href={`/w/${slug}/mcp`} className={styles.actionLink}>
                 <IconConnect size={16} />
-                KI-Assistent verbinden
+                MCP-Zugang
               </Link>
             </div>
           </Section>

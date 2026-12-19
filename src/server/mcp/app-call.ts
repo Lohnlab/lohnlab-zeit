@@ -464,7 +464,7 @@ export async function runAppTool(id: Identity, name: string, args: unknown): Pro
   if (!id.scopes.includes(def.scope)) {
     return {
       ok: false,
-      error: `This connection does not have the ${def.scope} scope. Create a connection with it in Settings, Connect an AI assistant.`,
+      error: `This connection does not have the ${def.scope} scope. Create a connection with it under MCP in the menu.`,
     };
   }
   const built = appToolArgs(def, args);

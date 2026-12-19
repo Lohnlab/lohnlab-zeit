@@ -3,8 +3,11 @@ import { redirect } from "next/navigation";
 import { brand } from "@/brand/config";
 import { AUTHORIZE_PATH, parseAuthorize, redirectAllowed, redirectLabel, withParams } from "@/domain/oauth/oauth";
 import { getSession } from "@/lib/session";
+import { WerkzeugLogo } from "@/mcp/WerkzeugLogo";
+import { MCP_WERKZEUGE, werkzeugFuerVerbindung } from "@/mcp/werkzeuge";
 import { oauthService } from "@/server/oauth/service";
 import { scopeAllowed } from "@/server/usage/tokens";
+import { IconCheck, IconLock, IconProjects, IconReports, IconTime } from "@/ui/icons";
 import { Brand } from "../../sign-in/brand";
 import entry from "../../sign-in/entry.module.css";
 import type { Role } from "../../w/[slug]/settings/connect/connect";
@@ -18,11 +21,11 @@ export const instant = false;
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
-function Frame({ title, children }: { title: string; children: React.ReactNode }) {
+function Frame({ title, wide, children }: { title: string; wide?: boolean; children: React.ReactNode }) {
   return (
-    <div className={entry.page}>
+    <div className={`${entry.page} ${entry.signIn}`}>
       <Brand />
-      <main className={entry.main}>
+      <main className={entry.main} style={wide ? { maxWidth: 440 } : undefined}>
         <div className={entry.intro}>
           <h1 className={entry.title}>{title}</h1>
         </div>
@@ -31,6 +34,13 @@ function Frame({ title, children }: { title: string; children: React.ReactNode }
     </div>
   );
 }
+
+const RECHTE = [
+  { icon: IconReports, text: "Stunden, Projekte, Kunden und Berichte lesen" },
+  { icon: IconTime, text: "Zeit erfassen, wenn du das unten erlaubst" },
+  { icon: IconProjects, text: "Nur das ändern, was deine Rolle in der App darf" },
+  { icon: IconLock, text: "Kosten, Marge und Kostensätze bleiben unsichtbar" },
+] as const;
 
 /**
  * Where an AI assistant sends a person to connect (docs/setup/MCP.md): the signed-in person
@@ -66,14 +76,36 @@ export default async function AuthorizePage({ searchParams }: Props) {
   // The return address is the one thing about the assistant that is checked, so it leads. The
   // name is what the assistant called itself when it registered, and is shown as that.
   const from = redirectLabel(redirectUri);
+  const werkzeug = werkzeugFuerVerbindung(client.name, redirectUri);
+  const bekannt = werkzeug !== "other";
   return (
-    <Frame title="KI-Assistent verbinden">
+    <Frame title={`${bekannt ? MCP_WERKZEUGE[werkzeug].name : "Ein KI-Werkzeug"} möchte auf LohnLab Zeit zugreifen`} wide>
+      <div className={styles.kopf}>
+        <WerkzeugLogo werkzeug={werkzeug} groesse="lg" />
+        <div>
+          <p className={styles.bekannt}>{bekannt ? "Bekannte Rückadresse" : "Unbekannte App"}</p>
+          <p className={styles.konto}>Angemeldet als {session.email}</p>
+        </div>
+      </div>
+      <ul className={styles.rechte}>
+        {RECHTE.map((recht) => (
+          <li key={recht.text}>
+            <recht.icon />
+            <span>{recht.text}</span>
+          </li>
+        ))}
+      </ul>
       <ul className={styles.facts}>
         <li>
           Diese Anfrage kommt von <strong>{from}</strong>. Nach dem Erlauben geht es dorthin zurück.
         </li>
-        <li>Der Assistent nennt sich &ldquo;{client.name}&rdquo;. {brand.name} hat diesen Namen nicht geprüft.</li>
-        <li>Er liest und ändert Zeiten als {session.email}, in dem Zugriff, den du auswählst.</li>
+        <li>
+          Der Assistent nennt sich &ldquo;{client.name}&rdquo;. {brand.name} hat diesen Namen nicht geprüft.
+          {bekannt ? null : " Erlaube den Zugriff nur, wenn du die Verbindung gerade selbst gestartet hast."}
+        </li>
+        <li>
+          <IconCheck /> Den Zugriff entziehst du jederzeit unter MCP im Menü.
+        </li>
       </ul>
       <AuthorizeScreen query={query} workspaces={workspaces} denyUrl={withParams(redirectUri, { error: "access_denied", error_description: "The person canceled.", state: parsed.value.state })} />
     </Frame>

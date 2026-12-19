@@ -129,6 +129,7 @@ export function genericFindings(line) {
     while ((m = p.re.exec(line))) {
       if (p.email && RESERVED_EMAIL_DOMAIN.test(m[1])) continue;
       if (p.email && /^(?:[\w.-]+)@\d+\.\d+/.test(m[0])) continue; // package@1.2.3 versions
+      if (p.email && /@\d+x\.[A-Za-z0-9]+$/.test(m[0])) continue; // Retina filenames such as icon@2x.png
       found.push({ name: p.name, column: m.index + 1, preview: mask(m[0]) });
     }
   }

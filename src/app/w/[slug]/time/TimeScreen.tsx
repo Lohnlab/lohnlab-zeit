@@ -862,9 +862,11 @@ export function TimeScreen(props: Props) {
 
       {ownScreen ? (
         <ActivityBanner
+          slug={slug}
           suggestions={activity.suggestions}
           segmentCount={activity.segmentCount}
           trackedMinutes={activity.trackedMinutes}
+          clients={activity.clients}
           day={date}
           labels={picker.labels}
           projects={picker.projects}
@@ -888,7 +890,7 @@ export function TimeScreen(props: Props) {
                   key: s.key,
                   projectId: s.projectId!,
                   taskId: s.taskId!,
-                  minutes: s.minutes,
+                  minutes: Math.max(1, Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60_000)),
                   note: s.note,
                   startsAt: s.startsAt,
                   endsAt: s.endsAt,
@@ -905,7 +907,7 @@ export function TimeScreen(props: Props) {
                 }
                 const failed = r.results.filter((x) => !x.ok);
                 if (failed.length) toast.show({ message: `${failed.length} Einträge fehlgeschlagen.`, tone: "error" });
-                else toast.show({ message: `${ready.length} Browser-Zeiten erfasst.` });
+                else toast.show({ message: `${ready.length} Aktivitäten erfasst.` });
                 const listed = await listEntries(slug, personId, loadFrom, loadTo);
                 if (listed.ok) setEntries(listed.entries);
               });
@@ -921,7 +923,7 @@ export function TimeScreen(props: Props) {
                   key: s.key,
                   projectId: s.projectId,
                   taskId: s.taskId,
-                  minutes: s.minutes,
+                  minutes: Math.max(1, Math.round((Date.parse(s.endsAt) - Date.parse(s.startsAt)) / 60_000)),
                   note: s.note,
                   startsAt: s.startsAt,
                   endsAt: s.endsAt,
@@ -938,7 +940,7 @@ export function TimeScreen(props: Props) {
                 const failed = r.results.find((x) => !x.ok);
                 if (failed && !failed.ok) toast.show({ message: failed.error, tone: "error" });
                 else {
-                  toast.show({ message: "Browser-Zeit erfasst." });
+                  toast.show({ message: "Aktivität erfasst." });
                   const listed = await listEntries(slug, personId, loadFrom, loadTo);
                   if (listed.ok) setEntries(listed.entries);
                 }
@@ -1109,7 +1111,7 @@ export function TimeScreen(props: Props) {
                   toast.show({ message: r.error, tone: "error" });
                   return;
                 }
-                toast.show({ message: "Browser-Zeit erfasst." });
+                toast.show({ message: "Aktivität erfasst." });
                 const listed = await listEntries(slug, personId, loadFrom, loadTo);
                 if (listed.ok) setEntries(listed.entries);
               });

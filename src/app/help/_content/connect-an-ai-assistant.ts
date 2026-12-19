@@ -14,14 +14,9 @@ export const connectAnAiAssistant: Guide = {
       id: "connect",
       title: "Create the connection",
       steps: [
-        { do: "Open **Settings** in the left menu, then **Connect an AI assistant**." },
-        { do: "Choose your assistant in **Assistant**.", see: "For **Claude (connector with sign-in)** the screen lists the steps and no token is made: follow the next section. The steps here are for the others." },
-        {
-          do: "Choose what it may do in **Access**.",
-          see: "**Read only** reads time, projects, clients and reports. **Read, and log time** also creates, changes and deletes time entries and runs timers.",
-        },
-        { do: "Press **Create connection**.", see: "A dialog shows a command or a settings block with a new token in it." },
-        { do: "Copy it and follow the line above it: run the command, or paste the settings into the file it names.", see: "The token is shown once. If you lose it, create another connection." },
+        { do: "Open **MCP** in the left menu." },
+        { do: "Copy the server address and open the tile for your assistant.", see: "The dialog lists the steps. You sign in to LohnLab Zeit in the browser and no token is copied." },
+        { do: "If sign-in does not work, press **Anmeldung klappt nicht** or **Key erstellen**.", see: "Choose the access, then copy the command or settings with the key. The key is shown once." },
       ],
       after: ["Note: Owners, Admins and Managers also see **Read and change everything I can**, which lets the assistant create and change projects, tasks and clients, manage retainers, contracts, month locks and billing amounts where their role allows it, and for Owners and Admins people, rates and teams."],
     },
@@ -30,11 +25,11 @@ export const connectAnAiAssistant: Guide = {
       title: "Connect Claude with sign-in",
       before: ["Claude on the web, the Claude desktop app and Cowork connect with the server address alone. You sign in to the time tracker and no token is copied."],
       steps: [
-        { do: "On the **Connect an AI assistant** screen choose **Claude (connector with sign-in)** in **Assistant** and copy the server address." },
+        { do: "On the **MCP** page copy the server address and open **Claude**." },
         { do: "In Claude, open **Customize**, then **Connectors**. Click **+ Add**, then **Add custom connector**." },
         { do: "Paste the server address and click **Continue**." },
         { do: "Under **Sign-in method** choose **OAuth**, then **Automatic registration (DCR)**. Click **Add**." },
-        { do: "Click **Connect**.", see: "The time tracker opens. Sign in if it asks, choose the workspace and the access, then press **Allow**. You go back to Claude, and the connection is listed under **Connections**." },
+        { do: "Click **Connect**.", see: "LohnLab Zeit opens. Sign in if it asks, choose the workspace and the access, then press **Erlauben**. You go back to Claude, and the connection is listed under **Deine Verbindungen**." },
       ],
     },
     {
@@ -62,8 +57,8 @@ export const connectAnAiAssistant: Guide = {
       id: "disconnect",
       title: "Disconnect an assistant",
       steps: [
-        { do: "Open **Settings**, then **Connect an AI assistant**.", see: "**Connections** lists each connection with its access and when it was last used." },
-        { do: "Press the delete button on the connection's row, then **Disconnect**.", see: "The assistant is refused from then on." },
+        { do: "Open **MCP** in the left menu.", see: "**Deine Verbindungen** lists each connection with its access and when it was last used." },
+        { do: "Press the delete button on the connection's row, then **Trennen**.", see: "The assistant is refused from then on." },
       ],
     },
   ],
@@ -71,6 +66,6 @@ export const connectAnAiAssistant: Guide = {
     { problem: "The assistant says it is not authorized.", fix: "The token was copied in part, or the connection was disconnected. Create a new connection and paste the new command or settings." },
     { problem: "The assistant says it cannot log time.", fix: "The connection is read only. Create a connection with **Read, and log time**." },
     { problem: "The assistant cannot see a client or a project.", fix: "A connection sees what you see in the app. Ask an Owner or Admin for access to the project." },
-    { problem: "Your assistant only connects with a sign-in page and takes no header.", fix: "It cannot connect yet: this server takes a token in a header. Use one of the assistants in the list." },
+    { problem: "Your assistant only connects with a sign-in page and takes no header.", fix: "Copy the server address from the MCP page and sign in when the assistant asks. If that fails, create a key on the same page." },
   ],
 };
