@@ -117,6 +117,6 @@ describe("Combobox", () => {
     render(<Harness onChange={onChange} />);
     await user.type(screen.getByRole("combobox"), "zzz{Enter}");
     expect(onChange).not.toHaveBeenCalled();
-    expect(screen.getByText("No matches")).toBeTruthy();
+    expect(screen.getByText("Keine Treffer")).toBeTruthy();
   });
 });

@@ -6,20 +6,20 @@ import { bottomItemsFor, featureItemsFor, navItemsFor } from "./Shell";
 
 describe("navigation and modules", () => {
   it("is the base list for each role with no modules", () => {
-    expect(navItemsFor("owner")).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "settings"]);
-    expect(navItemsFor("member")).toEqual(["time", "reports", "projects"]);
-    expect(navItemsFor("manager", [])).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "settings"]);
-    expect(bottomItemsFor(navItemsFor("owner"))).toEqual({ bar: navItemsFor("owner"), more: [] });
+    expect(navItemsFor("owner")).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "mcp", "settings"]);
+    expect(navItemsFor("member")).toEqual(["time", "reports", "projects", "mcp"]);
+    expect(navItemsFor("manager", [])).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "mcp", "settings"]);
+    expect(bottomItemsFor(navItemsFor("owner"))).toEqual({ bar: ["time", "reports", "projects", "clients"], more: ["tasks", "team", "mcp", "settings"] });
   });
 
   it("adds the sections of the modules a person sees", () => {
     const all = ["expenses", "invoices", "estimates"] as const;
-    expect(navItemsFor("owner", [...all])).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "expenses", "invoices", "estimates", "settings"]);
-    expect(navItemsFor("member", ["expenses"])).toEqual(["time", "reports", "projects", "expenses"]);
-    const owner = bottomItemsFor(navItemsFor("owner", [...all]), [...all]);
+    expect(navItemsFor("owner", [...all])).toEqual(["time", "reports", "projects", "clients", "tasks", "team", "mcp", "expenses", "invoices", "estimates", "settings"]);
+    expect(navItemsFor("member", ["expenses"])).toEqual(["time", "reports", "projects", "mcp", "expenses"]);
+    const owner = bottomItemsFor(navItemsFor("owner", [...all]));
     expect(owner.bar).toEqual(["time", "reports", "projects", "clients"]);
-    expect(owner.more).toEqual(["tasks", "team", "expenses", "invoices", "estimates", "settings"]);
-    expect(bottomItemsFor(navItemsFor("member", ["expenses"]), ["expenses"])).toEqual({ bar: ["time", "reports", "projects", "expenses"], more: [] });
+    expect(owner.more).toEqual(["tasks", "team", "mcp", "expenses", "invoices", "estimates", "settings"]);
+    expect(bottomItemsFor(navItemsFor("member", ["expenses"]))).toEqual({ bar: ["time", "reports", "projects", "mcp", "expenses"], more: [] });
   });
 
   it("groups the modules under Other Features, with the ones that are off for owners and admins", () => {

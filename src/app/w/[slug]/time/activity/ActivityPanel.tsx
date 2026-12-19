@@ -14,6 +14,7 @@ import { TaskPicker, taskForProject } from "../TaskPicker";
 import { Floating } from "../calendar/Floating";
 import { clock, weekdayShort } from "../format";
 import styles from "./activity.module.css";
+import { rawSuggestionMinutes } from "./source";
 
 export type ActivityLogValues = {
   projectId: string;
@@ -54,16 +55,17 @@ export function ActivityPanel({
   const [projectId, setProjectId] = useState<string | null>(s.projectId);
   const project = projects.find((p) => p.id === projectId) ?? null;
   const [taskId, setTaskId] = useState<string | null>(s.taskId ?? (project ? taskForProject(project, null) : null));
-  const [duration, setDuration] = useState(formatDuration(s.minutes));
+  const rawMinutes = rawSuggestionMinutes(s.startsAt, s.endsAt);
+  const [duration, setDuration] = useState(formatDuration(rawMinutes));
   const [note, setNote] = useState(s.note);
   const [remember, setRemember] = useState(true);
   const parsed = parseDuration(duration);
   const canSave = Boolean(projectId && taskId && parsed.ok && (!notesRequired || note.trim()));
 
-  const when = `${weekdayShort(s.date)} ${Number(s.date.slice(8, 10))}, ${clock(s.start)} bis ${clock(s.end)}`;
+  const when = `${weekdayShort(s.date)} ${Number(s.date.slice(8, 10))}, ${clock(s.start)} bis ${clock(s.start + rawMinutes)}`;
 
   return (
-    <Floating anchor={anchor} returnFocus={returnFocus} onClose={onClose} label="Browser-Aktivität erfassen">
+    <Floating anchor={anchor} returnFocus={returnFocus} onClose={onClose} label="Aktivität erfassen">
       <div className={styles.panel}>
         <div className={styles.panelHead}>
           <div>

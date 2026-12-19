@@ -82,7 +82,7 @@ async function callTool(request: Request, auth: string, id: Identity, params: un
   const app = appToolDef(name);
   if (app) {
     if (!id.scopes.includes(app.scope)) {
-      return fail(`This connection does not have the ${app.scope} scope. Create a connection with it in Settings, Connect an AI assistant.`);
+      return fail(`This connection does not have the ${app.scope} scope. Create a connection with it under MCP in the menu.`);
     }
     if (!deps.runApp) return fail("App tools are not available on this server.");
     const out = await deps.runApp(id, name, p.arguments);
@@ -93,7 +93,7 @@ async function callTool(request: Request, auth: string, id: Identity, params: un
   const def = toolDef(name);
   if (!def) return { protocolError: `Unknown tool: ${String(p.name)}` };
   if (!id.scopes.includes(def.route.scope)) {
-    return fail(`This connection does not have the ${def.route.scope} scope. Create a connection with it in Settings, Connect an AI assistant.`);
+    return fail(`This connection does not have the ${def.route.scope} scope. Create a connection with it under MCP in the menu.`);
   }
   const built = toolRequest(def, p.arguments);
   if (!built.ok) return fail(built.error);
@@ -156,7 +156,7 @@ export async function serveMcp(request: Request, deps: McpDeps): Promise<McpRepl
   const origin = deps.origin ?? new URL(request.url).origin;
   const auth = (request.headers.get("authorization") ?? "").trim();
   const m = /^Bearer\s+(\S+)$/i.exec(auth);
-  if (!m) return unauthorized("Sign in through your assistant, or send a workspace API token: Authorization: Bearer <token>. Create one in Settings, Connect an AI assistant.", origin);
+  if (!m) return unauthorized("Sign in through your assistant, or send a workspace API token: Authorization: Bearer <token>. Create one under MCP in the menu.", origin);
   if (!TOKEN.test(m[1])) return unauthorized("The token is not valid.", origin);
   const hash = createHash("sha256").update(m[1], "utf8").digest("hex");
   const key = `mcp:${hash.slice(0, 24)}`;

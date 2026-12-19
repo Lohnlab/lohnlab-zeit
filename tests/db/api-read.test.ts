@@ -229,7 +229,7 @@ describe("read API projects-budget", () => {
       starts_on: "2026-03-02",
       ends_on: "2026-03-31",
       status: "projected_over",
-      status_label: "Projected over",
+      status_label: "Voraussichtlich über Budget",
     });
     expect(Object.keys(r.data[0]).filter((k) => /fee/.test(k))).toEqual([]);
   });

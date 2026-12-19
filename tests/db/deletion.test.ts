@@ -19,6 +19,9 @@ const NO_PERMISSION = /permission|Only an owner|Only an installation/;
  */
 const WORKSPACE_TABLES = [
   "app.task_standardization_runs",
+  "public.activity_rules",
+  "public.activity_segments",
+  "public.activity_suggestions",
   "public.api_id_counters",
   "public.api_ids",
   "public.api_tokens",
@@ -169,6 +172,12 @@ async function seedEveryTable(db: TestDb, f: Fixture) {
       values ($1, $3, $4, '2026-03-05', 'b-model', 1000, $2);
     insert into public.api_tokens (workspace_id, name, token_hash, created_by)
       values ($1, 'B token', '${"0".repeat(64)}', $2);
+    insert into public.activity_segments (workspace_id, member_id, client_segment_id, started_at, ended_at, host, title, client)
+      values ($1, $2, 'b-segment-01', '2026-03-05T09:00:00Z', '2026-03-05T09:30:00Z', 'example.com', 'B activity', 'macos');
+    insert into public.activity_rules (workspace_id, member_id, match_kind, match_value, project_id, task_id)
+      values ($1, $2, 'host', 'example.com', $3, $4);
+    insert into public.activity_suggestions (workspace_id, member_id, entry_date, starts_at, ends_at, minutes, host, title)
+      values ($1, $2, '2026-03-05', '2026-03-05T09:00:00Z', '2026-03-05T09:30:00Z', 30, 'example.com', 'B suggestion');
     insert into public.project_budget_changes (workspace_id, project_id, changed_by, budget_minutes, budget_minutes_source, note)
       values ($1, $3, $2, 4800, 'set', 'B budget');
     insert into public.workspace_rate_settings (workspace_id, estimate_rate_cents) values ($1, 15000);

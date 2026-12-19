@@ -20,29 +20,37 @@ export function useActivity(opts: {
   const [suggestions, setSuggestions] = useState<ActivitySuggestionView[]>([]);
   const [segmentCount, setSegmentCount] = useState(0);
   const [trackedMinutes, setTrackedMinutes] = useState(0);
+  const [clients, setClients] = useState<string[]>([]);
   const [loading, setLoading] = useState(false);
   const [aiBusy, setAiBusy] = useState(false);
 
   const reload = useCallback(async () => {
     if (!opts.active) {
       setSuggestions([]);
+      setSegmentCount(0);
+      setTrackedMinutes(0);
+      setClients([]);
       return;
     }
     setLoading(true);
     try {
-      const r = await getActivityData(opts.slug, opts.from, opts.to);
+      const r = await getActivityData(opts.slug, opts.from, opts.to, opts.day);
       if (r.ok) {
         setSuggestions(r.suggestions);
         setSegmentCount(r.segmentCount);
         setTrackedMinutes(r.trackedMinutes);
+        setClients(r.clients);
       }
     } finally {
       setLoading(false);
     }
-  }, [opts.active, opts.slug, opts.from, opts.to]);
+  }, [opts.active, opts.slug, opts.from, opts.to, opts.day]);
 
   useEffect(() => {
-    void reload();
+    const id = window.setTimeout(() => {
+      void reload();
+    }, 0);
+    return () => window.clearTimeout(id);
   }, [reload]);
 
   const log = useCallback(
@@ -79,5 +87,5 @@ export function useActivity(opts: {
     }
   }, [opts.slug, opts.day, reload]);
 
-  return { suggestions, segmentCount, trackedMinutes, loading, aiBusy, reload, log, dismiss, summarize };
+  return { suggestions, segmentCount, trackedMinutes, clients, loading, aiBusy, reload, log, dismiss, summarize };
 }

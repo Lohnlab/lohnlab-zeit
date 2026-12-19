@@ -4,7 +4,7 @@ The time tracker has a Model Context Protocol (MCP) server at `/api/mcp`. An AI 
 
 ## Connect an assistant
 
-In the app, open **Settings**, then **Connect an AI assistant**. Choose the assistant and the access, and press **Create connection**. The screen shows a command or a settings block with the server address and a new token in it. Copy it then: the token is shown once.
+In the app, open **MCP** in the left menu. Copy the server address, pick your assistant, and sign in when the assistant asks. If sign-in does not work, create a key on the same page. The key is shown once.
 
 Each person connects their own assistant. A connection is an API token named for the assistant, such as "Claude Code connection". It is listed on the same screen, with its access and when it was last used, and **Disconnect** revokes it.
 
@@ -16,7 +16,7 @@ Each person connects their own assistant. A connection is an API token named for
 
 **Include billable rates and fees** adds `rates:read`. No scope reads cost, margin or cost rates.
 
-To connect by hand, give the assistant the address `https://<your host>/api/mcp` and the header `Authorization: Bearer <token>`, with a token from **Settings**, **API tokens** or from the connect screen.
+To connect by hand, give the assistant the address `https://<your host>/api/mcp` and the header `Authorization: Bearer <token>`, with a token from **Settings**, **API tokens** or from **Key erstellen** on the MCP page.
 
 ## Sign in from the assistant (OAuth)
 
@@ -121,4 +121,4 @@ curl -s https://<your host>/api/mcp \
 - `src/server/mcp/app-call.ts`: runs an app tool as the token's person.
 - `src/server/mcp/serve.ts`: the token check, the protocol messages and running a tool call.
 - `src/app/api/mcp/route.ts`: the route.
-- `src/app/w/[slug]/settings/connect/`: the connect screen and the setup text for each assistant.
+- `src/app/w/[slug]/mcp/`: the MCP page, with the server address, the steps for each assistant and the person's connections. `src/app/w/[slug]/settings/connect/` keeps the access levels and redirects to the MCP page.

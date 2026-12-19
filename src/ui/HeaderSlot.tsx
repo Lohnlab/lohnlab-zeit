@@ -23,7 +23,14 @@ export function HeaderSlotProvider({ children }: { children: ReactNode }) {
 export function HeaderSlotAnchor({ className }: { className?: string }) {
   const slot = useContext(HeaderSlotContext);
   if (!slot) return null;
-  return <div ref={slot.setNode} className={className} />;
+  return (
+    <div
+      ref={(node) => {
+        slot.setNode(node);
+      }}
+      className={className}
+    />
+  );
 }
 
 /** Renders into the top bar. Nothing, until the anchor is on the page. */

@@ -1,0 +1,70 @@
+name: LohnLabZeitActivity
+options:
+  bundleIdPrefix: de.lohnlab
+  deploymentTarget:
+    macOS: "14.0"
+  createIntermediateGroups: true
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    MACOSX_DEPLOYMENT_TARGET: "14.0"
+    ENABLE_HARDENED_RUNTIME: YES
+    CODE_SIGN_STYLE: Automatic
+    DEVELOPMENT_TEAM: 4B6CST538N
+    CODE_SIGN_IDENTITY: Apple Development
+targets:
+  LohnLabZeitActivity:
+    type: application
+    platform: macOS
+    sources:
+      - path: LohnLabZeitActivity
+        excludes:
+          - "**/*.md"
+    settings:
+      base:
+        PRODUCT_NAME: LohnLab Zeit
+        PRODUCT_BUNDLE_IDENTIFIER: de.lohnlab.zeit.activity
+        INFOPLIST_FILE: LohnLabZeitActivity/Info.plist
+        CODE_SIGN_ENTITLEMENTS: LohnLabZeitActivity/LohnLabZeitActivity.entitlements
+        LD_RUNPATH_SEARCH_PATHS: "@executable_path/../Frameworks"
+        COMBINE_HIDPI_IMAGES: YES
+        ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+        GENERATE_INFOPLIST_FILE: NO
+        MARKETING_VERSION: "0.1.0"
+        CURRENT_PROJECT_VERSION: "1"
+        LL_ZEIT_ORIGIN: ""
+        DEVELOPMENT_TEAM: 4B6CST538N
+        CODE_SIGN_STYLE: Automatic
+        CODE_SIGN_IDENTITY: Apple Development
+      configs:
+        Release:
+          # Ohne das injiziert Xcode get-task-allow; Notary lehnt ab.
+          CODE_SIGN_INJECT_BASE_ENTITLEMENTS: NO
+          LL_ZEIT_ORIGIN: "https://zeit.lohnlab.de"
+    info:
+      path: LohnLabZeitActivity/Info.plist
+      properties:
+        LSUIElement: true
+        LSApplicationCategoryType: public.app-category.productivity
+        NSAccessibilityUsageDescription: LohnLab Zeit liest den Namen und Fenstertitel der vordersten App, um Aktivitätssegmente für deine Projektzeiten vorzuschlagen. Es wird kein Seiteninhalt und kein Bildschirminhalt aufgezeichnet.
+        NSScreenCaptureUsageDescription: Nur als Fallback für den Fenstertitel, wenn die App ihn über Bedienungshilfen nicht freigibt. Es werden keine Screenshots gespeichert oder hochgeladen.
+        NSCalendarsUsageDescription: LohnLab Zeit zeigt optional den nächsten Kalendertermin lokal an, als Kontext für deine Zeiterfassung. Termine werden nicht an den Server gesendet.
+        NSCalendarsFullAccessUsageDescription: LohnLab Zeit zeigt optional den nächsten Kalendertermin lokal an, als Kontext für deine Zeiterfassung. Termine werden nicht an den Server gesendet.
+        NSFocusStatusUsageDescription: LohnLab Zeit kann den Fokusmodus erkennen, um die Erfassung zu markieren oder zu pausieren. Der Status bleibt auf diesem Mac.
+        CFBundleDisplayName: LohnLab Zeit
+        CFBundleName: LohnLab Zeit
+        CFBundleShortVersionString: "$(MARKETING_VERSION)"
+        CFBundleVersion: "$(CURRENT_PROJECT_VERSION)"
+        NSPrincipalClass: NSApplication
+        LLZeitOrigin: "$(LL_ZEIT_ORIGIN)"
+        CFBundleURLTypes:
+          - CFBundleURLName: de.lohnlab.zeit.activity
+            CFBundleURLSchemes:
+              - lohnlabzeit
+schemes:
+  LohnLabZeitActivity:
+    build:
+      targets:
+        LohnLabZeitActivity: all
+    run:
+      config: Debug

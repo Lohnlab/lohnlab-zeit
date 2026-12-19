@@ -44,11 +44,11 @@ export function AuthorizeScreen({ query, workspaces, denyUrl }: { query: string;
       {ws.canRates ? <Check label="Abrechnungssätze und Gebühren einbeziehen" hint="Fügt Abrechnungssätze und Beträge hinzu, soweit deine Rolle sie in der App sieht." checked={rates} onChange={setRates} /> : null}
       <FormError error={error} />
       <div className={styles.actions}>
+        <Button variant="secondary" onClick={() => window.location.assign(denyUrl)} disabled={pending || leaving}>
+          Ablehnen
+        </Button>
         <Button variant="primary" onClick={allow} loading={pending || leaving}>
           Erlauben
-        </Button>
-        <Button variant="secondary" onClick={() => window.location.assign(denyUrl)} disabled={pending || leaving}>
-          Abbrechen
         </Button>
       </div>
     </div>

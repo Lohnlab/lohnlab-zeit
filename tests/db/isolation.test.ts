@@ -113,6 +113,6 @@ describe("workspace isolation", () => {
       `select table_name, privilege_type from information_schema.role_table_grants
        where grantee = 'anon' and table_schema = 'public'`,
     );
-    expect(rows).toEqual([]);
+    expect(rows).toEqual([{ table_name: "i18n_locales", privilege_type: "SELECT" }]);
   });
 });

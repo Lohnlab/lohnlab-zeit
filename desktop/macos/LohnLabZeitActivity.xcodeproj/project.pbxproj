@@ -1,0 +1,470 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 54;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		1053E81B25085AD361F2E15E /* DesktopAuth.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0D943C483BCE5026FA98ECC /* DesktopAuth.swift */; };
+		13100D5130E50DBDB3E41802 /* SessionLockMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B750CD5D081E3F2BDFB9176 /* SessionLockMonitor.swift */; };
+		3F15F51730E5556BB4E8C9F0 /* FocusStatusMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 65AD57932E59440D1D3E7417 /* FocusStatusMonitor.swift */; };
+		4800614DCB7D200B4DC17618 /* MiniTrackerView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6A403CDB145917C013ECF76D /* MiniTrackerView.swift */; };
+		584D911B2C7589F0D4C11558 /* TodayDashboardView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 58BDB17A77FE069953BDCD1A /* TodayDashboardView.swift */; };
+		5A38FE525B36BA0E2FC21D3E /* LohnLabZeitActivityApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = 06E20505C0B425E02ABD4ABF /* LohnLabZeitActivityApp.swift */; };
+		5B01939EEE1853C461B2B323 /* ActivityModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = 806931A33DEE77B46038CF09 /* ActivityModels.swift */; };
+		634C61E9D22B2F9DF2ADE8DA /* OnboardingView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9AA8F771BE64E7BF6A06048D /* OnboardingView.swift */; };
+		7C07A21B1E3010A317ECD069 /* StatusWindowView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 891B1A9BEAE35C64320B706B /* StatusWindowView.swift */; };
+		7C3B5F727C9D0D98E851C2BF /* ActivityPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = A8DA65E24A42CB69CA20DA98 /* ActivityPresentation.swift */; };
+		9101E67DFF3050ACAABA7807 /* ZwischenstandSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 089265888FC15EF075D6C148 /* ZwischenstandSheet.swift */; };
+		9EFE4B6FE80ABC1DD3537C5C /* ActivityAPI.swift in Sources */ = {isa = PBXBuildFile; fileRef = E6ED3C2622190C2B5EF87CC4 /* ActivityAPI.swift */; };
+		A1E17B746B5ADDCD30D77189 /* ActivityContextExtractor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22022438428A801B596BDC33 /* ActivityContextExtractor.swift */; };
+		B366BA7D490F24AE0BBCAC3D /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 89F512B8CF43DC46F11F9B6B /* AppDelegate.swift */; };
+		B9141B0DAB992EE407843615 /* SettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 6C95EDDF9B65BE84C0831963 /* SettingsView.swift */; };
+		BA007AE0286480C118377C2D /* KeychainStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 896BA0B6BCAEF9A0B739A048 /* KeychainStore.swift */; };
+		BAA15EFA39C739556DA019AA /* AppSettings.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90E1523843C22B960E971291 /* AppSettings.swift */; };
+		C6B87B658F83060FFD939234 /* IdleMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94F54E0FA7A013E14AB8368F /* IdleMonitor.swift */; };
+		D0B0580994F34C3CC028D250 /* ActivityTracker.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4A0AE0FB79E26BDA62D57FA8 /* ActivityTracker.swift */; };
+		DAC7FC03C8939350AD9827ED /* FrontmostProbe.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7592AB8284AD1C859DB861DE /* FrontmostProbe.swift */; };
+		DB62BB7903E4D8EEB1E1F2AE /* ConnectionSheet.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDEDE8ADE311E22E48560E8 /* ConnectionSheet.swift */; };
+		DC4194F76D8942C6B4CF5F1D /* ThemeBriefing.swift in Sources */ = {isa = PBXBuildFile; fileRef = D2CA461EDBF30C601EFB8BE6 /* ThemeBriefing.swift */; };
+		DFC133B6D3F67DB375666087 /* SegmentStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0B6DDC986F6E908D9964EA6 /* SegmentStore.swift */; };
+		E38081266D9EB7F7396F0D54 /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = 76683814A9C373CB9A65D201 /* Assets.xcassets */; };
+		E578C0B4684639FF88830B78 /* AppDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E173328E15B1B08C83B6F52 /* AppDisplay.swift */; };
+		EEBD81A5B3DBAC7B053800AF /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D4DD952C9CABEBFB9652FD /* MenuBarView.swift */; };
+		F3FA12EA82EBA0A3F06568AF /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8B017AD1E065F819F94C27 /* Brand.swift */; };
+		F406ADA1CFC34ED18C63DEE6 /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0EB8FA6F806B7EDBC70A2D /* AppLog.swift */; };
+		F51824D137D8C317DCBE2AE9 /* CalendarContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589A99CB1A4071DED1D340A8 /* CalendarContext.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXFileReference section */
+		06E20505C0B425E02ABD4ABF /* LohnLabZeitActivityApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LohnLabZeitActivityApp.swift; sourceTree = "<group>"; };
+		089265888FC15EF075D6C148 /* ZwischenstandSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ZwischenstandSheet.swift; sourceTree = "<group>"; };
+		1B750CD5D081E3F2BDFB9176 /* SessionLockMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SessionLockMonitor.swift; sourceTree = "<group>"; };
+		1DDEDE8ADE311E22E48560E8 /* ConnectionSheet.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConnectionSheet.swift; sourceTree = "<group>"; };
+		22022438428A801B596BDC33 /* ActivityContextExtractor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityContextExtractor.swift; sourceTree = "<group>"; };
+		4A0AE0FB79E26BDA62D57FA8 /* ActivityTracker.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityTracker.swift; sourceTree = "<group>"; };
+		4AC88212126A1DDE7FB354F5 /* LohnLabZeitActivity.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = LohnLabZeitActivity.entitlements; sourceTree = "<group>"; };
+		589A99CB1A4071DED1D340A8 /* CalendarContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CalendarContext.swift; sourceTree = "<group>"; };
+		58BDB17A77FE069953BDCD1A /* TodayDashboardView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TodayDashboardView.swift; sourceTree = "<group>"; };
+		65AD57932E59440D1D3E7417 /* FocusStatusMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FocusStatusMonitor.swift; sourceTree = "<group>"; };
+		6A403CDB145917C013ECF76D /* MiniTrackerView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MiniTrackerView.swift; sourceTree = "<group>"; };
+		6B4F32AD732CF41C798180D7 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		6C95EDDF9B65BE84C0831963 /* SettingsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SettingsView.swift; sourceTree = "<group>"; };
+		7592AB8284AD1C859DB861DE /* FrontmostProbe.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FrontmostProbe.swift; sourceTree = "<group>"; };
+		76683814A9C373CB9A65D201 /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		7E173328E15B1B08C83B6F52 /* AppDisplay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDisplay.swift; sourceTree = "<group>"; };
+		806931A33DEE77B46038CF09 /* ActivityModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityModels.swift; sourceTree = "<group>"; };
+		891B1A9BEAE35C64320B706B /* StatusWindowView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatusWindowView.swift; sourceTree = "<group>"; };
+		896BA0B6BCAEF9A0B739A048 /* KeychainStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeychainStore.swift; sourceTree = "<group>"; };
+		89F512B8CF43DC46F11F9B6B /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
+		90E1523843C22B960E971291 /* AppSettings.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppSettings.swift; sourceTree = "<group>"; };
+		927CA93C80F9A4266538EA0D /* LohnLabZeitActivity.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = LohnLabZeitActivity.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		94F54E0FA7A013E14AB8368F /* IdleMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = IdleMonitor.swift; sourceTree = "<group>"; };
+		9AA8F771BE64E7BF6A06048D /* OnboardingView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OnboardingView.swift; sourceTree = "<group>"; };
+		A3D4DD952C9CABEBFB9652FD /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
+		A8DA65E24A42CB69CA20DA98 /* ActivityPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityPresentation.swift; sourceTree = "<group>"; };
+		AF8B017AD1E065F819F94C27 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
+		B0B6DDC986F6E908D9964EA6 /* SegmentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentStore.swift; sourceTree = "<group>"; };
+		B0D943C483BCE5026FA98ECC /* DesktopAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopAuth.swift; sourceTree = "<group>"; };
+		D2CA461EDBF30C601EFB8BE6 /* ThemeBriefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeBriefing.swift; sourceTree = "<group>"; };
+		E6ED3C2622190C2B5EF87CC4 /* ActivityAPI.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityAPI.swift; sourceTree = "<group>"; };
+		FE0EB8FA6F806B7EDBC70A2D /* AppLog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppLog.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXGroup section */
+		363804DAB4924369305A88C2 /* Sync */ = {
+			isa = PBXGroup;
+			children = (
+				E6ED3C2622190C2B5EF87CC4 /* ActivityAPI.swift */,
+				B0D943C483BCE5026FA98ECC /* DesktopAuth.swift */,
+				896BA0B6BCAEF9A0B739A048 /* KeychainStore.swift */,
+			);
+			path = Sync;
+			sourceTree = "<group>";
+		};
+		36D29C07A0BF19965594E7E6 /* Models */ = {
+			isa = PBXGroup;
+			children = (
+				806931A33DEE77B46038CF09 /* ActivityModels.swift */,
+				90E1523843C22B960E971291 /* AppSettings.swift */,
+			);
+			path = Models;
+			sourceTree = "<group>";
+		};
+		4AC9E9A1B1D115CF4DD362B7 /* LohnLabZeitActivity */ = {
+			isa = PBXGroup;
+			children = (
+				89F512B8CF43DC46F11F9B6B /* AppDelegate.swift */,
+				76683814A9C373CB9A65D201 /* Assets.xcassets */,
+				6B4F32AD732CF41C798180D7 /* Info.plist */,
+				4AC88212126A1DDE7FB354F5 /* LohnLabZeitActivity.entitlements */,
+				06E20505C0B425E02ABD4ABF /* LohnLabZeitActivityApp.swift */,
+				36D29C07A0BF19965594E7E6 /* Models */,
+				88EFE8BCFB2A7862C826627F /* Support */,
+				363804DAB4924369305A88C2 /* Sync */,
+				6657525D8FAE0BFCBBEA1AD1 /* Tracker */,
+				AF98BB9C670F8CB387ACCEAC /* Views */,
+			);
+			path = LohnLabZeitActivity;
+			sourceTree = "<group>";
+		};
+		6657525D8FAE0BFCBBEA1AD1 /* Tracker */ = {
+			isa = PBXGroup;
+			children = (
+				4A0AE0FB79E26BDA62D57FA8 /* ActivityTracker.swift */,
+				589A99CB1A4071DED1D340A8 /* CalendarContext.swift */,
+				65AD57932E59440D1D3E7417 /* FocusStatusMonitor.swift */,
+				7592AB8284AD1C859DB861DE /* FrontmostProbe.swift */,
+				94F54E0FA7A013E14AB8368F /* IdleMonitor.swift */,
+				B0B6DDC986F6E908D9964EA6 /* SegmentStore.swift */,
+				1B750CD5D081E3F2BDFB9176 /* SessionLockMonitor.swift */,
+			);
+			path = Tracker;
+			sourceTree = "<group>";
+		};
+		88EFE8BCFB2A7862C826627F /* Support */ = {
+			isa = PBXGroup;
+			children = (
+				22022438428A801B596BDC33 /* ActivityContextExtractor.swift */,
+				A8DA65E24A42CB69CA20DA98 /* ActivityPresentation.swift */,
+				7E173328E15B1B08C83B6F52 /* AppDisplay.swift */,
+				FE0EB8FA6F806B7EDBC70A2D /* AppLog.swift */,
+				AF8B017AD1E065F819F94C27 /* Brand.swift */,
+				D2CA461EDBF30C601EFB8BE6 /* ThemeBriefing.swift */,
+			);
+			path = Support;
+			sourceTree = "<group>";
+		};
+		AF98BB9C670F8CB387ACCEAC /* Views */ = {
+			isa = PBXGroup;
+			children = (
+				1DDEDE8ADE311E22E48560E8 /* ConnectionSheet.swift */,
+				A3D4DD952C9CABEBFB9652FD /* MenuBarView.swift */,
+				6A403CDB145917C013ECF76D /* MiniTrackerView.swift */,
+				9AA8F771BE64E7BF6A06048D /* OnboardingView.swift */,
+				6C95EDDF9B65BE84C0831963 /* SettingsView.swift */,
+				891B1A9BEAE35C64320B706B /* StatusWindowView.swift */,
+				58BDB17A77FE069953BDCD1A /* TodayDashboardView.swift */,
+				089265888FC15EF075D6C148 /* ZwischenstandSheet.swift */,
+			);
+			path = Views;
+			sourceTree = "<group>";
+		};
+		D183588DDB462D0373801309 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				927CA93C80F9A4266538EA0D /* LohnLabZeitActivity.app */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+		DAC41E8D0F4BC448170FFE88 = {
+			isa = PBXGroup;
+			children = (
+				4AC9E9A1B1D115CF4DD362B7 /* LohnLabZeitActivity */,
+				D183588DDB462D0373801309 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		9267857FF1B863A2FDE5AF13 /* LohnLabZeitActivity */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 795E3A12EE8EAC6EF6EABA39 /* Build configuration list for PBXNativeTarget "LohnLabZeitActivity" */;
+			buildPhases = (
+				C9E694B5F1CF6A5F8769A40E /* Sources */,
+				46586B951DB2D728352D6143 /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = LohnLabZeitActivity;
+			packageProductDependencies = (
+			);
+			productName = LohnLabZeitActivity;
+			productReference = 927CA93C80F9A4266538EA0D /* LohnLabZeitActivity.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		B959A72660CB522705F2703D /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					9267857FF1B863A2FDE5AF13 = {
+						DevelopmentTeam = 4B6CST538N;
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 482A2B5F2705F3E534B8F197 /* Build configuration list for PBXProject "LohnLabZeitActivity" */;
+			compatibilityVersion = "Xcode 14.0";
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+			);
+			mainGroup = DAC41E8D0F4BC448170FFE88;
+			minimizedProjectReferenceProxies = 1;
+			preferredProjectObjectVersion = 54;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				9267857FF1B863A2FDE5AF13 /* LohnLabZeitActivity */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		46586B951DB2D728352D6143 /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				E38081266D9EB7F7396F0D54 /* Assets.xcassets in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		C9E694B5F1CF6A5F8769A40E /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				9EFE4B6FE80ABC1DD3537C5C /* ActivityAPI.swift in Sources */,
+				A1E17B746B5ADDCD30D77189 /* ActivityContextExtractor.swift in Sources */,
+				5B01939EEE1853C461B2B323 /* ActivityModels.swift in Sources */,
+				7C3B5F727C9D0D98E851C2BF /* ActivityPresentation.swift in Sources */,
+				D0B0580994F34C3CC028D250 /* ActivityTracker.swift in Sources */,
+				B366BA7D490F24AE0BBCAC3D /* AppDelegate.swift in Sources */,
+				E578C0B4684639FF88830B78 /* AppDisplay.swift in Sources */,
+				F406ADA1CFC34ED18C63DEE6 /* AppLog.swift in Sources */,
+				BAA15EFA39C739556DA019AA /* AppSettings.swift in Sources */,
+				F3FA12EA82EBA0A3F06568AF /* Brand.swift in Sources */,
+				F51824D137D8C317DCBE2AE9 /* CalendarContext.swift in Sources */,
+				DB62BB7903E4D8EEB1E1F2AE /* ConnectionSheet.swift in Sources */,
+				1053E81B25085AD361F2E15E /* DesktopAuth.swift in Sources */,
+				3F15F51730E5556BB4E8C9F0 /* FocusStatusMonitor.swift in Sources */,
+				DAC7FC03C8939350AD9827ED /* FrontmostProbe.swift in Sources */,
+				C6B87B658F83060FFD939234 /* IdleMonitor.swift in Sources */,
+				BA007AE0286480C118377C2D /* KeychainStore.swift in Sources */,
+				5A38FE525B36BA0E2FC21D3E /* LohnLabZeitActivityApp.swift in Sources */,
+				EEBD81A5B3DBAC7B053800AF /* MenuBarView.swift in Sources */,
+				4800614DCB7D200B4DC17618 /* MiniTrackerView.swift in Sources */,
+				634C61E9D22B2F9DF2ADE8DA /* OnboardingView.swift in Sources */,
+				DFC133B6D3F67DB375666087 /* SegmentStore.swift in Sources */,
+				13100D5130E50DBDB3E41802 /* SessionLockMonitor.swift in Sources */,
+				B9141B0DAB992EE407843615 /* SettingsView.swift in Sources */,
+				7C07A21B1E3010A317ECD069 /* StatusWindowView.swift in Sources */,
+				DC4194F76D8942C6B4CF5F1D /* ThemeBriefing.swift in Sources */,
+				584D911B2C7589F0D4C11558 /* TodayDashboardView.swift in Sources */,
+				9101E67DFF3050ACAABA7807 /* ZwischenstandSheet.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin XCBuildConfiguration section */
+		797BC315C0B931A17808F30D /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LohnLabZeitActivity/LohnLabZeitActivity.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_INJECT_BASE_ENTITLEMENTS = NO;
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4B6CST538N;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LohnLabZeitActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				LL_ZEIT_ORIGIN = "https://zeit.lohnlab.de";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.lohnlab.zeit.activity;
+				PRODUCT_NAME = "LohnLab Zeit";
+				SDKROOT = macosx;
+			};
+			name = Release;
+		};
+		86630397E391DDE4AC112534 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				DEVELOPMENT_TEAM = 4B6CST538N;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Debug;
+		};
+		9B7BC9FCD493F7D6A930FB6D /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_ENTITLEMENTS = LohnLabZeitActivity/LohnLabZeitActivity.entitlements;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COMBINE_HIDPI_IMAGES = YES;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = 4B6CST538N;
+				GENERATE_INFOPLIST_FILE = NO;
+				INFOPLIST_FILE = LohnLabZeitActivity/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = "@executable_path/../Frameworks";
+				LL_ZEIT_ORIGIN = "";
+				MARKETING_VERSION = 0.1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = de.lohnlab.zeit.activity;
+				PRODUCT_NAME = "LohnLab Zeit";
+				SDKROOT = macosx;
+			};
+			name = Debug;
+		};
+		D88E1563135DA17D240D65FA /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				CODE_SIGN_IDENTITY = "Apple Development";
+				CODE_SIGN_STYLE = Automatic;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				DEVELOPMENT_TEAM = 4B6CST538N;
+				ENABLE_HARDENED_RUNTIME = YES;
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				MACOSX_DEPLOYMENT_TARGET = 14.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = macosx;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_VERSION = 5.0;
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		482A2B5F2705F3E534B8F197 /* Build configuration list for PBXProject "LohnLabZeitActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				86630397E391DDE4AC112534 /* Debug */,
+				D88E1563135DA17D240D65FA /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		795E3A12EE8EAC6EF6EABA39 /* Build configuration list for PBXNativeTarget "LohnLabZeitActivity" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				9B7BC9FCD493F7D6A930FB6D /* Debug */,
+				797BC315C0B931A17808F30D /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+	};
+	rootObject = B959A72660CB522705F2703D /* Project object */;
+}

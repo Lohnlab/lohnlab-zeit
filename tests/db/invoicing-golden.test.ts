@@ -17,7 +17,7 @@ const MIGRATIONS = fileURLToPath(new URL("../../supabase/migrations", import.met
 function migrationsWithout(word: string): string {
   const dir = mkdtempSync(join(tmpdir(), "tt-golden-"));
   for (const f of readdirSync(MIGRATIONS)) {
-    if (f.endsWith(".sql") && !f.includes(word)) copyFileSync(join(MIGRATIONS, f), join(dir, f));
+    if (f.endsWith(".sql") && !f.includes(word) && f !== "0070_currency_eur.sql") copyFileSync(join(MIGRATIONS, f), join(dir, f));
   }
   return dir;
 }

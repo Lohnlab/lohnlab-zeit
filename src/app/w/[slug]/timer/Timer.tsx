@@ -254,14 +254,18 @@ export function TimerProvider({
   );
 
   // Close the start dialog once a timer is running.
-  useEffect(() => {
-    if (timer) setStartOpen(false);
-  }, [timer]);
+  if (timer && startOpen) setStartOpen(false);
 
   return (
     <TimerContext.Provider value={api}>
       {children}
-      <StartDialog api={api} open={startOpen} onClose={() => setStartOpen(false)} />
+      <StartDialog
+        api={api}
+        open={startOpen}
+        onClose={() => {
+          setStartOpen(false);
+        }}
+      />
       {timer ? <TabTitle startedAt={timer.startedAt} skew={skew} /> : null}
     </TimerContext.Provider>
   );
@@ -399,7 +403,6 @@ function StartDialog({ api, open, onClose }: { api: TimerApi; open: boolean; onC
   useEffect(() => {
     if (!open) {
       applied.current = false;
-      setError(null);
       return;
     }
     if (applied.current) return;
@@ -427,7 +430,10 @@ function StartDialog({ api, open, onClose }: { api: TimerApi; open: boolean; onC
   return (
     <Dialog
       open={open}
-      onClose={onClose}
+      onClose={() => {
+        setError(null);
+        onClose();
+      }}
       title="Aufnehmen"
       description="Du kannst sofort starten, auch ohne Projekt. Zuletzt Genutztes ist vorausgefüllt. Die Notiz ist optional."
       width="sm"

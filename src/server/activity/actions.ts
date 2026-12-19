@@ -1,5 +1,6 @@
 "use server";
 
+import { dateInZone } from "@/domain/activity/segment";
 import { suggestionsFromSegments, type ActivityRule } from "@/domain/activity/suggest";
 import { DAY_MINUTES } from "@/domain/duration";
 import { addDays, isIsoDate, utcToZoned, zonedToUtc } from "@/domain/zoned";
@@ -52,6 +53,7 @@ export type ActivityData = {
   suggestions: ActivitySuggestionView[];
   segmentCount: number;
   trackedMinutes: number;
+  clients: string[];
 };
 
 type RuleRow = {
@@ -76,9 +78,10 @@ function toRule(r: RuleRow): ActivityRule {
   };
 }
 
-/** Load browser activity suggestions for the visible range (own member only). */
-export async function getActivityData(slug: string, from: string, to: string): Promise<Result<ActivityData>> {
+/** Load activity suggestions for the visible range (own member only). Counts follow `day` when set. */
+export async function getActivityData(slug: string, from: string, to: string, day?: string): Promise<Result<ActivityData>> {
   if (!isIsoDate(from) || !isIsoDate(to) || from > to) return { ok: false, error: "Choose a date range." };
+  if (day !== undefined && !isIsoDate(day)) return { ok: false, error: "Choose a date." };
   const ctx = await context(slug);
   if (!ctx) return { ok: false, error: NO_ACCESS };
   const me = ctx.membership.memberId;
@@ -210,8 +213,10 @@ export async function getActivityData(slug: string, from: string, to: string): P
     });
   }
 
-  const trackedMinutes = Math.round(clean.reduce((n, s) => n + s.durationMs, 0) / 60_000);
-  return { ok: true, suggestions: views, segmentCount: clean.length, trackedMinutes };
+  const counted = day ? clean.filter((s) => dateInZone(s.startedAt, tz) === day) : clean;
+  const trackedMinutes = Math.round(counted.reduce((n, s) => n + s.durationMs, 0) / 60_000);
+  const clients = [...new Set(counted.map((s) => s.client).filter(Boolean))];
+  return { ok: true, suggestions: views, segmentCount: counted.length, trackedMinutes, clients };
 }
 
 export type LogActivityItem = {

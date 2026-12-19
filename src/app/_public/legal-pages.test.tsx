@@ -44,7 +44,7 @@ describe("privacy policy", () => {
     expect(t).toContain("Example Agency LLC runs this installation");
     expect(t).toContain("100 Example Street, Springfield, ZZ 00000");
     expect(t).toContain("privacy@example.com");
-    expect(t).toContain("Effective December 1, 2026");
+    expect(t).toContain("Effective 1. Dezember 2026");
     expect(t).toContain("hosted in Exampleland");
   });
 

@@ -163,7 +163,10 @@ export const setUp: Guide = {
       steps: [
         { do: "Open **Settings** in the left menu." },
         { do: "Under **Feiertage**, leave **Gesetzliche Feiertage anzeigen** on, or turn it off to hide the public holidays." },
-        { do: "Choose **Allgemeine Feiertage** or one Bundesland. A state keeps the nationwide days and adds that state's holidays." },
+        {
+          do: "Choose **Allgemeine Feiertage** or one Bundesland. A state keeps the nationwide days and adds that state's holidays.",
+          image: { src: "set-up/08-holidays.webp", alt: "The Holidays section of Settings with public holidays shown and a list of German holiday dates." },
+        },
         { do: "To close another day, enter its **Datum** and **Name**, then press **Feiertag hinzufügen**." },
       ],
     },

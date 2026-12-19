@@ -72,7 +72,7 @@ export function ExtensionButton() {
     const apply = (next: BrowserKind) => {
       if (alive) setKind(next);
     };
-    let next = detectFromUa(navigator.userAgent);
+    const next = detectFromUa(navigator.userAgent);
     const brave = (navigator as Navigator & { brave?: { isBrave?: () => Promise<boolean> } }).brave;
     if (next === "chrome" && brave?.isBrave) {
       void brave

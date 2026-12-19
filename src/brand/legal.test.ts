@@ -59,8 +59,8 @@ describe("operatorFrom", () => {
 });
 
 describe("helpers", () => {
-  it("writes dates out in American English", () => {
-    expect(longDate("2026-12-01")).toBe("December 1, 2026");
+  it("writes dates out in German", () => {
+    expect(longDate("2026-12-01")).toBe("1. Dezember 2026");
   });
 
   it("names the model provider from a gateway model id", () => {

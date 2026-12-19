@@ -119,6 +119,6 @@ describe("ImportScreen", () => {
         summary: null,
       },
     });
-    expect(await screen.findByText("Step 17 of 21. Time entries: 4,180 new, 0 updated, 30 skipped.", {}, { timeout: 3000 })).toBeTruthy();
+    expect(await screen.findByText("Step 17 of 21. Time entries: 4.180 new, 0 updated, 30 skipped.", {}, { timeout: 3000 })).toBeTruthy();
   });
 });
