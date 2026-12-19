@@ -12,7 +12,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
 
 Diese Datei ist der Arbeitsplan. Lies sie, bevor du etwas änderst, deployest oder committest. `docs/setup/AGENT-SETUP.md` beschreibt die Upstream-Installation und nennt Vercel als Standardhost. Für LohnLab gilt dieser Plan. Der Upstream-Text bleibt als technische Referenz (Migrationen, Env-Namen, Cron-Pfade), nicht als Auftrag.
 
-Stand: 18. Dezember 2026. Alles hier ist lokal und nicht committet. Es gibt noch kein eigenes Git-Remote und keinen Live-Betrieb.
+Stand: 19. Dezember 2026. Produktion läuft auf Render unter `https://zeit.lohnlab.de`.
 
 ## Festgelegt, nicht erneut aufmachen
 
@@ -70,24 +70,13 @@ Ziel: Import, einige Skripte und `pnpm migrate --via database` haben eine Verbin
 
 Erledigt: eigenes Repo `github.com/Lohnlab/lohnlab-zeit`, `origin` dorthin, `upstream` bleibt `web-shredder/time-tracker`. Volle Historie ist lokal. Nicht nach upstream pushen, nicht force-pushen.
 
-## 5. Auf Render bringen, nur auf Wunsch
+## 5. Render und Hostname
 
-Ziel: Eine HTTPS-URL, an der sich später per Google anmelden lässt. Datenbank bleibt das Supabase-Projekt oben.
+Erledigt: Web-Service `zeit` auf Render (Frankfurt), Crons, Custom Domain `zeit.lohnlab.de`. CNAME zeigt auf `zeit-ef8q.onrender.com`. `APP_URL` ist `https://zeit.lohnlab.de`. Die Render-Adresse bleibt als Alias.
 
-- Render-MCP (`user-render`), Workspace „LohnLab GmbH“. Vorher `list_workspaces` und `select_workspace`. Kein zweites Supabase-Projekt, kein Vercel-Projekt.
-- Web-Service für dieses Repo: Node 22, `pnpm install --frozen-lockfile`, `pnpm build`, Start `pnpm start`. Region möglichst Frankfurt, nahe bei `eu-central-1`.
-- Env in Render setzen, Werte aus `.env` kopieren, ohne sie zu drucken: `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `DATABASE_URL` sobald vorhanden, `NEXT_PUBLIC_BRAND_NAME=LohnLab Zeit`, `NEXT_PUBLIC_BRAND_CREDIT=off`, die drei `NEXT_PUBLIC_BRAND_*_URL` auf `/brand/…`, `APP_URL` auf die öffentliche Origin, `CRON_SECRET` neu mit `openssl rand -hex 32`.
-- Niemals nach Render: `ALLOW_PASSWORD_SIGN_IN`, `E2E_EMAIL`, `E2E_PASSWORD`. In Produktion gibt es keine Passwort-Anmeldung.
-- `vercel.json` plant sechs Jobs. Auf Render dieselben Pfade als Cron anlegen, jeder mit `Authorization: Bearer <CRON_SECRET>`:
-  - `GET /api/cron/notices` täglich 11:00 UTC
-  - `GET /api/cron/deletions` täglich 11:30 UTC
-  - `GET /api/cron/reminders` stündlich zur Minute 5
-  - `GET /api/cron/asana` täglich 10:00 UTC (bleibt wirkungslos, bis Asana eingerichtet ist)
-  - `GET /api/cron/invoices` täglich 12:15 UTC (Rechnungsmodul nicht einschalten, solange niemand es will)
-  - `GET /api/cron/demo` täglich 09:00 UTC (nur relevant, wenn ein öffentlicher Demo-Workspace gewollt ist)
-- Ohne Header muss jeder Cron 401 antworten. Mit Header ein JSON mit `ok`.
-- Hostname ist nicht entschieden. Vor DNS fragen. Nicht still `zeit.lohnlab.de` anlegen. Nach der Wahl: `APP_URL` setzen, Supabase Site URL und Redirect URLs nachziehen, Zertifikat prüfen, `curl` auf `/sign-in` ergibt 200.
-- Fertig, wenn `/sign-in` öffentlich die Wortmarke und die drei Links zeigt und das Passwortformular fehlt.
+- Render-MCP, Workspace „LohnLab GmbH“. Kein zweites Supabase-Projekt, kein Vercel-Projekt.
+- Niemals nach Render: `ALLOW_PASSWORD_SIGN_IN`, `E2E_EMAIL`, `E2E_PASSWORD`.
+- Nach Domainwechsel: `APP_URL` setzen, Supabase Site URL und Redirect URLs nachziehen, Zertifikat prüfen, `curl` auf `/sign-in` ergibt 200.
 
 ## 6. Microsoft-Anmeldung
 
@@ -98,7 +87,7 @@ In Microsoft Entra (Tenant Lohnkonzepte) App-Registrierung „LohnLab Zeit“, T
 Dann im Supabase-Projekt (nur dieses Ref):
 
 1. Authentication, Provider Azure, Client-ID und Secret eintragen. Azure URL: `https://login.microsoftonline.com/<tenant-id>`. Google als Login-Provider auslassen (Google Calendar bleibt separat).
-2. Site URL auf die Produktions-Origin. Redirect URLs: die Produktions-URL mit Pfad und Query (die App kehrt nach `/auth/callback?next=…` zurück) und für die Entwicklung `http://localhost:*/**` sowie `http://127.0.0.1:*/**` (jeder Port, Port 3000 kann belegt sein).
+2. Site URL auf `https://zeit.lohnlab.de`. Redirect URLs: `https://zeit.lohnlab.de/**`, die Render-Adresse als Alias, und für die Entwicklung `http://localhost:*/**` sowie `http://127.0.0.1:*/**` (jeder Port, Port 3000 kann belegt sein).
 
 Fertig, wenn ein Mensch mit seinem Microsoft-Konto auf `/start` oder in einen Workspace kommt. Den Microsoft-Bildschirm kann nur der Mensch abschließen.
 
