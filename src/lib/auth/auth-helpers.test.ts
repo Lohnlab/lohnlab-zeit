@@ -20,8 +20,8 @@ describe("authOrigin", () => {
       headers: new Headers({ host: "localhost:10000" }),
       nextUrl: new URL("https://localhost:10000/auth/callback"),
     };
-    expect(authOrigin(req, { NODE_ENV: "production", APP_URL: "https://zeit-ef8q.onrender.com/" })).toBe(
-      "https://zeit-ef8q.onrender.com",
+    expect(authOrigin(req, { NODE_ENV: "production", APP_URL: "https://zeit.lohnlab.de/" })).toBe(
+      "https://zeit.lohnlab.de",
     );
   });
 
