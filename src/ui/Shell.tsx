@@ -57,7 +57,7 @@ export const NEW_WORKSPACE_PATH = "/start";
 
 export type ShellRole = "owner" | "admin" | "manager" | "member";
 export type ShellWorkspace = { name: string; slug: string; logoUrl?: string | null };
-export type ShellSection = "time" | "expenses" | "invoices" | "estimates" | "reports" | "projects" | "clients" | "tasks" | "team" | "mcp" | "settings";
+export type ShellSection = "time" | "expenses" | "invoices" | "estimates" | "reports" | "projects" | "clients" | "tasks" | "team" | "connectors" | "settings";
 
 /** The sections of optional modules; shown only when listed in ShellProps.modules. */
 export type ModuleSection = "expenses" | "invoices" | "estimates";
@@ -118,7 +118,7 @@ const NAV: NavItem[] = [
   { section: "clients", labelKey: "nav.clients", icon: <IconClients className={styles.icon} />, minRole: "manager" },
   { section: "tasks", labelKey: "nav.tasks", icon: <IconTasks className={styles.icon} />, minRole: "manager" },
   { section: "team", labelKey: "nav.team", icon: <IconTeam className={styles.icon} />, minRole: "manager" },
-  { section: "mcp", labelKey: "nav.mcp", icon: <IconConnect className={styles.icon} />, minRole: "member" },
+  { section: "connectors", labelKey: "nav.connectors", icon: <IconConnect className={styles.icon} />, minRole: "member" },
   // Optional modules, grouped under "Other Features" after Team.
   { section: "expenses", labelKey: "nav.expenses", icon: <IconExpenses className={styles.icon} />, minRole: "member", module: true },
   { section: "invoices", labelKey: "nav.invoices", icon: <IconInvoices className={styles.icon} />, minRole: "member", module: true },
@@ -143,7 +143,7 @@ export function featureItemsFor(role: ShellRole, modules: ModuleSection[] = []):
 
 /**
  * The phone bottom bar: the whole list while it still fits; otherwise the first four and a
- * More menu for the rest. MCP sits in that list for every role, so a full owner bar overflows.
+ * More menu for the rest. Konnektoren sits in that list for every role, so a full owner bar overflows.
  */
 export function bottomItemsFor(sections: ShellSection[]): { bar: ShellSection[]; more: ShellSection[] } {
   if (sections.length <= 5) return { bar: sections, more: [] };

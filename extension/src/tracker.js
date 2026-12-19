@@ -4,6 +4,16 @@ import { newSegmentId, withActivity } from "./session.js";
 const SLEEP_GAP_MS = 5 * 60_000;
 const TITLE_MAX = 300;
 
+async function popupIsOpen() {
+  if (!chrome.runtime?.getContexts) return false;
+  try {
+    const contexts = await chrome.runtime.getContexts({ contextTypes: ["POPUP"] });
+    return contexts.length > 0;
+  } catch {
+    return false;
+  }
+}
+
 function todayInTimezone(timeZone) {
   try {
     const parts = new Intl.DateTimeFormat("en-CA", {
@@ -87,7 +97,11 @@ export async function evaluateState() {
 
   const idleState = await chrome.idle.queryState(idleMinutes * 60);
   const winId = await chrome.windows.getLastFocused({ populate: false }).catch(() => null);
-  const focused = Boolean(winId && winId.focused !== false && winId.id !== chrome.windows.WINDOW_ID_NONE);
+  // Opening the action popup makes Chrome report the browser window as unfocused.
+  // The page behind the popup is still the active tab, so keep tracking it.
+  const popupOpen = await popupIsOpen();
+  const windowFocused = Boolean(winId && winId.focused !== false && winId.id !== chrome.windows.WINDOW_ID_NONE);
+  const focused = windowFocused || Boolean(popupOpen && winId && winId.id !== chrome.windows.WINDOW_ID_NONE);
   let tab = null;
   if (focused && winId?.id != null) {
     const tabs = await chrome.tabs.query({ active: true, windowId: winId.id });

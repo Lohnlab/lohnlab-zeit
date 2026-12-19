@@ -59,17 +59,17 @@ export function BillingTab({
       return;
     }
     run(() => setProjectBilling(slug, { projectId, month, amountCents: parsed.value, note: noteText }), {
-      success: parsed.value === null ? `Removed the billed amount for ${monthLabel(month)}.` : `Saved ${formatMoney(parsed.value)} for ${monthLabel(month)}.`,
+      success: parsed.value === null ? `Abgerechneter Betrag für ${monthLabel(month)} entfernt.` : `${formatMoney(parsed.value)} für ${monthLabel(month)} gespeichert.`,
       onOk,
       onError,
     });
   };
 
   const columns: TableColumn<ProjectBillingMonth>[] = [
-    { key: "month", header: "Month", render: (m) => <span className={styles.nameText}>{monthLabel(m.month)}</span> },
+    { key: "month", header: "Monat", render: (m) => <span className={styles.nameText}>{monthLabel(m.month)}</span> },
     {
       key: "billed",
-      header: "Billed",
+      header: "Abgerechnet",
       width: 148,
       numeric: true,
       render: (m) =>
@@ -78,7 +78,7 @@ export function BillingTab({
             className={styles.cellInput}
             value={amount}
             onChange={setAmount}
-            aria-label={`Billed amount for ${monthLabel(m.month)}`}
+            aria-label={`Abgerechneter Betrag für ${monthLabel(m.month)}`}
             placeholder={m.standingCents !== null ? moneyInputValue(m.standingCents) : "0,00"}
             data-autofocus
             autoFocus
@@ -95,7 +95,7 @@ export function BillingTab({
       ? [
           {
             key: "standing",
-            header: "Standing fee",
+            header: "Monatsgebühr",
             width: 128,
             numeric: true,
             hideOnMobile: true,
@@ -105,14 +105,14 @@ export function BillingTab({
       : []),
     {
       key: "note",
-      header: "Note",
+      header: "Notiz",
       hide: "narrow",
       render: (m) =>
         editing === m.month ? (
           <Input
             value={note}
             onChange={(e) => setNote(e.target.value)}
-            aria-label={`Note for ${monthLabel(m.month)}`}
+            aria-label={`Notiz für ${monthLabel(m.month)}`}
             maxLength={500}
             onKeyDown={(e) => {
               if (e.key === "Enter") save(m.month, amount, note, setError, () => setEditing(null));
@@ -127,19 +127,19 @@ export function BillingTab({
       ? [
           {
             key: "actions",
-            header: <span className="visually-hidden">Actions</span>,
-            label: "Actions",
+            header: <span className="visually-hidden">Aktionen</span>,
+            label: "Aktionen",
             fixed: true,
             width: 88,
             render: (m: ProjectBillingMonth) =>
               editing === m.month ? (
                 <div className={styles.rowActions}>
-                  <IconButton size="sm" label="Save" icon={<IconCheck size={16} />} loading={pending} onClick={() => save(m.month, amount, note, setError, () => setEditing(null))} />
-                  <IconButton size="sm" label="Cancel" icon={<IconClose size={16} />} onClick={() => setEditing(null)} />
+                  <IconButton size="sm" label="Sichern" icon={<IconCheck size={16} />} loading={pending} onClick={() => save(m.month, amount, note, setError, () => setEditing(null))} />
+                  <IconButton size="sm" label="Abbrechen" icon={<IconClose size={16} />} onClick={() => setEditing(null)} />
                 </div>
               ) : (
                 <div className={styles.rowActions}>
-                  <IconButton size="sm" label={`Edit the billed amount for ${monthLabel(m.month)}`} icon={<IconEdit size={16} />} onClick={() => startEdit(m)} />
+                  <IconButton size="sm" label={`Abgerechneten Betrag für ${monthLabel(m.month)} bearbeiten`} icon={<IconEdit size={16} />} onClick={() => startEdit(m)} />
                 </div>
               ),
           },
@@ -149,15 +149,10 @@ export function BillingTab({
 
   return (
     <div className={styles.stack}>
-      <p className={styles.note}>
-        {isRetainer
-          ? "What the client was billed each month. A month without a billed amount counts the standing fee from the terms."
-          : "What the client was billed each month. A month without a billed amount counts no fee for a fixed-fee project, and hours at each person's rate for an hourly project."}
-      </p>
       {months.length ? (
-        <Table tableKey={isRetainer ? "project.billing.retainer" : "project.billing"} caption="Billed amounts by month" columns={columns} rows={months} rowKey={(m) => m.month} />
+        <Table tableKey={isRetainer ? "project.billing.retainer" : "project.billing"} caption="Abgerechnete Beträge nach Monat" columns={columns} rows={months} rowKey={(m) => m.month} />
       ) : (
-        <EmptyState title="No billed amounts" description={canEdit ? "Add the amount billed for a month below." : "No month has a billed amount yet."} />
+        <EmptyState title="Noch keine Beträge" description={canEdit ? "Trage unten den Monat und den Betrag ein." : "Noch keine abgerechneten Beträge."} />
       )}
       <FormError error={error} />
       {canEdit ? (
@@ -167,11 +162,11 @@ export function BillingTab({
             e.preventDefault();
             setAddError(null);
             if (!/^\d{4}-\d{2}$/.test(newMonth)) {
-              setAddError("Choose a month.");
+              setAddError("Wähle einen Monat.");
               return;
             }
             if (newAmount.trim() === "") {
-              setAddError("Enter the amount billed.");
+              setAddError("Gib den abgerechneten Betrag ein.");
               return;
             }
             save(`${newMonth}-01`, newAmount, newNote, setAddError, () => {
@@ -180,11 +175,11 @@ export function BillingTab({
             });
           }}
         >
-          <Input type="month" value={newMonth} onChange={(e) => setNewMonth(e.target.value)} aria-label="Month" />
-          <MoneyInput className={styles.cellInput} value={newAmount} onChange={setNewAmount} placeholder="0,00" aria-label="Amount billed" />
-          <Input value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Note (optional)" aria-label="Note" maxLength={500} />
+          <Input type="month" value={newMonth} onChange={(e) => setNewMonth(e.target.value)} aria-label="Monat" />
+          <MoneyInput className={styles.cellInput} value={newAmount} onChange={setNewAmount} placeholder="0,00" aria-label="Abgerechneter Betrag" />
+          <Input value={newNote} onChange={(e) => setNewNote(e.target.value)} placeholder="Notiz" aria-label="Notiz" maxLength={500} />
           <Button type="submit" size="sm" loading={pending}>
-            Add billed amount
+            Betrag eintragen
           </Button>
           <FormError error={addError} />
         </form>

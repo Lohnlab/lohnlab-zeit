@@ -35,6 +35,8 @@ export type LogData = {
   calendar?(from: string, to: string): Promise<R<{ status: "off" | "disconnected" | "connected" | "reconnect"; suggestions: Suggestion[]; labels: Labels }>>;
   /** A project's open Asana tasks (linked Asana projects only). */
   asanaTasks?(projectId: string): Promise<R<{ linked: boolean; tasks: PickerAsanaTask[] }>>;
+  /** HubSpot cache search, when the workspace is connected. */
+  hubspot?(query: string): Promise<R<{ hits: { kind: string; name: string; clientId: string | null; projectId: string | null; url: string | null }[] }>>;
 };
 
 /** Minutes after midnight as "9:30" (24-hour). */
@@ -52,7 +54,8 @@ export function logInstructions(ctx: AssistantContext): string {
 ${contextBlock(ctx)}
 
 How to work:
-- Call list_projects before you name a project or task. Use the ids or exact names it returns. Never invent a project or task. Choose the task whose description fits the work the person describes, from the project's task_ids; when two fit equally, ask which.
+- Call list_projects before you name a project or task. Use the ids or exact names it returns. Never invent a project or task. When HubSpot is connected, a project may list hubspot names (company, domain, contacts, deals); use those to match what the person said, and ask when more than one project fits.
+- When HubSpot is connected, call search_hubspot before guessing a client or project from a company, contact or deal name. If the hit has no linked project, say an admin must link it, or that a manager can create it from HubSpot. Choose the task whose description fits the work the person describes, from the project's task_ids; when two fit equally, ask which.
 - If a name the person gives matches more than one project, or none, ask which one in one short question that also asks for anything else missing (the task, the note), and list only the matching projects with their clients. Do not pick one yourself and do not list tasks before the project is known.
 - When the person asks to log their meetings or calendar events, call calendar_suggestions for the dates, then propose_entries with one entry per event: the remembered project and task when the result has one, the event's duration, the event title as the note, and the event's calendar_event copied exactly, so the entry is linked to its event and the event is not suggested again. For an event without a remembered project, choose from list_projects only when the title names the client or project; otherwise ask which project in one question. If the result says the calendar is not connected, say they can connect Google or Outlook from the account menu, Kalender.
 - When the person names an Asana task ("for the brief task in Asana"), call asana_tasks for the project and put that task's gid and name in the entry's asana_task. When none or several match, ask which in one short question. Leave the note empty unless the person gave one: the task name becomes the note.
@@ -97,6 +100,7 @@ export function logTools(ctx: AssistantContext, data: LogData) {
             project: p.name,
             type: p.type ?? "unknown",
             task_ids: p.tasks.map((t) => t.id),
+            ...(p.hubspotSearch ? { hubspot: p.hubspotSearch } : {}),
           })),
         };
       },
@@ -165,6 +169,17 @@ export function logTools(ctx: AssistantContext, data: LogData) {
           })),
           more: Math.max(0, suggestions.length - 60),
         };
+      },
+    }),
+
+    search_hubspot: tool({
+      description: "Search the workspace HubSpot cache by company, domain, contact or deal. Read only. Returns linked client and project ids when they exist.",
+      inputSchema: z.object({ query: z.string().min(1).max(200) }),
+      execute: async ({ query }) => {
+        if (!data.hubspot) return { connected: false, note: "HubSpot is not connected." };
+        const r = await data.hubspot(query);
+        if (!r.ok) return { error: r.error };
+        return { hits: r.value.hits.slice(0, 15) };
       },
     }),
 

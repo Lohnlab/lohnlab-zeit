@@ -26,7 +26,7 @@ import { DEADLINE_MILESTONES, END_MILESTONES, type NoticeSettings } from "@/doma
 import { Switch } from "@/ui/Switch";
 import { Button } from "@/ui/Button";
 import { IconButton } from "@/ui/IconButton";
-import { IconAiUsage, IconApiToken, IconCalendarEvent, IconConnect, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
+import { IconAiUsage, IconApiToken, IconCalendarEvent, IconClose, IconDelete, IconFetch, IconExport, IconImport, IconLock, IconUnlock, IconUploadImage } from "@/ui/icons";
 import { AsanaMark } from "@/ui/AsanaMark";
 import { Logo } from "@/ui/Logo";
 import { Dialog } from "@/ui/Dialog";
@@ -75,7 +75,6 @@ export function SettingsScreen({
   reminders,
   standardRateCents = null,
   modules,
-  calendar = false,
 }: {
   /** The optional modules; the section shows only when given. */
   modules?: ModuleState;
@@ -113,8 +112,6 @@ export function SettingsScreen({
   domains: string[];
   myDomain: string;
   months: MonthRow[];
-  /** Google and Outlook can be connected. The page itself stays open to every member. */
-  calendar?: boolean;
 }) {
   return (
     <div className={styles.page}>
@@ -177,18 +174,16 @@ export function SettingsScreen({
             <AssistantLimit slug={slug} assistant={assistant} />
           </Section>
         ) : null}
-        {calendar ? (
-          <Section title="Kalender" note="Google und Outlook, nur zum Lesen. Termine erscheinen auf der Zeitseite als Vorschläge.">
-            <Link href={`/w/${slug}/calendar`} className={styles.actionLink}>
+        <Section title="Konnektoren" note="LohnLab Zeit in der KI nutzen, und Kalender, HubSpot und Asana in LohnLab Zeit anschließen.">
+            <Link href={`/w/${slug}/connectors`} className={styles.actionLink}>
               <IconCalendarEvent size={16} />
-              Kalender verbinden
+              Konnektoren
             </Link>
           </Section>
-        ) : null}
         {canEdit ? (
-          <Section title="Integrationen und KI-Nutzung" note="Asana-Aufgaben auf Einträgen und in der Prognose, Preise von KI-Modellen, API-Token und Verbindungen für KI-Assistenten.">
+          <Section title="Integrationen und KI-Nutzung" note="Preise von KI-Modellen und API-Token. KI-Assistenten, Asana, HubSpot und Kalender stehen bei den Konnektoren.">
             <div className={styles.stack}>
-              <Link href={`/w/${slug}/settings/integrations`} className={styles.actionLink}>
+              <Link href={`/w/${slug}/connectors`} className={styles.actionLink}>
                 <AsanaMark size={16} />
                 Asana
               </Link>
@@ -200,23 +195,15 @@ export function SettingsScreen({
                 <IconApiToken size={16} />
                 API-Token
               </Link>
-              <Link href={`/w/${slug}/mcp`} className={styles.actionLink}>
-                <IconConnect size={16} />
-                MCP-Zugang
-              </Link>
             </div>
           </Section>
         ) : null}
         {!canEdit ? (
-          <Section title="API-Token und KI-Assistenten" note="Token für Skripte und Harvest-API-Clients sowie Verbindungen für KI-Assistenten. Jede Verbindung handelt in deinem Namen mit deinen Rechten.">
+          <Section title="API-Token" note="Token für Skripte und Harvest-API-Clients. KI-Assistenten verbindest du unter Konnektoren.">
             <div className={styles.stack}>
               <Link href={`/w/${slug}/settings/api-tokens`} className={styles.actionLink}>
                 <IconApiToken size={16} />
                 API-Token
-              </Link>
-              <Link href={`/w/${slug}/mcp`} className={styles.actionLink}>
-                <IconConnect size={16} />
-                MCP-Zugang
               </Link>
             </div>
           </Section>

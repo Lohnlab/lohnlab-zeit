@@ -3,6 +3,9 @@ import { createServiceSupabase } from "@/lib/supabase/service";
 import { readTokenKey } from "@/server/calendar/crypto";
 import { revokeToken } from "@/server/calendar/google";
 import { loadConnections } from "@/server/calendar/store";
+import { hubspotConfig } from "@/server/hubspot/config";
+import { revokeRefresh } from "@/server/hubspot/oauth";
+import { loadConnection } from "@/server/hubspot/store";
 import { LOGO_BUCKET } from "@/server/logos/url";
 import type { DeletionDeps } from "./run";
 
@@ -42,8 +45,28 @@ export async function prepareCalendarRevocation(memberId: string): Promise<() =>
   };
 }
 
+/** Revokes the workspace HubSpot refresh token. A failure is logged and skipped. */
+export async function revokeHubSpotTokens(workspaceIds: string[]): Promise<void> {
+  const cfg = hubspotConfig("");
+  if (!cfg) return;
+  for (const workspaceId of workspaceIds) {
+    try {
+      const row = await loadConnection(workspaceId);
+      if (row?.refreshToken) await revokeRefresh(cfg.oauth, row.refreshToken);
+    } catch (e) {
+      console.error("Deletion: could not revoke a HubSpot token", e instanceof Error ? e.message : e);
+    }
+  }
+}
+
 /** The real dependencies: the secret-key client, the logos and receipts buckets and Google revocation. */
 export function deletionDeps(): DeletionDeps {
   const service = createServiceSupabase();
-  return { service, files: service.storage.from(LOGO_BUCKET), receipts: service.storage.from("receipts"), revokeCalendars: revokeCalendarTokens };
+  return {
+    service,
+    files: service.storage.from(LOGO_BUCKET),
+    receipts: service.storage.from("receipts"),
+    revokeCalendars: revokeCalendarTokens,
+    revokeHubSpot: revokeHubSpotTokens,
+  };
 }

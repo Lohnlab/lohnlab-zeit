@@ -7,7 +7,7 @@ import { WerkzeugLogo } from "@/mcp/WerkzeugLogo";
 import { MCP_WERKZEUGE, werkzeugFuerVerbindung } from "@/mcp/werkzeuge";
 import { oauthService } from "@/server/oauth/service";
 import { scopeAllowed } from "@/server/usage/tokens";
-import { IconCheck, IconLock, IconProjects, IconReports, IconTime } from "@/ui/icons";
+import { IconLock, IconProjects, IconReports, IconTime } from "@/ui/icons";
 import { Brand } from "../../sign-in/brand";
 import entry from "../../sign-in/entry.module.css";
 import type { Role } from "../../w/[slug]/settings/connect/connect";
@@ -95,18 +95,32 @@ export default async function AuthorizePage({ searchParams }: Props) {
           </li>
         ))}
       </ul>
-      <ul className={styles.facts}>
-        <li>
-          Diese Anfrage kommt von <strong>{from}</strong>. Nach dem Erlauben geht es dorthin zurück.
-        </li>
-        <li>
-          Der Assistent nennt sich &ldquo;{client.name}&rdquo;. {brand.name} hat diesen Namen nicht geprüft.
-          {bekannt ? null : " Erlaube den Zugriff nur, wenn du die Verbindung gerade selbst gestartet hast."}
-        </li>
-        <li>
-          <IconCheck /> Den Zugriff entziehst du jederzeit unter MCP im Menü.
-        </li>
-      </ul>
+      <dl className={styles.facts}>
+        <div>
+          <dt>Rückkehr</dt>
+          <dd>
+            <strong>{from}</strong>
+            <span>Nach dem Erlauben geht es dorthin zurück.</span>
+          </dd>
+        </div>
+        <div>
+          <dt>Name</dt>
+          <dd>
+            {client.name}
+            <span>Nicht von {brand.name} geprüft.</span>
+          </dd>
+        </div>
+        {bekannt ? null : (
+          <div>
+            <dt>Hinweis</dt>
+            <dd>Erlaube den Zugriff nur, wenn du die Verbindung gerade selbst gestartet hast.</dd>
+          </div>
+        )}
+        <div>
+          <dt>Entziehen</dt>
+          <dd>Jederzeit unter Konnektoren im Menü.</dd>
+        </div>
+      </dl>
       <AuthorizeScreen query={query} workspaces={workspaces} denyUrl={withParams(redirectUri, { error: "access_denied", error_description: "The person canceled.", state: parsed.value.state })} />
     </Frame>
   );

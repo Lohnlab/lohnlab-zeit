@@ -102,6 +102,7 @@ export type ProjectData = {
   seesAllEntries: boolean;
   /** Linked Asana projects and hours by Asana task for the month. */
   asana: ProjectAsanaData;
+  hubspot?: { dealId: string; name: string; url: string | null }[];
 };
 
 export function ProjectScreen({
@@ -139,23 +140,23 @@ export function ProjectScreen({
 
   const dates =
     project.startsOn || project.endsOn
-      ? `${project.startsOn ? formatDate(project.startsOn) : "No start"} to ${project.endsOn ? formatDate(project.endsOn) : "no end"}`
+      ? `${project.startsOn ? formatDate(project.startsOn) : "Kein Beginn"} bis ${project.endsOn ? formatDate(project.endsOn) : "kein Ende"}`
       : null;
   const current = currentOf(data.terms);
 
   const tabs = [
-    ...(showTerms ? [{ value: "terms", label: "Terms", count: data.terms.length }] : []),
-    ...(showContract ? [{ value: "contract", label: "Contract" }] : []),
-    ...(data.billing ? [{ value: "billing", label: "Billing", count: data.billing.months.filter((x) => x.cents !== null).length }] : []),
-    { value: "tasks", label: "Tasks", count: data.tasks.length },
-    { value: "people", label: "People", count: data.people.length },
+    ...(showTerms ? [{ value: "terms", label: "Konditionen", count: data.terms.length }] : []),
+    ...(showContract ? [{ value: "contract", label: "Vertrag" }] : []),
+    ...(data.billing ? [{ value: "billing", label: "Abrechnung", count: data.billing.months.filter((x) => x.cents !== null).length }] : []),
+    { value: "tasks", label: "Aufgaben", count: data.tasks.length },
+    { value: "people", label: "Personen", count: data.people.length },
   ];
 
   return (
     <div className={`${styles.page} ${styles.narrow}`}>
       <Link href={`/w/${slug}/projects`} className={styles.back}>
         <IconBack />
-        Projects
+        Projekte
       </Link>
 
       <div className={styles.head}>
@@ -164,17 +165,26 @@ export function ProjectScreen({
           <p className={`${styles.subtitle} ${styles.subtitleWithMark}`}>
             {client ? <Logo name={client.name} src={client.logoUrl} size={16} /> : null}
             <span>
-              {client?.name ?? "Unknown client"}, {TYPE_LABELS[project.type].toLowerCase()}
-              {project.archived ? ", archived" : ""}
+              {client?.name ?? "Unbekannter Kunde"}, {TYPE_LABELS[project.type]}
+              {project.archived ? ", archiviert" : ""}
             </span>
           </p>
           <GroupsLine slug={slug} projectId={project.id} groups={data.projectGroups} groupIds={data.groupIds} canEdit={canEdit} />
+          {(data.hubspot ?? []).map((deal) =>
+            deal.url ? (
+              <p key={deal.dealId} className={styles.subtitle}>
+                <a href={deal.url} target="_blank" rel="noreferrer">
+                  In HubSpot öffnen: {deal.name}
+                </a>
+              </p>
+            ) : null,
+          )}
         </div>
         {canEdit ? (
           <div className={styles.actions}>
             <IconButton
               variant="secondary"
-              label="Edit project"
+              label="Projekt bearbeiten"
               icon={<IconEdit />}
               onClick={() => {
                 setEditKey((k) => k + 1);
@@ -183,12 +193,12 @@ export function ProjectScreen({
             />
             <IconButton
               variant="secondary"
-              label={project.archived ? "Restore project" : "Archive project"}
+              label={project.archived ? "Projekt wiederherstellen" : "Projekt archivieren"}
               icon={project.archived ? <IconRestore /> : <IconArchive />}
               disabled={pending}
               onClick={() =>
                 run(() => archiveProject(slug, project.id, !project.archived), {
-                  success: project.archived ? "Project restored." : "Project archived.",
+                  success: project.archived ? "Projekt wiederhergestellt." : "Projekt archiviert.",
                 })
               }
             />
@@ -199,26 +209,21 @@ export function ProjectScreen({
       {data.budget ? <BudgetSummary slug={slug} row={data.budget} canEdit={canEdit} seesCost={seesCost} /> : null}
 
       <dl className={styles.details}>
-        <Detail label="Who can log time">{project.openToAll ? "Everyone in the workspace" : "Assigned people"}</Detail>
+        <Detail label="Wer Zeit erfasst">{project.openToAll ? "Alle im Workspace" : "Zugewiesene Personen"}</Detail>
         {showTerms ? (
-          <Detail label="This month">
+          <Detail label="Dieser Monat">
             {current ? (
               <>
-                {formatHours(current.monthlyMinutes)} h
-                {current.monthlyFeeCents !== null ? <span className={styles.muted}> for {formatMoney(current.monthlyFeeCents)}</span> : null}
+                {formatHours(current.monthlyMinutes)}
+                {current.monthlyFeeCents !== null ? <span className={styles.muted}> für {formatMoney(current.monthlyFeeCents)}</span> : null}
               </>
             ) : (
-              <span className={styles.faint}>No terms</span>
+              <span className={styles.faint}>Keine Konditionen</span>
             )}
           </Detail>
         ) : null}
         {!data.budget && (project.type === "fixed_fee" || project.type === "hourly") ? (
-          <Detail label="Dates">{dates ?? <span className={styles.faint}>None</span>}</Detail>
-        ) : null}
-        {seesMoney ? (
-          <Detail label="Project rate">
-            {data.projectRateCents !== null ? formatMoney(data.projectRateCents) : <span className={styles.faint}>Each person&apos;s rate</span>}
-          </Detail>
+          <Detail label="Zeitraum">{dates ?? <span className={styles.faint}>Keiner</span>}</Detail>
         ) : null}
         <AsanaLinksRow slug={slug} projectId={project.id} data={data.asana} />
       </dl>
@@ -247,7 +252,7 @@ export function ProjectScreen({
         entriesHref={(gid) => asanaEntriesHref(slug, project.id, data.month, gid)}
       />
 
-      <Tabs aria-label="Project sections" value={tab} onChange={setTab} items={tabs}>
+      <Tabs aria-label="Projektbereiche" value={tab} onChange={setTab} items={tabs}>
         {tab === "terms" ? (
           <TermsTab slug={slug} projectId={project.id} terms={data.terms} canEdit={canEdit} />
         ) : tab === "contract" ? (
@@ -351,7 +356,7 @@ function TasksTab({
           slug={slug}
           projectId={projectId}
           rows={sorted}
-          taskName={(id) => byId.get(id)?.name ?? "Unknown task"}
+          taskName={(id) => byId.get(id)?.name ?? "Unbekannte Aufgabe"}
           taskArchived={(id) => byId.get(id)?.archived ?? false}
           taskGroups={data.taskGroups}
           taskGroupOf={data.taskGroupOf}
@@ -359,33 +364,33 @@ function TasksTab({
           hiddenGroupIds={data.hiddenGroupIds}
           canEdit={canEdit}
           pending={pending}
-          onBillable={(taskId, billable) => save(rows.map((x) => (x.taskId === taskId ? { ...x, billable } : x)), "Task saved.")}
-          onRemove={(taskId) => save(rows.filter((x) => x.taskId !== taskId), "Task removed.")}
+          onBillable={(taskId, billable) => save(rows.map((x) => (x.taskId === taskId ? { ...x, billable } : x)), "Aufgabe gespeichert.")}
+          onRemove={(taskId) => save(rows.filter((x) => x.taskId !== taskId), "Aufgabe entfernt.")}
         />
       ) : (
-        <EmptyState title="No tasks" description="Add a task so people can log time to this project." />
+        <EmptyState title="Noch keine Aufgaben" description={canEdit ? "Wähle unten eine Aufgabe." : "Keine Aufgaben."} />
       )}
       {canEdit ? (
         <div className={styles.addRow}>
           <Select
             size="sm"
-            aria-label="Task to add"
+            aria-label="Aufgabe hinzufügen"
             value={adding}
             onChange={(e) => setAdding(e.target.value)}
-            placeholder={available.length ? "Choose a task" : "Every task is added"}
+            placeholder={available.length ? "Aufgabe wählen" : "Alle Aufgaben sind hinzugefügt"}
             options={available.map((t) => ({ value: t.id, label: t.name }))}
             disabled={!available.length}
           />
           <IconButton
             size="sm"
             variant="primary"
-            label="Add task"
+            label="Aufgabe hinzufügen"
             icon={<IconAdd size={16} />}
             disabled={!adding || pending}
             onClick={() => {
               const t = byId.get(adding);
               if (!t) return;
-              save([...rows, { taskId: t.id, billable: t.billableDefault }], `Added ${t.name}.`);
+              save([...rows, { taskId: t.id, billable: t.billableDefault }], `${t.name} hinzugefügt.`);
               setAdding("");
             }}
           />
@@ -442,7 +447,7 @@ function PeopleTab({
     if (parsed.value === r.rateCents) return;
     save(
       rows.map((x) => (x.memberId === r.memberId ? { ...x, rateCents: parsed.value } : x)),
-      "Rate saved.",
+      "Satz gespeichert.",
     );
   }
 
@@ -455,8 +460,8 @@ function PeopleTab({
         return (
           <span className={styles.nameCell}>
             <Avatar name={p?.name ?? "?"} src={p?.avatarUrl ?? null} size={20} />
-            <Truncate text={p?.name ?? "Unknown person"} />
-            {p?.archived ? <span className={styles.tag}>Archived</span> : null}
+            <Truncate text={p?.name ?? "Unbekannte Person"} />
+            {p?.archived ? <span className={styles.tag}>Archiviert</span> : null}
             {teamsOf(r.memberId).length ? <span className={styles.faint} style={{ fontSize: "var(--text-xs)" }}>{teamsOf(r.memberId).join(", ")}</span> : null}
           </span>
         );
@@ -464,27 +469,27 @@ function PeopleTab({
     },
     {
       key: "role",
-      header: "Role",
+      header: "Rolle",
       width: "96px",
       hideOnMobile: true,
       render: (r) => <span className={styles.muted}>{ROLE_LABELS[byId.get(r.memberId)?.role ?? ""] ?? ""}</span>,
     },
     {
       key: "manager",
-      header: "Manager",
+      header: "Verwaltet",
       width: "88px",
       render: (r) => (
         <input
           type="checkbox"
           className={styles.checkbox}
-          aria-label={`${byId.get(r.memberId)?.name ?? "Person"} manages this project`}
+          aria-label={`${byId.get(r.memberId)?.name ?? "Person"} verwaltet dieses Projekt`}
           checked={r.isManager}
           disabled={!canSetManager || pending}
-          title={canSetManager ? undefined : "Only an owner or admin can change this."}
+          title={canSetManager ? undefined : "Nur Inhaber oder Administrator können das ändern."}
           onChange={(e) =>
             save(
               rows.map((x) => (x.memberId === r.memberId ? { ...x, isManager: e.target.checked } : x)),
-              e.target.checked ? "Manager added." : "Manager removed.",
+              e.target.checked ? "Verwaltung gesetzt." : "Verwaltung entfernt.",
             )
           }
         />
@@ -494,7 +499,7 @@ function PeopleTab({
       ? [
           {
             key: "rate",
-            header: "Rate on this project",
+            header: "Satz im Projekt",
             width: "168px",
             numeric: true,
             hideOnMobile: true,
@@ -503,7 +508,7 @@ function PeopleTab({
                 <Input
                   key={`${r.memberId}-${r.rateCents}`}
                   className={styles.cellInput}
-                  aria-label={`${byId.get(r.memberId)?.name ?? "Person"} rate on this project`}
+                  aria-label={`${byId.get(r.memberId)?.name ?? "Person"} Satz im Projekt`}
                   defaultValue={moneyInputValue(r.rateCents)}
                   placeholder={projectRateCents !== null ? moneyInputValue(projectRateCents) : "Standard"}
                   inputMode="decimal"
@@ -523,7 +528,7 @@ function PeopleTab({
               ) : r.rateCents !== null ? (
                 formatMoney(r.rateCents)
               ) : (
-                <span className={styles.faint}>Default</span>
+                <span className={styles.faint}>Standard</span>
               ),
           },
         ]
@@ -532,8 +537,8 @@ function PeopleTab({
       ? [
           {
             key: "actions",
-            header: <span className="visually-hidden">Actions</span>,
-            label: "Actions",
+            header: <span className="visually-hidden">Aktionen</span>,
+            label: "Aktionen",
             fixed: true,
             width: "64px",
             render: (r: PersonRow) => (
@@ -542,12 +547,12 @@ function PeopleTab({
                   size="sm"
                   label={
                     r.direct === false
-                      ? `${byId.get(r.memberId)?.name ?? "This person"} is on this project through ${teamsOf(r.memberId).join(" and ") || "a team"}. Remove the team or take them off it.`
-                      : `Remove ${byId.get(r.memberId)?.name ?? "person"} from this project`
+                      ? `${byId.get(r.memberId)?.name ?? "Diese Person"} ist über ${teamsOf(r.memberId).join(" und ") || "ein Team"} im Projekt. Entferne das Team oder nimm die Person dort heraus.`
+                      : `${byId.get(r.memberId)?.name ?? "Person"} aus dem Projekt entfernen`
                   }
                   icon={<IconRemovePerson size={16} />}
                   disabled={pending || (r.isManager && !canSetManager) || r.direct === false}
-                  onClick={() => save(rows.filter((x) => x.memberId !== r.memberId), "Person removed.")}
+                  onClick={() => save(rows.filter((x) => x.memberId !== r.memberId), "Person entfernt.")}
                 />
               </div>
             ),
@@ -570,30 +575,29 @@ function PeopleTab({
               return;
             }
             run(() => setProjectRate(slug, projectId, parsed.value), {
-              success: parsed.value === null ? "Project rate cleared." : "Project rate saved.",
+              success: parsed.value === null ? "Projektsatz entfernt." : "Projektsatz gespeichert.",
               onError: setRateError,
             });
           }}
         >
           <Field
-            label="Project rate"
+            label="Projektsatz"
             error={rateError ?? undefined}
-            hint="One billable rate for everyone on this project. Leave it empty to use each person's own rate."
           >
             <MoneyInput value={projectRate} onChange={setProjectRateText} placeholder="0,00" />
           </Field>
           <Button type="submit" disabled={pending}>
-            Save rate
+            Satz sichern
           </Button>
         </form>
       ) : null}
 
       {sorted.length ? (
-        <Table tableKey="project.people" caption="People on this project" columns={columns} rows={sorted} rowKey={(r) => r.memberId} />
+        <Table tableKey="project.people" caption="Personen im Projekt" columns={columns} rows={sorted} rowKey={(r) => r.memberId} />
       ) : (
         <EmptyState
-          title="No people assigned"
-          description="Assign people or a team so they can log time here, or make the project open to everyone."
+          title="Noch keine Personen"
+          description={canEdit ? "Weise unten eine Person oder ein Team zu." : "Keine Personen zugewiesen."}
         />
       )}
       <TeamsOnProject slug={slug} projectId={projectId} teams={data.teams} teamIds={data.teamIds} canEdit={canEdit} />
@@ -601,23 +605,23 @@ function PeopleTab({
         <div className={styles.addRow}>
           <Select
             size="sm"
-            aria-label="Person to assign"
+            aria-label="Person zuweisen"
             value={adding}
             onChange={(e) => setAdding(e.target.value)}
-            placeholder={available.length ? "Choose a person" : "Everyone is assigned"}
+            placeholder={available.length ? "Person wählen" : "Alle sind zugewiesen"}
             options={available.map((p) => ({ value: p.id, label: p.name }))}
             disabled={!available.length}
           />
           <IconButton
             size="sm"
             variant="primary"
-            label="Assign person"
+            label="Person zuweisen"
             icon={<IconInvite size={16} />}
             disabled={!adding || pending}
             onClick={() => {
               const p = byId.get(adding);
               if (!p) return;
-              save([...rows, { memberId: p.id, isManager: false, rateCents: null }], `Assigned ${p.name}.`);
+              save([...rows, { memberId: p.id, isManager: false, rateCents: null }], `${p.name} zugewiesen.`);
               setAdding("");
             }}
           />
@@ -639,34 +643,34 @@ function TermsTab({ slug, projectId, terms, canEdit }: { slug: string; projectId
   const columns: TableColumn<Terms>[] = [
     {
       key: "start",
-      header: "Starts",
+      header: "Beginn",
       render: (t) => (
         <span className={styles.nameCell}>
           <span className={styles.nameText}>{formatMonth(t.startsOn, true)}</span>
-          {current?.id === t.id ? <span className={`${styles.tag} ${styles.tagAccent} ${styles.hideOnPhone}`}>Current</span> : null}
+          {current?.id === t.id ? <span className={`${styles.tag} ${styles.tagAccent} ${styles.hideOnPhone}`}>Aktuell</span> : null}
         </span>
       ),
     },
-    { key: "hours", header: "Monthly hours", width: "120px", numeric: true, render: (t) => formatHours(t.monthlyMinutes) },
+    { key: "hours", header: "Stunden im Monat", width: "120px", numeric: true, render: (t) => formatHours(t.monthlyMinutes) },
     {
       key: "fee",
-      header: "Monthly fee",
+      header: "Gebühr im Monat",
       width: "120px",
       numeric: true,
       render: (t) => (t.monthlyFeeCents !== null ? formatMoney(t.monthlyFeeCents) : null),
     },
-    { key: "rollover", header: "Rollover", width: "112px", hideOnMobile: true, render: (t) => (t.rolloverMonths ? rolloverText(t.rolloverMonths) : null) },
+    { key: "rollover", header: "Übertrag", width: "112px", hideOnMobile: true, render: (t) => (t.rolloverMonths ? rolloverText(t.rolloverMonths) : null) },
     ...(canEdit && terms.length === 1
       ? [
           {
             key: "actions",
-            header: <span className="visually-hidden">Actions</span>,
-            label: "Actions",
+            header: <span className="visually-hidden">Aktionen</span>,
+            label: "Aktionen",
             fixed: true,
             width: "64px",
             render: () => (
               <div className={styles.rowActions}>
-                <IconButton size="sm" label="Edit terms" icon={<IconEdit size={16} />} onClick={() => setDialog({ mode: "edit", key: Date.now() })} />
+                <IconButton size="sm" label="Konditionen bearbeiten" icon={<IconEdit size={16} />} onClick={() => setDialog({ mode: "edit", key: Date.now() })} />
               </div>
             ),
           },
@@ -676,20 +680,27 @@ function TermsTab({ slug, projectId, terms, canEdit }: { slug: string; projectId
 
   return (
     <div className={styles.stack}>
-      <div className={styles.head}>
-        <p className={styles.note}>
-          Changing the terms adds a row from a start month. Earlier months keep the terms that applied to them.
-        </p>
-        {canEdit ? (
+      {canEdit && sorted.length ? (
+        <div className={styles.head}>
           <Button size="sm" onClick={() => setDialog({ mode: "add", key: Date.now() })}>
-            {terms.length ? "Change terms" : "Add terms"}
+            Konditionen ändern
           </Button>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
       {sorted.length ? (
-        <Table tableKey="project.terms" caption="Retainer terms" columns={columns} rows={sorted} rowKey={(t) => t.id} />
+        <Table tableKey="project.terms" caption="Retainer-Konditionen" columns={columns} rows={sorted} rowKey={(t) => t.id} />
       ) : (
-        <EmptyState title="No terms" description="Add the monthly hours and fee the retainer starts with." />
+        <EmptyState
+          title="Noch keine Konditionen"
+          description={canEdit ? "Lege Stunden und Gebühr fest." : "Keine Konditionen."}
+          action={
+            canEdit ? (
+              <Button variant="primary" onClick={() => setDialog({ mode: "add", key: Date.now() })}>
+                Konditionen festlegen
+              </Button>
+            ) : undefined
+          }
+        />
       )}
       {dialog ? (
         <TermsDialog
@@ -747,7 +758,7 @@ function TermsDialog({
     setError(null);
     const input = { startMonth, monthlyHours: hours, monthlyFee: fee, rolloverMonths: Number(rollover) };
     run(() => (mode === "edit" && base ? updateRetainerTerms(slug, base.id, input) : addRetainerTerms(slug, projectId, input)), {
-      success: mode === "edit" ? "Terms saved." : "Terms changed.",
+      success: mode === "edit" ? "Konditionen gespeichert." : "Konditionen geändert.",
       onOk: onClose,
       onError: setError,
     });
@@ -757,19 +768,19 @@ function TermsDialog({
     <Dialog
       open
       onClose={onClose}
-      title={mode === "edit" ? "Edit terms" : base ? "Change terms" : "Add terms"}
+      title={mode === "edit" ? "Konditionen bearbeiten" : base ? "Konditionen ändern" : "Konditionen festlegen"}
       description={
         mode === "add" && base
-          ? `The new terms apply from their start month. Months before it keep ${formatHours(base.monthlyMinutes)} hours.`
+          ? `Ab dem Startmonat gelten die neuen Werte. Davor bleiben ${formatHours(base.monthlyMinutes)} Stunden.`
           : undefined
       }
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>
-            Cancel
+          <Button variant="secondary" onClick={onClose}>
+            Abbrechen
           </Button>
           <Button variant="primary" type="submit" form="terms-form" loading={pending}>
-            {mode === "edit" ? "Save terms" : base ? "Change terms" : "Add terms"}
+            {mode === "edit" ? "Sichern" : base ? "Ändern" : "Festlegen"}
           </Button>
         </>
       }
@@ -782,18 +793,18 @@ function TermsDialog({
           save();
         }}
       >
-        <Field label="Start month">
+        <Field label="Startmonat">
           <Input type="month" value={startMonth} onChange={(e) => setStartMonth(e.target.value)} data-autofocus />
         </Field>
         <div className={styles.formRow}>
-          <Field label="Monthly hours">
+          <Field label="Stunden im Monat">
             <Input value={hours} onChange={(e) => setHours(e.target.value)} inputMode="decimal" placeholder="20" />
           </Field>
-          <Field label="Monthly fee" hint="Optional.">
+          <Field label="Gebühr im Monat">
             <MoneyInput value={fee} onChange={setFee} placeholder="0,00" />
           </Field>
         </div>
-        <Field label="Rollover" hint="Unused hours added to the next 1 to 3 months.">
+        <Field label="Übertrag">
           <Select value={rollover} onChange={(e) => setRollover(e.target.value)} options={ROLLOVER_OPTIONS} />
         </Field>
         <FormError error={error} />

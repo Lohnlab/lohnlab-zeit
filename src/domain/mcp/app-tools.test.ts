@@ -14,6 +14,8 @@ describe("MCP app tools", () => {
     expect(names).toContain("upsert_project_billing");
     expect(names).toContain("add_statutory_holidays");
     expect(names).toContain("dismiss_notice");
+    expect(names).toContain("search_hubspot");
+    expect(names).toContain("create_project_from_hubspot");
     expect(harvest.has("list_time_entries")).toBe(true);
   });
 

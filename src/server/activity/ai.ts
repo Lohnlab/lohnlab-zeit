@@ -41,6 +41,7 @@ export async function runActivityAiBatch(ctx: Ctx, day: string): Promise<number>
     projectId: p.id,
     project: p.name,
     client: p.clientName,
+    hubspot: p.hubspotSearch ?? null,
     tasks: p.tasks.slice(0, 20).map((t) => ({ taskId: t.id, name: t.name })),
   }));
 

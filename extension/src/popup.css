@@ -249,6 +249,27 @@ textarea.control {
   background: var(--accent-hover);
 }
 
+.btn-block {
+  width: 100%;
+}
+
+.fallback {
+  border: 1px solid var(--line);
+  border-radius: var(--radius-ui);
+  padding: 8px 10px;
+}
+
+.fallback summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.fallback[open] {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
 .btn-primary:disabled,
 .btn-danger:disabled {
   opacity: 0.5;

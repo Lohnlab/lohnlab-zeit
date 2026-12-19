@@ -11,6 +11,7 @@ import { loadGroups } from "@/server/group-data";
 import { monthStart } from "@/server/act";
 import { loadProjectBillings } from "@/server/billings";
 import { loadProjectAsana } from "@/server/asana/project";
+import { loadProjectHubSpot } from "@/server/hubspot/actions";
 import { loadProjectUsage } from "@/server/usage/project";
 import { loadBudgetRowsFor } from "@/server/reports/projects";
 import { costVisibleTo } from "@/domain/reports/cost";
@@ -146,12 +147,13 @@ export default async function ProjectPage({
   // Fees and the budget block: owner, admin and the project's managers (report_project_budgets).
   const seesFee = canSeeProjectFees(m.role, managesIt);
   const dated = p.type === "fixed_fee" || p.type === "hourly";
-  const [asana, usage, budgetRows, fee] = await Promise.all([
+  const [asana, usage, budgetRows, fee, hubspot] = await Promise.all([
     loadProjectAsana(slug, db, ws, id, { from: monthFrom, to: nextMonth }, atLeast(m.role, "admin")),
     loadProjectUsage(slug, db, m, id, monthFrom, today),
     seesFee && dated ? loadBudgetRowsFor(db, ws, today, m.role, [id]) : Promise.resolve([]),
     // The fee or cap is not selectable from projects (migration 0051); project_fees applies the fee rule.
     seesFee ? loadProjectFees(db, ws, [id], m) : Promise.resolve(new Map<string, number | null>()),
+    loadProjectHubSpot(slug, id),
   ]);
   const budgetCents = fee.get(id) ?? null;
   const taskRows = (tasks.data ?? []) as { id: string; name: string; billable_default: boolean; archived_at: string | null }[];
@@ -218,6 +220,7 @@ export default async function ProjectPage({
     })),
     billing: billing && billing.ok ? { months: billing.months, currentMonth: billing.currentMonth, canEdit: atLeast(m.role, "admin") } : null,
     asana,
+    hubspot,
     budget: budgetRows[0] ?? null,
     contractPeople: memberRows.map((r) => ({ id: r.id, name: r.name || r.email, avatarUrl: r.avatar_url, archived: r.archived_at !== null })),
     today,

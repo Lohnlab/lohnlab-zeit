@@ -42,20 +42,20 @@ export function GroupsLine({
   if (!mine.length && (!canEdit || !groups.length)) return null;
   return (
     <div className={styles.groupsLine}>
-      {mine.length ? <GroupTags groups={mine} max={6} /> : <span className={styles.faint}>No project groups</span>}
+      {mine.length ? <GroupTags groups={mine} max={6} /> : <span className={styles.faint}>Keine Gruppen</span>}
       {canEdit && groups.length ? (
         <ChecklistPopover
           key={open}
           open={open > 0}
           onClose={() => setOpen(0)}
-          label="Project groups"
+          label="Projektgruppen"
           items={groups.filter((g) => !g.archived || groupIds.includes(g.id)).map((g) => ({ id: g.id, label: g.name, color: g.color }))}
           initial={groupIds}
-          empty="No project groups yet."
+          empty="Noch keine Projektgruppen."
           pending={pending}
-          onApply={(ids) => run(() => setProjectGroups(slug, projectId, ids), { success: "Groups saved.", onOk: () => setOpen(0) })}
+          onApply={(ids) => run(() => setProjectGroups(slug, projectId, ids), { success: "Gruppen gespeichert.", onOk: () => setOpen(0) })}
           anchor={
-            <IconButton size="sm" label="Change project groups" icon={<IconGroups size={16} />} onClick={() => setOpen(open > 0 ? 0 : Date.now())} />
+            <IconButton size="sm" label="Projektgruppen ändern" icon={<IconGroups size={16} />} onClick={() => setOpen(open > 0 ? 0 : Date.now())} />
           }
         />
       ) : null}
@@ -83,23 +83,23 @@ export function TeamsOnProject({
   return (
     <div className={styles.teamsBlock}>
       {on.length ? (
-        <ul className={styles.teamRows} aria-label="Teams on this project">
+        <ul className={styles.teamRows} aria-label="Teams im Projekt">
           {on.map((t) => (
             <li key={t.id} className={styles.teamRow}>
               <GroupTag name={t.name} color={t.color} />
               <span className={styles.faint}>
-                {t.memberIds.length === 1 ? "1 person" : `${t.memberIds.length} people`}
-                {t.archived ? ", archived" : ""}
+                {t.memberIds.length === 1 ? "1 Person" : `${t.memberIds.length} Personen`}
+                {t.archived ? ", archiviert" : ""}
               </span>
               {canEdit ? (
                 <IconButton
                   size="sm"
-                  label={`Remove ${t.name} from this project`}
+                  label={`${t.name} aus dem Projekt entfernen`}
                   icon={<IconClose size={16} />}
                   disabled={pending}
                   onClick={() =>
                     run(() => setProjectTeams(slug, projectId, teamIds.filter((id) => id !== t.id)), {
-                      success: `${t.name} removed. People on the project only through it were removed.`,
+                      success: `${t.name} entfernt.`,
                     })
                   }
                 />
@@ -118,29 +118,29 @@ export function AddTeam({ slug, projectId, teams, teamIds }: { slug: string; pro
   const [adding, setAdding] = useState("");
   const available = teams.filter((t) => !t.archived && !teamIds.includes(t.id));
   if (!teams.length) return null;
-  const people = (n: number) => (n === 1 ? "1 person" : `${n} people`);
+  const people = (n: number) => (n === 1 ? "1 Person" : `${n} Personen`);
   return (
     <span className={styles.inlineAdd}>
       <Select
         size="sm"
-        aria-label="Team to add"
+        aria-label="Team hinzufügen"
         value={adding}
         onChange={(e) => setAdding(e.target.value)}
-        placeholder={available.length ? "Add a team" : "Every team is added"}
+        placeholder={available.length ? "Team hinzufügen" : "Alle Teams sind hinzugefügt"}
         options={available.map((t) => ({ value: t.id, label: `${t.name}, ${people(t.memberIds.length)}` }))}
         disabled={!available.length}
       />
       <IconButton
         size="sm"
         variant="primary"
-        label="Add team"
+        label="Team hinzufügen"
         icon={<IconAddTeam size={16} />}
         disabled={!adding || pending}
         onClick={() => {
           const t = teams.find((x) => x.id === adding);
           if (!t) return;
           run(() => setProjectTeams(slug, projectId, [...teamIds, t.id]), {
-            success: `${t.name} added. Its people can log time here.`,
+            success: `${t.name} hinzugefügt.`,
             onOk: () => setAdding(""),
           });
         }}
@@ -182,7 +182,7 @@ export function TasksByGroup({
   const { run, pending: switching } = useRun();
   const toast = useToast();
   const [hidden, setHidden] = useState(() => new Set(hiddenGroupIds));
-  const sections = [...taskGroups, { id: "", name: "No group", kind: "client_work", sortOrder: Number.MAX_SAFE_INTEGER }]
+  const sections = [...taskGroups, { id: "", name: "Ohne Gruppe", kind: "client_work", sortOrder: Number.MAX_SAFE_INTEGER }]
     .map((g) => ({
       group: g,
       rows: rows
@@ -199,21 +199,21 @@ export function TasksByGroup({
           <section key={group.id || "none"} className={styles.taskGroup} data-hidden={isHidden ? "" : undefined} aria-label={group.name}>
             <div className={styles.taskGroupHead}>
               <h3 className={styles.taskGroupName}>{group.name}</h3>
-              <span className={styles.faint}>{list.length === 1 ? "1 task" : `${list.length} tasks`}</span>
+              <span className={styles.faint}>{list.length === 1 ? "1 Aufgabe" : `${list.length} Aufgaben`}</span>
               {group.id ? (
                 <span className={styles.groupSwitch}>
                   <Switch
                     checked={!isHidden}
                     disabled={!canEdit || switching}
-                    label={`${group.name} shown in this project's task picker`}
-                    text={isHidden ? "Hidden" : "Shown"}
+                    label={`${group.name} in der Aufgabenauswahl dieses Projekts`}
+                    text={isHidden ? "Ausgeblendet" : "Sichtbar"}
                     onChange={(show) => {
                       const next = new Set(hidden);
                       if (show) next.delete(group.id);
                       else next.add(group.id);
                       setHidden(next);
                       run(() => setTaskGroupHidden(slug, projectId, group.id, !show), {
-                        success: show ? `${group.name} is shown in the task picker.` : `${group.name} is hidden from the task picker. Its past entries stay.`,
+                        success: show ? `${group.name} ist sichtbar.` : `${group.name} ist ausgeblendet.`,
                         onError: (e) => {
                           setHidden(hidden);
                           toast.show({ message: e, tone: "error" });
@@ -228,7 +228,7 @@ export function TasksByGroup({
               {list.map((r) => (
                 <li key={r.taskId} className={styles.taskRow}>
                   <span className={styles.taskName}>{taskName(r.taskId)}</span>
-                  {taskArchived(r.taskId) ? <span className={styles.faint}>Archived</span> : null}
+                  {taskArchived(r.taskId) ? <span className={styles.faint}>Archiviert</span> : null}
                   <label className={styles.billable}>
                     <input
                       type="checkbox"
@@ -236,12 +236,12 @@ export function TasksByGroup({
                       disabled={!canEdit || pending}
                       onChange={(e) => onBillable(r.taskId, e.target.checked)}
                     />
-                    Billable
+                    Abrechenbar
                   </label>
                   {canEdit ? (
                     <IconButton
                       size="sm"
-                      label={`Remove ${taskName(r.taskId)} from this project`}
+                      label={`${taskName(r.taskId)} aus dem Projekt entfernen`}
                       icon={<IconClose size={16} />}
                       disabled={pending}
                       onClick={() => onRemove(r.taskId)}
@@ -253,7 +253,6 @@ export function TasksByGroup({
           </section>
         );
       })}
-      <p className={styles.note}>A hidden group stays on the project: its entries and reports are unchanged, and a task someone used here in the last 30 days still shows under Recent.</p>
     </div>
   );
 }
@@ -300,23 +299,23 @@ export function TaskGroupHours({
   const segments = rows
     .filter((r) => r.minutes > 0)
     .sort((a, b) => (order.get(a.groupId ?? "") ?? 999) - (order.get(b.groupId ?? "") ?? 999))
-    .map((r, i) => ({ ...r, name: r.groupId ? (name.get(r.groupId) ?? "Other") : "No group", fill: SEGMENT_FILLS[Math.min(i, SEGMENT_FILLS.length - 1)] }));
+    .map((r, i) => ({ ...r, name: r.groupId ? (name.get(r.groupId) ?? "Sonstige") : "Ohne Gruppe", fill: SEGMENT_FILLS[Math.min(i, SEGMENT_FILLS.length - 1)] }));
   const base = `/w/${slug}/projects/${projectId}`;
   return (
     <section className={styles.hours} aria-labelledby="hours-by-group">
       <div className={styles.hoursHead}>
         <h2 className={styles.hoursTitle} id="hours-by-group">
-          {seesAll ? "Hours by task group" : "Your hours by task group"}, {monthLabel(month)}
+          {seesAll ? "Stunden nach Aufgabengruppe" : "Deine Stunden nach Aufgabengruppe"}, {monthLabel(month)}
         </h2>
         <span className={styles.hoursTotal}>{formatHours(total)} h</span>
         <span className={styles.monthNav}>
-          <Tooltip label="Previous month">
-            <Link href={`${base}?month=${shiftMonth(month, -1)}`} className={styles.monthLink} aria-label="Previous month" scroll={false}>
+          <Tooltip label="Vorheriger Monat">
+            <Link href={`${base}?month=${shiftMonth(month, -1)}`} className={styles.monthLink} aria-label="Vorheriger Monat" scroll={false}>
               <IconPrevious size={16} />
             </Link>
           </Tooltip>
-          <Tooltip label="Next month">
-            <Link href={`${base}?month=${shiftMonth(month, 1)}`} className={styles.monthLink} aria-label="Next month" scroll={false}>
+          <Tooltip label="Nächster Monat">
+            <Link href={`${base}?month=${shiftMonth(month, 1)}`} className={styles.monthLink} aria-label="Nächster Monat" scroll={false}>
               <IconNext size={16} />
             </Link>
           </Tooltip>
@@ -324,7 +323,7 @@ export function TaskGroupHours({
       </div>
       {total > 0 ? (
         <>
-          <div className={styles.bar} role="img" aria-label={segments.map((s) => `${s.name} ${formatHours(s.minutes)} hours`).join(", ")}>
+          <div className={styles.bar} role="img" aria-label={segments.map((s) => `${s.name} ${formatHours(s.minutes)}`).join(", ")}>
             {segments.map((s) => (
               <span key={s.groupId ?? "none"} className={styles.segment} style={{ flexGrow: s.minutes, background: s.fill }} />
             ))}
@@ -341,7 +340,7 @@ export function TaskGroupHours({
           </ul>
         </>
       ) : (
-        <p className={styles.note}>No time logged in {monthLabel(month)}.</p>
+        <p className={styles.note}>Keine Zeit in {monthLabel(month)}.</p>
       )}
     </section>
   );

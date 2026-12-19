@@ -23,6 +23,7 @@ desktop/macos/.notarize.env
 # misc
 .DS_Store
 *.pem
+extension/store/*.zip
 
 # debug
 npm-debug.log*

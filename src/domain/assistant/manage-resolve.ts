@@ -70,11 +70,13 @@ export type ContractPick = { startsOn?: string; endsOn: string | null; renewal: 
 export type BudgetChange = { feeCents?: number; budgetMinutes?: number; startsOn?: string; endsOn?: string };
 
 export type ManageProposal =
-  | { kind: "client"; name: string; website: string | null }
+  | { kind: "client"; name: string; website: string | null; hubspotCompanyId: string | null }
   | {
       kind: "project";
       client: ClientRef;
       name: string;
+      hubspotDealId: string | null;
+      hubspotCompanyId: string | null;
       type: ProposeProjectInput["type"];
       terms: TermsPick | null;
       /** The total fee (fixed fee) or cap (hourly), and the hours budget. */
@@ -226,7 +228,15 @@ export function resolveClient(input: ProposeClientInput, l: ManageLookup): Manag
   if (l.role === "member") return refuse(MEMBER_REFUSAL);
   const existing = l.clients.find((c) => norm(c.name) === norm(input.name));
   if (existing) return refuse(`A client named ${existing.name} already exists${existing.archived ? " and is inactive" : ""}.`);
-  return { ok: true, value: { kind: "client", name: input.name.trim().replace(/\s+/g, " "), website: input.website?.trim() || null } };
+  return {
+    ok: true,
+    value: {
+      kind: "client",
+      name: input.name.trim().replace(/\s+/g, " "),
+      website: input.website?.trim() || null,
+      hubspotCompanyId: input.hubspotCompanyId ?? null,
+    },
+  };
 }
 
 export function resolveProject(input: ProposeProjectInput, l: ManageLookup): ManageResolved {
@@ -301,6 +311,8 @@ export function resolveProject(input: ProposeProjectInput, l: ManageLookup): Man
       kind: "project",
       client,
       name: input.name?.trim() || TYPE_WORDS[input.type],
+      hubspotDealId: input.hubspotDealId ?? null,
+      hubspotCompanyId: input.hubspotCompanyId ?? input.newClient?.hubspotCompanyId ?? null,
       type: input.type,
       terms,
       feeCents,

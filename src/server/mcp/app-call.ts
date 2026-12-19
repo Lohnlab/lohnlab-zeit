@@ -21,6 +21,16 @@ import { loadGermanPublicHolidays } from "@/server/public-holidays";
 import { readHolidayPrefs } from "@/server/holiday-calendar";
 import { addHoliday } from "@/server/holidays";
 import { readModules } from "@/server/invoicing/context";
+import {
+  createClientFromHubSpot,
+  createProjectFromHubSpot,
+  linkClientToHubSpot,
+  linkProjectToHubSpot,
+  listHubSpotPipelines,
+  loadHubSpotPage,
+  searchHubSpot,
+} from "@/server/hubspot/actions";
+import { resolveCache } from "@/server/hubspot/query";
 import { dismissNotice } from "@/server/notices/actions";
 import { loadInbox } from "@/server/notices/inbox";
 import {
@@ -447,6 +457,68 @@ async function handle(
       if (!isId(input.notice_id)) return { ok: false, error: "notice_id must be a UUID." };
       return act(() => dismissNotice(slug, str(input.notice_id)));
     }
+    case "hubspot_status": {
+      const page = await loadHubSpotPage(slug);
+      if (!page.ok) return page;
+      return {
+        ok: true,
+        connected: page.status.connected,
+        companies: page.status.companies,
+        contacts: page.status.contacts,
+        deals: page.status.deals,
+        needs_reconnect: page.status.needsReconnect,
+      };
+    }
+    case "search_hubspot":
+      return searchHubSpot(slug, str(input.query));
+    case "list_hubspot_pipelines":
+      return listHubSpotPipelines(slug);
+    case "resolve_hubspot": {
+      const kind = str(input.kind);
+      const hubspotId = str(input.hubspot_id);
+      if (!["company", "contact", "deal"].includes(kind) || !/^[0-9]{1,20}$/.test(hubspotId)) {
+        return { ok: false, error: "kind must be company, contact or deal, and hubspot_id a HubSpot id." };
+      }
+      const hit = await resolveCache(db, workspaceId, kind as "company" | "contact" | "deal", hubspotId);
+      if (!hit) return { ok: false, error: "That HubSpot record is not in the cache. An admin can read HubSpot again." };
+      return {
+        ok: true,
+        kind: hit.kind,
+        hubspot_id: hit.id,
+        name: hit.name,
+        client_id: hit.clientId,
+        project_id: hit.projectId,
+        url: hit.url,
+        linked: Boolean(hit.clientId || hit.projectId),
+      };
+    }
+    case "create_client_from_hubspot":
+      return act(() => createClientFromHubSpot(slug, str(input.company_id)));
+    case "create_project_from_hubspot": {
+      const type = str(input.type) as ProjectType;
+      if (!["retainer", "fixed_fee", "hourly", "internal", "time_off"].includes(type)) {
+        return { ok: false, error: "type must be retainer, fixed_fee, hourly, internal or time_off." };
+      }
+      return act(() =>
+        createProjectFromHubSpot(slug, str(input.deal_id), {
+          type,
+          name: str(input.name) || undefined,
+          openToAll: bool(input.open_to_all),
+          ...(type === "retainer" ? { terms: termsInput(input) } : {}),
+          ...(type === "fixed_fee" || type === "hourly" ? { fee: str(input.fee), budgetHours: str(input.budget_hours) } : {}),
+        }),
+      );
+    }
+    case "link_client_to_hubspot": {
+      const client = await resolveRef(db, workspaceId, "client", input.client_id);
+      if (!client.ok) return client;
+      return act(() => linkClientToHubSpot(slug, client.id, str(input.company_id)));
+    }
+    case "link_project_to_hubspot": {
+      const project = await resolveRef(db, workspaceId, "project", input.project_id);
+      if (!project.ok) return project;
+      return act(() => linkProjectToHubSpot(slug, project.id, str(input.deal_id)));
+    }
     default:
       return { ok: false, error: `Unknown app tool: ${def.name}` };
   }
@@ -464,7 +536,7 @@ export async function runAppTool(id: Identity, name: string, args: unknown): Pro
   if (!id.scopes.includes(def.scope)) {
     return {
       ok: false,
-      error: `This connection does not have the ${def.scope} scope. Create a connection with it under MCP in the menu.`,
+      error: `This connection does not have the ${def.scope} scope. Create a connection with it under Konnektoren in the menu.`,
     };
   }
   const built = appToolArgs(def, args);

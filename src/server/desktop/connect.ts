@@ -5,6 +5,7 @@ import { clientFor } from "@/server/harvest-api/session";
 import { newApiToken } from "@/server/usage/tokens";
 
 export const DESKTOP_TOKEN_NAME = "LohnLab Zeit macOS";
+export const CHROME_TOKEN_NAME = "LohnLab Zeit Chrome";
 export const DESKTOP_SCOPES = ["reports:read", "time:write"] as const;
 
 export type DesktopWorkspace = { slug: string; name: string };
@@ -40,24 +41,16 @@ async function readMemberships(db: SupabaseClient, userId: string): Promise<Memb
 }
 
 /**
- * After Microsoft or password sign-in, mint a workspace API token for the Mac app.
- * The JWT is a Supabase access token, not a Harvest token.
+ * Mint a workspace API token for a signed-in person. Used by the Mac app (JWT) and the
+ * Chrome extension (cookie session). A previous token with the same name is revoked first.
  */
-export async function connectDesktop(request: Request, origin: string): Promise<DesktopConnectResult> {
-  const jwt = bearerJwt(request.headers.get("authorization"));
-  if (!jwt) {
-    return { ok: false, status: 401, error: "unauthorized", message: "Bitte zuerst anmelden." };
-  }
-
-  const db = clientFor(jwt);
-  const {
-    data: { user },
-    error: userError,
-  } = await db.auth.getUser(jwt);
-  if (userError || !user) {
-    return { ok: false, status: 401, error: "unauthorized", message: "Die Anmeldung ist ungültig. Bitte erneut anmelden." };
-  }
-
+export async function mintCompanionToken(
+  db: SupabaseClient,
+  userId: string,
+  origin: string,
+  tokenName: string,
+  workspaceSlug?: string,
+): Promise<DesktopConnectResult> {
   const due = await db.rpc("account_deletion_status");
   if (typeof due.data === "string") {
     return {
@@ -69,7 +62,7 @@ export async function connectDesktop(request: Request, origin: string): Promise<
   }
 
   const demoSlug = await db.rpc("public_demo_slug").then((r) => (typeof r.data === "string" ? r.data : null));
-  const rows = await readMemberships(db, user.id);
+  const rows = await readMemberships(db, userId);
   const memberships = rows
     .filter((row) => row.workspace && row.workspace.slug !== demoSlug)
     .map((row) => ({
@@ -91,8 +84,7 @@ export async function connectDesktop(request: Request, origin: string): Promise<
     };
   }
 
-  const body = (await request.json().catch(() => ({}))) as { workspaceSlug?: unknown };
-  const wanted = typeof body.workspaceSlug === "string" ? body.workspaceSlug.trim() : "";
+  const wanted = typeof workspaceSlug === "string" ? workspaceSlug.trim() : "";
   const chosen = wanted ? memberships.find((m) => m.slug === wanted) : memberships.length === 1 ? memberships[0] : undefined;
 
   if (!chosen && memberships.length > 1 && !wanted) {
@@ -113,7 +105,7 @@ export async function connectDesktop(request: Request, origin: string): Promise<
     .select("id")
     .eq("workspace_id", chosen.workspaceId)
     .eq("created_by", chosen.memberId)
-    .eq("name", DESKTOP_TOKEN_NAME)
+    .eq("name", tokenName)
     .is("revoked_at", null);
   for (const row of existing ?? []) {
     await db.rpc("revoke_api_token", { p_token: row.id });
@@ -122,7 +114,7 @@ export async function connectDesktop(request: Request, origin: string): Promise<
   const minted = newApiToken();
   const { error: insertError } = await db.from("api_tokens").insert({
     workspace_id: chosen.workspaceId,
-    name: DESKTOP_TOKEN_NAME,
+    name: tokenName,
     token_hash: minted.hash,
     token_hint: minted.hint,
     scopes: [...DESKTOP_SCOPES],
@@ -139,4 +131,28 @@ export async function connectDesktop(request: Request, origin: string): Promise<
     slug: chosen.slug,
     appUrl: origin.replace(/\/$/, ""),
   };
+}
+
+/**
+ * After Microsoft or password sign-in, mint a workspace API token for the Mac app.
+ * The JWT is a Supabase access token, not a Harvest token.
+ */
+export async function connectDesktop(request: Request, origin: string): Promise<DesktopConnectResult> {
+  const jwt = bearerJwt(request.headers.get("authorization"));
+  if (!jwt) {
+    return { ok: false, status: 401, error: "unauthorized", message: "Bitte zuerst anmelden." };
+  }
+
+  const db = clientFor(jwt);
+  const {
+    data: { user },
+    error: userError,
+  } = await db.auth.getUser(jwt);
+  if (userError || !user) {
+    return { ok: false, status: 401, error: "unauthorized", message: "Die Anmeldung ist ungültig. Bitte erneut anmelden." };
+  }
+
+  const body = (await request.json().catch(() => ({}))) as { workspaceSlug?: unknown };
+  const wanted = typeof body.workspaceSlug === "string" ? body.workspaceSlug : "";
+  return mintCompanionToken(db, user.id, origin, DESKTOP_TOKEN_NAME, wanted);
 }

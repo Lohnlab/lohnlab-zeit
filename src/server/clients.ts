@@ -2,12 +2,12 @@
 
 import { refuseDemo } from "@/server/demo/guard";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { refresh, revalidatePath } from "next/cache";
+import { revalidatePath } from "next/cache";
 import { fetchSiteIcon } from "./logos/fetch-icon";
 import { normalizeDomain } from "./logos/hosts";
 import { logoUrl, removeLogo, storeLogo } from "./logos/store";
 import { readLogoUpload } from "./logos/upload";
-import { cleanName, context, dbMessage, fail, isId, NO_PERMISSION, type Result } from "./act";
+import { cleanName, context, dbMessage, fail, isId, NO_PERMISSION, refreshSoon, type Result } from "./act";
 
 export async function createClient(slug: string, name: string): Promise<Result<{ id: string }>> {
   const c = await context(slug, "manager");
@@ -20,7 +20,7 @@ export async function createClient(slug: string, name: string): Promise<Result<{
     .select("id")
     .single();
   if (error) return fail(dbMessage(error));
-  refresh();
+  refreshSoon();
   return { ok: true, id: data.id as string };
 }
 
@@ -38,7 +38,7 @@ export async function updateClient(slug: string, id: string, name: string): Prom
     .select("id");
   if (error) return fail(dbMessage(error));
   if (!data?.length) return fail(NO_PERMISSION);
-  refresh();
+  refreshSoon();
   return { ok: true };
 }
 
@@ -62,7 +62,7 @@ export async function setClientActive(
   if (typeof active !== "boolean") return fail("Choose active or inactive.");
   const { data, error } = await c.ctx.db.rpc("set_client_active", { p_client: id, p_active: active, p_children: children === true });
   if (error) return fail(dbMessage(error));
-  refresh();
+  refreshSoon();
   revalidatePath(`/w/${slug}/projects`);
   const counts = (data ?? {}) as { projects?: number; clients?: number };
   return { ok: true, projects: Number(counts.projects ?? 0), clients: Number(counts.clients ?? 0) };
@@ -149,21 +149,21 @@ export async function setClientWebsite(
         .eq("id", clientId);
       if (clearError) return fail(dbMessage(clearError));
       await removeLogo(row.logo_path);
-      refresh();
+      refreshSoon();
       return { ok: true, domain: null, logo: false, logoUrl: null };
     }
-    refresh();
+    refreshSoon();
     return { ok: true, domain: null, logo: row.logo_path !== null, logoUrl: logoUrl(row.logo_path) };
   }
 
   if (row.logo_source === "uploaded") {
-    refresh();
+    refreshSoon();
     return { ok: true, domain: host, logo: true, logoUrl: logoUrl(row.logo_path) };
   }
 
   const icon = await fetchSiteIcon(host);
   if (!icon) {
-    refresh();
+    refreshSoon();
     return { ok: true, domain: host, logo: row.logo_path !== null, logoUrl: logoUrl(row.logo_path) };
   }
   let path: string;
@@ -171,12 +171,12 @@ export async function setClientWebsite(
     path = await storeLogo(m.workspaceId, icon);
   } catch (e) {
     console.error("Storing a fetched client logo failed", e instanceof Error ? e.message : e);
-    refresh();
+    refreshSoon();
     return { ok: true, domain: host, logo: row.logo_path !== null, logoUrl: logoUrl(row.logo_path) };
   }
   const saved = await saveClientLogo(db, m.workspaceId, row, path, "fetched");
   if (!saved.ok) return saved;
-  refresh();
+  refreshSoon();
   return { ok: true, domain: host, logo: true, logoUrl: logoUrl(path) };
 }
 
@@ -206,7 +206,7 @@ export async function uploadClientLogo(
   }
   const saved = await saveClientLogo(db, m.workspaceId, row, path, "uploaded");
   if (!saved.ok) return saved;
-  refresh();
+  refreshSoon();
   return { ok: true, logoUrl: logoUrl(path)! };
 }
 
@@ -229,6 +229,6 @@ export async function removeClientLogo(slug: string, clientId: string): Promise<
   if (error) return fail(dbMessage(error));
   if (!data?.length) return fail(NO_PERMISSION);
   await removeLogo(row.logo_path);
-  refresh();
+  refreshSoon();
   return { ok: true };
 }

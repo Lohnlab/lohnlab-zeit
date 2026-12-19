@@ -54,7 +54,7 @@ function baueAusprobieren(): AnleitungSchritt {
 }
 
 const ANMELDEN = `Bei ${MCP_SERVER_NAME} anmelden`;
-const ZUGRIFF_ENTZIEHEN = "Den Zugriff entziehst du jederzeit unter MCP im Menü.";
+const ZUGRIFF_ENTZIEHEN = "Den Zugriff entziehst du jederzeit unter Konnektoren im Menü.";
 
 /** Link, der Cursor öffnet und LohnLab Zeit als MCP-Server vorschlägt. */
 export function baueCursorDeeplink(serverUrl: string): string {

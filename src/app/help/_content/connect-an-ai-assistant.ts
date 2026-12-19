@@ -14,7 +14,7 @@ export const connectAnAiAssistant: Guide = {
       id: "connect",
       title: "Create the connection",
       steps: [
-        { do: "Open **MCP** in the left menu." },
+        { do: "Open **Konnektoren** in the left menu, then **Einrichten** under LohnLab Zeit woanders nutzen." },
         { do: "Copy the server address and open the tile for your assistant.", see: "The dialog lists the steps. You sign in to LohnLab Zeit in the browser and no token is copied." },
         { do: "If sign-in does not work, press **Anmeldung klappt nicht** or **Key erstellen**.", see: "Choose the access, then copy the command or settings with the key. The key is shown once." },
       ],
@@ -25,7 +25,7 @@ export const connectAnAiAssistant: Guide = {
       title: "Connect Claude with sign-in",
       before: ["Claude on the web, the Claude desktop app and Cowork connect with the server address alone. You sign in to the time tracker and no token is copied."],
       steps: [
-        { do: "On the **MCP** page copy the server address and open **Claude**." },
+        { do: "On **Konnektoren**, under LohnLab Zeit woanders nutzen, press **Einrichten**, copy the server address and open **Claude**." },
         { do: "In Claude, open **Customize**, then **Connectors**. Click **+ Add**, then **Add custom connector**." },
         { do: "Paste the server address and click **Continue**." },
         { do: "Under **Sign-in method** choose **OAuth**, then **Automatic registration (DCR)**. Click **Add**." },
@@ -57,7 +57,7 @@ export const connectAnAiAssistant: Guide = {
       id: "disconnect",
       title: "Disconnect an assistant",
       steps: [
-        { do: "Open **MCP** in the left menu.", see: "**Deine Verbindungen** lists each connection with its access and when it was last used." },
+        { do: "Open **Konnektoren** in the left menu, then **Einrichten** under LohnLab Zeit woanders nutzen.", see: "**Deine Verbindungen** lists each connection with its access and when it was last used." },
         { do: "Press the delete button on the connection's row, then **Trennen**.", see: "The assistant is refused from then on." },
       ],
     },
@@ -66,6 +66,6 @@ export const connectAnAiAssistant: Guide = {
     { problem: "The assistant says it is not authorized.", fix: "The token was copied in part, or the connection was disconnected. Create a new connection and paste the new command or settings." },
     { problem: "The assistant says it cannot log time.", fix: "The connection is read only. Create a connection with **Read, and log time**." },
     { problem: "The assistant cannot see a client or a project.", fix: "A connection sees what you see in the app. Ask an Owner or Admin for access to the project." },
-    { problem: "Your assistant only connects with a sign-in page and takes no header.", fix: "Copy the server address from the MCP page and sign in when the assistant asks. If that fails, create a key on the same page." },
+    { problem: "Your assistant only connects with a sign-in page and takes no header.", fix: "Copy the server address under Konnektoren, Einrichten, and sign in when the assistant asks. If that fails, create a key on the same page." },
   ],
 };

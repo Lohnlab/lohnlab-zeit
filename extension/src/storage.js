@@ -11,8 +11,10 @@
  *   workspaceSlug?: string
  * }} Settings */
 
+export const DEFAULT_APP_URL = "https://zeit.lohnlab.de";
+
 const DEFAULTS = {
-  baseUrl: "",
+  baseUrl: DEFAULT_APP_URL,
   token: "",
   accountId: "",
   timezone: "Europe/Berlin",
@@ -21,12 +23,31 @@ const DEFAULTS = {
   workspaceSlug: "",
 };
 
+const KEYS = Object.keys(DEFAULTS).concat(["denyHosts"]);
+
+/** Move older sync copies into local storage once, then keep secrets off Chrome Sync. */
+async function migrateFromSync() {
+  const local = await chrome.storage.local.get(KEYS);
+  if (local.token || local.accountId) return;
+  const synced = await chrome.storage.sync.get(null);
+  if (!synced || (!synced.token && !synced.accountId && !synced.baseUrl)) return;
+  /** @type {Record<string, unknown>} */
+  const patch = {};
+  for (const key of KEYS) {
+    if (synced[key] !== undefined) patch[key] = synced[key];
+  }
+  if (Object.keys(patch).length) await chrome.storage.local.set(patch);
+  await chrome.storage.sync.remove(KEYS);
+}
+
 /** @returns {Promise<Settings>} */
 export async function loadSettings() {
-  const raw = await chrome.storage.sync.get(null);
+  await migrateFromSync();
+  const raw = await chrome.storage.local.get(KEYS);
   return {
     ...DEFAULTS,
     ...raw,
+    baseUrl: typeof raw.baseUrl === "string" && raw.baseUrl ? raw.baseUrl : DEFAULTS.baseUrl,
     rules: Array.isArray(raw.rules) ? raw.rules : [],
     idleMinutes: typeof raw.idleMinutes === "number" ? raw.idleMinutes : DEFAULTS.idleMinutes,
   };
@@ -34,7 +55,7 @@ export async function loadSettings() {
 
 /** @param {Partial<Settings>} patch */
 export async function saveSettings(patch) {
-  await chrome.storage.sync.set(patch);
+  await chrome.storage.local.set(patch);
 }
 
 export function hostnameFromUrl(url) {

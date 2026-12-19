@@ -690,15 +690,15 @@ async function sendAnInvoice(page: Page, sql: postgres.Sql) {
   // The billing contact.
   await open(page, "/clients");
   await rowMenu(page, "Example Client A");
-  await page.getByRole("menuitem", { name: "Contacts" }).click();
+  await page.getByRole("menuitem", { name: "Kontakte" }).click();
   await page.waitForURL(/\/clients\/[0-9a-f-]+$/);
-  await page.getByRole("button", { name: "Add contact" }).click();
+  await page.getByRole("button", { name: "Kontakt hinzufügen" }).click();
   const d = page.getByRole("dialog");
   await d.getByLabel("Name").fill("Pat Example");
-  await d.getByLabel("Email").fill("pat@example.com");
-  await d.getByLabel("Title").fill("Accounts payable");
+  await d.getByLabel("E-Mail").fill("pat@example.com");
+  await d.getByLabel("Funktion").fill("Accounts payable");
   await capture(page, `${g}/02-contact.webp`, d, { pad: 0 });
-  await d.getByRole("button", { name: "Add contact" }).click();
+  await d.getByRole("button", { name: "Hinzufügen" }).click();
   await d.waitFor({ state: "detached" });
 
   // From tracked time.

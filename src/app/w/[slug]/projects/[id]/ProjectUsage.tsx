@@ -33,24 +33,24 @@ export function ProjectUsageLine({ slug, projectId, monthLabel, usage }: { slug:
     <div className={styles.projectLine}>
       <span className={styles.projectLineLabel}>
         <IconAiUsage size={16} />
-        AI usage in {monthLabel}
+        KI-Nutzung in {monthLabel}
       </span>
       {usage.requests > 0 ? (
         <span className={styles.projectLineFigures}>
           <Link href={href}>
-            {usage.requests.toLocaleString("de-DE")} {usage.requests === 1 ? "request" : "requests"}
+            {usage.requests.toLocaleString("de-DE")} {usage.requests === 1 ? "Anfrage" : "Anfragen"}
           </Link>
           <span>
-            {formatTokens(usage.tokensIn)} tokens in, {formatTokens(usage.tokensOut)} out
+            {formatTokens(usage.tokensIn)} Token ein, {formatTokens(usage.tokensOut)} aus
           </span>
-          {usage.costCents !== null ? <span>{aiMoney(usage.costCents)} cost</span> : null}
+          {usage.costCents !== null ? <span>{aiMoney(usage.costCents)} Kosten</span> : null}
         </span>
       ) : (
-        <span className={styles.projectLineFigures}>None</span>
+        <span className={styles.projectLineFigures}>Keine</span>
       )}
       {canAdd ? (
         <span className={styles.projectLineEnd}>
-          <IconButton label="Add AI usage" icon={<IconAdd />} size="sm" variant="secondary" onClick={() => setAdding(true)} />
+          <IconButton label="KI-Nutzung eintragen" icon={<IconAdd />} size="sm" variant="secondary" onClick={() => setAdding(true)} />
         </span>
       ) : null}
       {adding ? (

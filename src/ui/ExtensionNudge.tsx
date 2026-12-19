@@ -1,11 +1,10 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { IconCompass, IconPuzzle } from "@/ui/icons";
 import { Tooltip } from "@/ui/Tooltip";
 import styles from "./ExtensionNudge.module.css";
-
-const STORE_FALLBACK = "https://github.com/Lohnlab/lohnlab-zeit/tree/main/extension";
 
 /**
  * Browsers whose logo.dev domain is the product itself. Chrome, Edge and Safari are
@@ -37,11 +36,6 @@ function extensionInstalled(): boolean {
   return Boolean(document.documentElement.getAttribute("data-lohnlab-zeit-extension"));
 }
 
-function storeHref(): string {
-  const url = process.env.NEXT_PUBLIC_CHROME_EXTENSION_STORE_URL?.trim();
-  return url || STORE_FALLBACK;
-}
-
 function detectFromUa(ua: string): BrowserKind {
   if (/Edg\//.test(ua)) return "edge";
   if (/OPR\/|Opera/.test(ua)) return "opera";
@@ -53,7 +47,7 @@ function detectFromUa(ua: string): BrowserKind {
 }
 
 /**
- * One quiet header link to the timer extension, named for the browser in use.
+ * One quiet header link to the extension page, named for the browser in use.
  * Hidden once the extension's content script marks the page.
  */
 export function ExtensionButton() {
@@ -92,11 +86,11 @@ export function ExtensionButton() {
   if (!kind || installed) return null;
   const label = LABEL[kind];
   return (
-    <Tooltip label="Timer auf der Seite starten, an der du arbeitest." side="bottom">
-      <a className={styles.link} href={storeHref()} target="_blank" rel="noopener noreferrer" aria-label={label}>
+    <Tooltip label="Vorteile der Erweiterung ansehen, danach installieren." side="bottom">
+      <Link className={styles.link} href="/chrome-erweiterung" aria-label={label}>
         <BrowserMark kind={kind} />
         <span className={styles.word}>{label}</span>
-      </a>
+      </Link>
     </Tooltip>
   );
 }

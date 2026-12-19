@@ -22,7 +22,7 @@ describe("proxy", () => {
   });
 
   it("lets signed-out visitors reach the home, privacy, terms, help and sign-in pages", async () => {
-    for (const path of ["/", "/privacy", "/terms", "/help", "/help/add-your-team", "/sign-in"]) {
+    for (const path of ["/", "/privacy", "/terms", "/help", "/help/add-your-team", "/sign-in", "/chrome-erweiterung", "/mac-app"]) {
       expect(needsSession(path)).toBe(false);
       expect((await visit(path)).location).toBeNull();
     }

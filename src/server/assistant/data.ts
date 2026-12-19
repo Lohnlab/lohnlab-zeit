@@ -21,6 +21,7 @@ import { context } from "@/server/act";
 import { loadGroups } from "@/server/group-data";
 import { listUsage } from "@/server/usage/actions";
 import { loadAsanaTasks } from "@/server/asana/actions";
+import { searchHubSpot } from "@/server/hubspot/actions";
 import { loadForecast } from "@/server/reports/forecast";
 import { loadProjectsReport } from "@/server/reports/projects";
 import type { AskData } from "./agents/ask";
@@ -36,6 +37,17 @@ export function logData(slug: string, memberId: string): LogData {
     async asanaTasks(projectId) {
       const r = await loadAsanaTasks(slug, projectId);
       return r.ok ? { ok: true, value: { linked: r.linked, tasks: r.tasks } } : r;
+    },
+    async hubspot(query) {
+      const r = await searchHubSpot(slug, query);
+      return r.ok
+        ? {
+            ok: true,
+            value: {
+              hits: r.hits.map((h) => ({ kind: h.kind, name: h.name, clientId: h.clientId, projectId: h.projectId, url: h.url })),
+            },
+          }
+        : r;
     },
     async projects() {
       const r = await pickerFor(slug, memberId);

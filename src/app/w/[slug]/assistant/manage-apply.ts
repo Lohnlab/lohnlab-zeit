@@ -5,6 +5,7 @@
 import { describeManage, dollarsText, monthText, TYPE_WORDS, type ManageProposal } from "@/domain/assistant/manage-resolve";
 import type { WriteOutcome } from "@/domain/assistant/schemas";
 import { createClient, setClientActive, setClientWebsite } from "@/server/clients";
+import { linkClientToHubSpot, linkProjectToHubSpot } from "@/server/hubspot/actions";
 import { saveContract } from "@/server/contracts";
 import { addProjectsToGroup, createProjectGroup, createTeam, setClientParent, setProjectTeams } from "@/server/groups";
 import { projectBudgetFields, projectPeople, projectTeams } from "@/server/manage";
@@ -28,6 +29,7 @@ export async function applyManage(slug: string, p: ManageProposal): Promise<Writ
         const r = await createClient(slug, p.name);
         if (!r.ok) return refused(r.error);
         if (p.website) await setClientWebsite(slug, r.id, p.website);
+        if (p.hubspotCompanyId) await linkClientToHubSpot(slug, r.id, p.hubspotCompanyId).catch(() => null);
         return { status: "done", summary: `Created the client ${p.name} (id ${r.id}).` };
       }
       case "project": {
@@ -63,6 +65,8 @@ export async function applyManage(slug: string, p: ManageProposal): Promise<Writ
             : null,
         });
         if (!r.ok) return refused(r.error);
+        if (p.hubspotCompanyId) await linkClientToHubSpot(slug, r.clientId, p.hubspotCompanyId).catch(() => null);
+        if (p.hubspotDealId) await linkProjectToHubSpot(slug, r.id, p.hubspotDealId).catch(() => null);
         const client = r.clientCreated ? ` and the new client ${r.clientName}` : "";
         return { status: "done", summary: `Created the project ${r.clientName} / ${p.name}${client} (project id ${r.id}): ${describeManage(p)}.` };
       }

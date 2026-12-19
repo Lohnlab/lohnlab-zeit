@@ -1,0 +1,47 @@
+{
+  "uid": "lohnlab_zeit_app",
+  "type": "app",
+  "config": {
+    "name": "LohnLab Zeit",
+    "description": "Liest Firmen, Kontakte, Deals und Pipelines, damit LohnLab Zeit Kunden und Projekte zuordnen kann. Die App schreibt nichts nach HubSpot.",
+    "logo": "/app/app-logo.png",
+    "distribution": "private",
+    "auth": {
+      "type": "oauth",
+      "redirectUrls": [
+        "https://zeit.lohnlab.de/api/hubspot/callback",
+        "http://localhost:3000/api/hubspot/callback",
+        "http://localhost:3001/api/hubspot/callback",
+        "http://localhost:3002/api/hubspot/callback",
+        "http://localhost:3003/api/hubspot/callback",
+        "http://localhost:3004/api/hubspot/callback",
+        "http://localhost:3005/api/hubspot/callback",
+        "http://localhost:3006/api/hubspot/callback",
+        "http://localhost:3007/api/hubspot/callback",
+        "http://localhost:3008/api/hubspot/callback",
+        "http://localhost:3009/api/hubspot/callback",
+        "http://localhost:3010/api/hubspot/callback"
+      ],
+      "requiredScopes": [
+        "oauth",
+        "crm.objects.companies.read",
+        "crm.objects.contacts.read",
+        "crm.objects.deals.read",
+        "crm.schemas.deals.read",
+        "crm.schemas.companies.read",
+        "crm.schemas.contacts.read"
+      ],
+      "optionalScopes": [],
+      "conditionallyRequiredScopes": []
+    },
+    "permittedUrls": {
+      "fetch": ["https://api.hubapi.com"],
+      "iframe": [],
+      "img": []
+    },
+    "support": {
+      "documentationUrl": "https://zeit.lohnlab.de",
+      "supportUrl": "https://lohnlab.de"
+    }
+  }
+}

@@ -54,6 +54,11 @@
   min-width: 0;
 }
 
+.toolbarStack {
+  display: grid;
+  gap: var(--space-3);
+}
+
 .toolbarGroup {
   display: flex;
   align-items: center;

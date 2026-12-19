@@ -15,8 +15,7 @@ import type { ProjectListItem } from "@/server/lists";
 import { archiveProject } from "@/server/projects";
 import { Button } from "@/ui/Button";
 import { EmptyState } from "@/ui/EmptyState";
-import { HelpTextLink } from "@/app/help/HelpLink";
-import { IconAdd, IconArchive, IconChevronDown, IconEdit, IconOpenToAll, IconProjects, IconRestore, IconTime } from "@/ui/icons";
+import { IconAdd, IconArchive, IconChevronDown, IconEdit, IconOpenToAll, IconRestore, IconTime } from "@/ui/icons";
 import { Logo } from "@/ui/Logo";
 import { Select } from "@/ui/Select";
 import { Switch } from "@/ui/Switch";
@@ -27,7 +26,7 @@ import tableStyles from "@/ui/Table.module.css";
 import { HeadCell, SizedTable } from "@/ui/columns/SizedTable";
 import { useColumnSizing, type ColumnSpec } from "@/ui/columns/useColumnSizing";
 import { useCreate } from "../_create/CreateProvider";
-import { countText, LastEntry, onRowsKeyDown, PeopleStack, RowMenu, SearchField, SortHead, useStickyHead, useUrlState, type MenuItem, type SortDir } from "../_lists/parts";
+import { LastEntry, onRowsKeyDown, PeopleStack, RowMenu, SearchField, SortHead, useStickyHead, useUrlState, type MenuItem, type SortDir } from "../_lists/parts";
 import styles from "../_lists/lists.module.css";
 import { TYPE_LABELS } from "../_manage/shared";
 import { ProjectDialog } from "./ProjectDialog";
@@ -264,7 +263,7 @@ export function ProjectsScreen({
   }
 
   function menuFor(r: ProjectListRow): MenuItem[] {
-    const items: MenuItem[] = [{ kind: "link", label: "Öffnen", href: `/w/${slug}/projects/${r.id}`, icon: <IconProjects size={16} /> }];
+    const items: MenuItem[] = [];
     if (canCreate) items.push({ kind: "button", label: "Bearbeiten", icon: <IconEdit size={16} />, onSelect: () => setEditing({ row: r, key: Date.now() }) });
     if (!r.archived && (r.assigned || r.openToAll)) {
       items.push({ kind: "link", label: "Zeit erfassen", href: `/w/${slug}/time?new=1&project=${r.id}`, icon: <IconTime size={16} /> });
@@ -280,11 +279,8 @@ export function ProjectsScreen({
   }
 
   const monthTitle =
-    role === "member"
-      ? "Deine Stunden auf dem Projekt in diesem Monat."
-      : role === "manager"
-        ? "Gebuchte Stunden in diesem Monat; bei einem Retainer gegen das Monatskontingent; bei einem Festpreis- oder Stundenprojekt mit Budget, das du verwaltest, bisher gegen das Budget. Bei Projekten ohne deine Verwaltung nur deine eigenen Stunden in diesem Monat."
-        : "Gebuchte Stunden in diesem Monat; bei einem Retainer gegen das Monatskontingent; bei einem Festpreis- oder Stundenprojekt mit Stundenbudget bisher gegen das Budget.";
+    role === "member" ? "Deine Stunden in diesem Monat." : "Stunden in diesem Monat, bei Budget gegen das Kontingent.";
+  const workspaceEmpty = rows.length === 0;
 
   const renderRow = (r: ProjectListRow, first: boolean, inGroup = false) => (
       <tr
@@ -356,7 +352,7 @@ export function ProjectsScreen({
       <div className={styles.stickyHead} ref={headRef}>
         <div className={styles.headRow}>
           <h1 className={styles.title}>Projekte</h1>
-          {canCreate ? (
+          {canCreate && !workspaceEmpty ? (
             <div className={styles.headActions}>
               <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openProject({ clientId: view.client || undefined })} onPointerEnter={() => create?.preload()}>
                 Neues Projekt
@@ -364,63 +360,64 @@ export function ProjectsScreen({
             </div>
           ) : null}
         </div>
-        <div className={styles.toolbar} role="search" aria-label="Projekte finden">
-          <SearchField value={view.q} onChange={(q) => setView({ q })} label="Projekte nach Kunde oder Projektname suchen" placeholder="Kunden und Projekte suchen" />
-          <Tabs
-            aria-label="Projektstatus"
-            size="sm"
-            value={view.status}
-            onChange={(status) => setView({ status })}
-            items={STATUS.map((s) => ({ ...s, count: counts[s.value as keyof typeof counts] }))}
-          />
-          <div className={styles.toolbarGroup}>
-            <Select
-              size="sm"
-              aria-label="Typ"
-              className={styles.filter}
-              value={view.type}
-              onChange={(e) => setView({ type: e.target.value })}
-              options={[{ value: "", label: "Alle Typen" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
-            />
-            <Select
-              size="sm"
-              aria-label="Kunde"
-              className={styles.filterWide}
-              value={view.client}
-              onChange={(e) => setView({ client: e.target.value })}
-              options={[
-                { value: "", label: "Alle Kunden" },
-                ...activeClients.map((c) => ({ value: c.id, label: c.name })),
-                ...clients.filter((c) => c.archived && c.id === view.client).map((c) => ({ value: c.id, label: `${c.name} (inaktiv)` })),
-              ]}
-            />
-            {projectGroups.length ? (
+        {workspaceEmpty ? null : (
+          <div className={styles.toolbarStack}>
+            <div className={styles.toolbar} role="search" aria-label="Projekte finden">
+              <SearchField value={view.q} onChange={(q) => setView({ q })} label="Projekte suchen" placeholder="Suchen" />
+              <Tabs
+                aria-label="Projektstatus"
+                size="sm"
+                value={view.status}
+                onChange={(status) => setView({ status })}
+                items={STATUS.map((s) => ({ ...s, count: counts[s.value as keyof typeof counts] }))}
+              />
+              <div className={styles.toolbarEnd}>
+                {canManageGroups ? (
+                  <IconButton size="sm" variant="secondary" label="Projektgruppen" icon={<IconGroups size={16} />} onClick={() => setManagingGroups(Date.now())} />
+                ) : null}
+              </div>
+            </div>
+            <div className={styles.toolbar}>
               <Select
                 size="sm"
-                aria-label="Project group"
+                aria-label="Typ"
                 className={styles.filter}
-                value={view.pgroup}
-                onChange={(e) => setView({ pgroup: e.target.value })}
+                value={view.type}
+                onChange={(e) => setView({ type: e.target.value })}
+                options={[{ value: "", label: "Alle Typen" }, ...Object.entries(TYPE_LABELS).map(([value, label]) => ({ value, label }))]}
+              />
+              <Select
+                size="sm"
+                aria-label="Kunde"
+                className={styles.filterWide}
+                value={view.client}
+                onChange={(e) => setView({ client: e.target.value })}
                 options={[
-                  { value: "", label: "Alle Gruppen" },
-                  ...projectGroups.filter((g) => !g.archived || g.id === view.pgroup).map((g) => ({ value: g.id, label: g.name })),
+                  { value: "", label: "Alle Kunden" },
+                  ...activeClients.map((c) => ({ value: c.id, label: c.name })),
+                  ...clients.filter((c) => c.archived && c.id === view.client).map((c) => ({ value: c.id, label: `${c.name} (inaktiv)` })),
                 ]}
               />
-            ) : null}
-            <Switch checked={view.mine === "1"} text="Meine Projekte" label="Nur Projekte, an denen ich beteiligt bin" onChange={(v) => setView({ mine: v ? "1" : "0" })} />
-            <span className={styles.hideOnPhone}>
-              <Switch checked={grouped} text="Nach Kunde gruppieren" label="Nach Kunde gruppieren" onChange={(v) => setView({ byclient: v ? "1" : "0" })} />
-            </span>
+              {projectGroups.length ? (
+                <Select
+                  size="sm"
+                  aria-label="Projektgruppe"
+                  className={styles.filter}
+                  value={view.pgroup}
+                  onChange={(e) => setView({ pgroup: e.target.value })}
+                  options={[
+                    { value: "", label: "Alle Gruppen" },
+                    ...projectGroups.filter((g) => !g.archived || g.id === view.pgroup).map((g) => ({ value: g.id, label: g.name })),
+                  ]}
+                />
+              ) : null}
+              <Switch checked={view.mine === "1"} text="Meine" label="Nur Projekte, an denen ich beteiligt bin" onChange={(v) => setView({ mine: v ? "1" : "0" })} />
+              <span className={styles.hideOnPhone}>
+                <Switch checked={grouped} text="Nach Kunde" label="Nach Kunde gruppieren" onChange={(v) => setView({ byclient: v ? "1" : "0" })} />
+              </span>
+            </div>
           </div>
-          <div className={styles.toolbarEnd}>
-            <span className={styles.count} aria-live="polite">
-              {countText(shown.length, "Projekt", "Projekte")}
-            </span>
-            {canManageGroups ? (
-              <IconButton size="sm" variant="secondary" label="Projektgruppen" icon={<IconGroups size={16} />} onClick={() => setManagingGroups(Date.now())} />
-            ) : null}
-          </div>
-        </div>
+        )}
       </div>
 
       {shown.length > 0 ? (
@@ -476,27 +473,22 @@ export function ProjectsScreen({
             </tbody>
           )}
         </SizedTable>
-      ) : rows.length === 0 ? (
+      ) : workspaceEmpty ? (
         <EmptyState
-          title="Keine Projekte"
-          description={canCreate ? "Leg für einen Kunden ein Projekt an, damit Zeiten darauf gebucht werden können." : "Projekte erscheinen hier, sobald dich ein Manager einem Projekt zuordnet."}
+          title="Noch keine Projekte"
+          description={canCreate ? "Lege das erste Projekt an." : "Projekte erscheinen hier, sobald du zugeordnet bist."}
           action={
             canCreate ? (
-              <Button variant="primary" size="sm" onClick={() => create?.openProject()}>
+              <Button variant="primary" icon={<IconAdd />} onClick={() => create?.openProject()}>
                 Neues Projekt
               </Button>
             ) : undefined
           }
-          footnote={canCreate ? <HelpTextLink topic="setUp" /> : undefined}
         />
       ) : (
         <EmptyState
-          title="Keine passenden Projekte"
-          description={
-            view.q
-              ? `Kein ${view.status === "all" ? "" : `${view.status === "active" ? "aktives " : view.status === "archived" ? "archiviertes " : ""}`}Projekt passt zu „${view.q}“${view.mine === "1" ? " unter deinen Projekten" : ""}.`
-              : "Kein Projekt passt zu diesen Filtern."
-          }
+          title="Keine Treffer"
+          description={view.q ? `Nichts passt zu „${view.q}“.` : "Nichts passt zu diesen Filtern."}
           action={
             <Button variant="secondary" size="sm" onClick={() => setView({ q: "", type: "", client: "", pgroup: "", mine: "0", status: "all" })}>
               Filter zurücksetzen

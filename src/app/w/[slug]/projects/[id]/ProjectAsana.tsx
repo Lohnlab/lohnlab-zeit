@@ -42,7 +42,7 @@ export function AsanaLinksRow({ slug, projectId, data }: { slug: string; project
       <div className={styles.row}>
         <dt>Asana</dt>
         <dd className={styles.rowBody}>
-          <span className={styles.quiet}>Ask an owner or admin to link an Asana project.</span>
+          <span className={styles.quiet}>Ein Inhaber oder Administrator kann ein Asana-Projekt verknüpfen.</span>
         </dd>
       </div>
     );
@@ -52,7 +52,7 @@ export function AsanaLinksRow({ slug, projectId, data }: { slug: string; project
       <dt>Asana</dt>
       <dd className={styles.rowBody}>
         {data.links.length === 0 ? (
-          <span className={styles.quiet}>{data.connected ? "No Asana project linked." : "Asana is not connected."}</span>
+          <span className={styles.quiet}>{data.connected ? "Kein Asana-Projekt verknüpft." : "Asana ist nicht verbunden."}</span>
         ) : (
           <ul className={styles.boards}>
             {data.links.map((l) => (
@@ -64,12 +64,12 @@ export function AsanaLinksRow({ slug, projectId, data }: { slug: string; project
                 {data.canEdit ? (
                   <IconButton
                     size="sm"
-                    label={`Unlink ${l.name}`}
+                    label={`${l.name} lösen`}
                     icon={<IconUnlink />}
                     disabled={pending}
                     onClick={() =>
                       run(() => unlinkAsanaProject(slug, projectId, l.asanaProjectGid), {
-                        success: "Link removed.",
+                        success: "Verknüpfung entfernt.",
                         onOk: () => router.refresh(),
                       })
                     }
@@ -81,10 +81,10 @@ export function AsanaLinksRow({ slug, projectId, data }: { slug: string; project
         )}
         {data.canEdit ? (
           data.connected ? (
-            <IconButton size="sm" label="Link an Asana project" icon={<IconLink />} onClick={() => setOpen(true)} />
+            <IconButton size="sm" label="Asana-Projekt verknüpfen" icon={<IconLink />} onClick={() => setOpen(true)} />
           ) : (
             <Link href={`/w/${slug}/settings/integrations`} className={styles.boardLink}>
-              Connect Asana
+              Asana verbinden
             </Link>
           )
         ) : null}
@@ -109,7 +109,7 @@ function LinkDialog({ slug, projectId, linked, onClose }: { slug: string; projec
         if (r.ok) setProjects(r.projects);
         else setError(r.error);
       },
-      () => live && setError("Could not reach the server. Try again."),
+      () => live && setError("Der Server war nicht erreichbar. Bitte erneut versuchen."),
     );
     return () => {
       live = false;
@@ -120,36 +120,36 @@ function LinkDialog({ slug, projectId, linked, onClose }: { slug: string; projec
     [projects, linked],
   );
   return (
-    <Dialog open onClose={onClose} title="Link an Asana project" description="Its open tasks become choices on entries for this project." width="sm">
+    <Dialog open onClose={onClose} title="Asana-Projekt verknüpfen" width="sm">
       <form
         className={styles.form}
         onSubmit={(e) => {
           e.preventDefault();
-          if (!value) return setError("Choose an Asana project.");
+          if (!value) return setError("Wähle ein Asana-Projekt.");
           run(() => linkAsanaProjects(slug, projectId, [value]), {
-            success: "Asana project linked.",
+            success: "Asana-Projekt verknüpft.",
             onOk: () => (onClose(), router.refresh()),
             onError: setError,
           });
         }}
       >
-        <Field label="Asana project">
+        <Field label="Asana-Projekt">
           <Combobox
             options={options}
             value={value}
             onChange={setValue}
-            placeholder={projects ? "Search Asana projects" : "Reading Asana projects"}
+            placeholder={projects ? "Asana-Projekte suchen" : "Asana-Projekte werden geladen"}
             disabled={!projects}
-            emptyText="No Asana project matches."
+            emptyText="Kein Asana-Projekt passt."
           />
         </Field>
         <FormError error={error} />
         <div className={styles.footer}>
           <Button variant="secondary" onClick={onClose}>
-            Cancel
+            Abbrechen
           </Button>
           <Button type="submit" variant="primary" loading={pending} disabled={!value}>
-            Link project
+            Verknüpfen
           </Button>
         </div>
       </form>
@@ -183,22 +183,22 @@ export function AsanaTaskHoursSection({
       <div className={styles.hoursHead}>
         <h2 className={styles.hoursTitle} id="hours-by-asana-task">
           <AsanaMark size={14} />
-          {seesAll ? "Hours by Asana task" : "Your hours by Asana task"}, {monthLabel}
+          {seesAll ? "Stunden nach Asana-Aufgabe" : "Deine Stunden nach Asana-Aufgabe"}, {monthLabel}
         </h2>
         <span className={styles.hoursTotal}>{formatHours(total)} h</span>
-        {over > 0 ? <span className={styles.overCount}>{over === 1 ? "1 task over its estimate" : `${over} tasks over their estimates`}</span> : null}
+        {over > 0 ? <span className={styles.overCount}>{over === 1 ? "1 Aufgabe über der Schätzung" : `${over} Aufgaben über der Schätzung`}</span> : null}
       </div>
       <table className={styles.table}>
         <thead>
           <tr>
-            <th>Task</th>
-            <th className={styles.num}>This month</th>
+            <th>Aufgabe</th>
+            <th className={styles.num}>Dieser Monat</th>
             {hasEstimates ? (
               <>
-                <th className={styles.num}>Logged</th>
-                <th className={styles.num}>Estimate</th>
+                <th className={styles.num}>Erfasst</th>
+                <th className={styles.num}>Schätzung</th>
                 <th className={styles.barCol}>
-                  <span className="visually-hidden">Logged against estimate</span>
+                  <span className="visually-hidden">Erfasst gegen Schätzung</span>
                 </th>
               </>
             ) : null}
@@ -214,8 +214,8 @@ export function AsanaTaskHoursSection({
                   <span className={styles.taskName} title={r.name}>
                     {r.name}
                   </span>
-                  <Tooltip label="Open in Asana">
-                    <a href={taskUrl(r.gid)} target="_blank" rel="noopener noreferrer" className={styles.external} aria-label={`Open ${r.name} in Asana`}>
+                  <Tooltip label="In Asana öffnen">
+                    <a href={taskUrl(r.gid)} target="_blank" rel="noopener noreferrer" className={styles.external} aria-label={`${r.name} in Asana öffnen`}>
                       <IconOpenExternal />
                     </a>
                   </Tooltip>
@@ -237,7 +237,6 @@ export function AsanaTaskHoursSection({
           })}
         </tbody>
       </table>
-      {hasEstimates ? <p className={styles.note}>Logged and Estimate count every month of the task on this project; the bar marks the estimate with a line.</p> : null}
     </section>
   );
 }
@@ -248,10 +247,10 @@ function EstimateBar({ logged, estimate, scale, over }: { logged: number; estima
   const x = (m: number) => Math.round((m / scale) * W * 10) / 10;
   const within = Math.min(logged, estimate);
   const diff = logged - estimate;
-  const label = over ? `${formatHours(diff)} h over` : `${formatHours(-diff)} h left`;
+  const label = over ? `${formatHours(diff)} darüber` : `${formatHours(-diff)} übrig`;
   return (
     <span className={styles.barWrap}>
-      <svg width={W} height={12} viewBox={`0 0 ${W} 12`} role="img" aria-label={`${formatHours(logged)} of ${formatHours(estimate)} hours, ${label}`}>
+        <svg width={W} height={12} viewBox={`0 0 ${W} 12`} role="img" aria-label={`${formatHours(logged)} von ${formatHours(estimate)} Stunden, ${label}`}>
         <rect x={0} y={3} width={W} height={6} rx={3} className={styles.track} />
         {within > 0 ? <rect x={0} y={3} width={Math.max(2, x(within))} height={6} rx={3} className={styles.logged} /> : null}
         {over ? <rect x={x(estimate) + 2} y={3} width={Math.max(2, x(logged) - x(estimate) - 2)} height={6} rx={3} className={styles.over} /> : null}

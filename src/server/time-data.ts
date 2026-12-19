@@ -59,6 +59,7 @@ type ProjectRow = {
   created_at: string;
   name: string;
   type: string;
+  client_id: string;
   open_to_all: boolean;
   archived_at: string | null;
   client: { name: string; archived_at: string | null; logo_path: string | null; parent_id: string | null } | null;
@@ -106,7 +107,7 @@ export async function loadPicker(
     supabase
       .from("projects")
       .select(
-        "id, name, type, created_at, open_to_all, archived_at, client:clients!inner(name, archived_at, logo_path, parent_id), project_tasks(billable, task:tasks!inner(id, name, archived_at, description, task_group, group_id, sort_order, billable_default, group:task_groups!tasks_group_fkey(sort_order))), project_members(member_id, is_manager), project_task_group_hides(group_id)",
+        "id, name, type, created_at, open_to_all, archived_at, client_id, client:clients!inner(name, archived_at, logo_path, parent_id), project_tasks(billable, task:tasks!inner(id, name, archived_at, description, task_group, group_id, sort_order, billable_default, group:task_groups!tasks_group_fkey(sort_order))), project_members(member_id, is_manager), project_task_group_hides(group_id)",
       )
       .eq("workspace_id", workspaceId)
       .returns<ProjectRow[]>(),
@@ -207,6 +208,20 @@ export async function loadPicker(
     });
   }
   projects.sort((a, b) => a.clientName.localeCompare(b.clientName) || a.name.localeCompare(b.name));
+  try {
+    const { hubspotSearchByProject } = await import("./hubspot/query");
+    const aliases = await hubspotSearchByProject(
+      supabase,
+      workspaceId,
+      projects.map((p) => ({ id: p.id, clientId: rows.find((r) => r.id === p.id)?.client_id ?? "" })),
+    );
+    for (const p of projects) {
+      const text = aliases.get(p.id);
+      if (text) p.hubspotSearch = text;
+    }
+  } catch {
+    // HubSpot tables are absent until migration 0075. The picker still works without them.
+  }
   return { projects, labels };
 }
 

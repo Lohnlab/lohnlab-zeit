@@ -6,7 +6,7 @@ import {
   stopTimer,
   todayInTimezone,
 } from "./api.js";
-import { findRule, hostnameFromUrl, loadSettings, saveSettings } from "./storage.js";
+import { DEFAULT_APP_URL, findRule, hostnameFromUrl, loadSettings, saveSettings } from "./storage.js";
 
 /** @type {Awaited<ReturnType<typeof fetchProjects>>} */
 let projects = [];
@@ -33,8 +33,13 @@ const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const el = {
   error: $("error"),
   subtitle: $("subtitle"),
+  login: $("view-login"),
   main: $("view-main"),
   settings: $("view-settings"),
+  btnLogin: $("btn-login"),
+  btnLoginFallback: $("btn-login-fallback"),
+  btnLoginSettings: $("btn-login-settings"),
+  manualFallback: /** @type {HTMLDetailsElement} */ ($("manual-fallback")),
   statusBar: $("status-bar"),
   statusText: $("status-text"),
   btnToggleTracking: /** @type {HTMLButtonElement} */ ($("btn-toggle-tracking")),
@@ -82,9 +87,33 @@ function showError(msg) {
   el.error.classList.remove("hidden");
 }
 
+function showView(name) {
+  el.login.classList.toggle("hidden", name !== "login");
+  el.main.classList.toggle("hidden", name !== "main");
+  el.settings.classList.toggle("hidden", name !== "settings");
+}
+
 function showSettings(on) {
-  el.main.classList.toggle("hidden", on);
-  el.settings.classList.toggle("hidden", !on);
+  showView(on ? "settings" : "main");
+}
+
+function appBase(settings) {
+  return (settings.baseUrl || DEFAULT_APP_URL).replace(/\/$/, "");
+}
+
+async function openConnect() {
+  const settings = await loadSettings();
+  let base = appBase(settings);
+  try {
+    const tab = await chrome.runtime.sendMessage({ type: "getActiveTab" });
+    const u = new URL(tab?.url || "");
+    const local = u.hostname === "localhost" || u.hostname === "127.0.0.1";
+    const known = u.hostname === "zeit.lohnlab.de" || u.hostname.endsWith(".lohnlab.de") || u.hostname.endsWith(".onrender.com");
+    if ((u.protocol === "http:" || u.protocol === "https:") && (local || known)) base = u.origin;
+  } catch {
+    /* keep stored or default URL */
+  }
+  await chrome.tabs.create({ url: `${base}/chrome-erweiterung/verbinden` });
 }
 
 function formatElapsed(iso) {
@@ -253,12 +282,12 @@ async function loadTabContext() {
 async function bootstrap() {
   showError("");
   const settings = await loadSettings();
-  if (!settings.baseUrl || !settings.token || !settings.accountId) {
-    showSettings(true);
+  if (!settings.token || !settings.accountId) {
+    showView("login");
     fillSettingsForm(settings);
-    showError("Verbindung einrichten: App-URL, Konto-ID und Token.");
     return;
   }
+  showView("main");
 
   try {
     const me = await fetchMe();
@@ -279,7 +308,7 @@ async function bootstrap() {
     chrome.runtime.sendMessage({ type: "refreshBadge" });
   } catch (e) {
     showError(e instanceof Error ? e.message : String(e));
-    showSettings(true);
+    showView("login");
     fillSettingsForm(settings);
   }
 }
@@ -327,7 +356,7 @@ function ianaFromHarvestTimezone(railsName) {
 }
 
 function fillSettingsForm(settings) {
-  el.baseUrl.value = settings.baseUrl || "";
+  el.baseUrl.value = settings.baseUrl || DEFAULT_APP_URL;
   el.accountId.value = settings.accountId || "";
   el.workspaceSlug.value = settings.workspaceSlug || "";
   el.token.value = settings.token || "";
@@ -372,6 +401,21 @@ el.project.addEventListener("change", () => {
   fillTasks(id);
 });
 
+el.btnLogin.addEventListener("click", () => {
+  void openConnect();
+});
+
+el.btnLoginSettings.addEventListener("click", () => {
+  void openConnect();
+});
+
+el.btnLoginFallback.addEventListener("click", async () => {
+  fillSettingsForm(await loadSettings());
+  el.manualFallback.open = true;
+  showSettings(true);
+  showError("");
+});
+
 el.btnSettings.addEventListener("click", async () => {
   fillSettingsForm(await loadSettings());
   showSettings(true);
@@ -379,19 +423,19 @@ el.btnSettings.addEventListener("click", async () => {
 });
 
 el.btnBack.addEventListener("click", () => {
-  showSettings(false);
   void bootstrap();
 });
 
 el.btnSaveSettings.addEventListener("click", async () => {
   showError("");
-  const baseUrl = el.baseUrl.value.trim().replace(/\/$/, "");
-  const accountId = el.accountId.value.trim();
-  const workspaceSlug = el.workspaceSlug.value.trim();
-  const token = el.token.value.trim();
+  const current = await loadSettings();
+  const baseUrl = el.baseUrl.value.trim().replace(/\/$/, "") || DEFAULT_APP_URL;
+  const accountId = el.accountId.value.trim() || current.accountId;
+  const workspaceSlug = el.workspaceSlug.value.trim() || current.workspaceSlug || "";
+  const token = el.token.value.trim() || current.token;
   const idleMinutes = Math.min(60, Math.max(1, Number(el.idleMinutes.value) || 5));
-  if (!baseUrl || !accountId || !token) {
-    showError("App-URL, Konto-ID und Token sind Pflicht.");
+  if (el.manualFallback.open && (!baseUrl || !accountId || !token)) {
+    showError("Für die manuelle Anmeldung sind App-URL, Konto-ID und Token Pflicht.");
     return;
   }
   await saveSettings({ baseUrl, accountId, workspaceSlug, token, idleMinutes });
@@ -508,6 +552,11 @@ el.btnSaveRule.addEventListener("click", async () => {
   await saveSettings({ rules });
   el.ctxHint.textContent = `Regel: ${p?.name || projectId}`;
   el.ctxHint.classList.remove("hidden");
+});
+
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area !== "local") return;
+  if (changes.token || changes.accountId) void bootstrap();
 });
 
 void (async () => {

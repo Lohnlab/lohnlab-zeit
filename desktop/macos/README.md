@@ -39,7 +39,7 @@ Oder in Xcode: `LohnLabZeitActivity.xcodeproj` öffnen, Scheme **LohnLabZeitActi
 
 Normale Nutzer laden eine **notarised DMG** (kein Mac App Store):
 
-1. In der Web-App auf **Mac-App** klicken, oder die DMG von den [GitHub Releases](https://github.com/Lohnlab/lohnlab-zeit/releases) laden (`LohnLab-Zeit-x.y.z.dmg`). Die Web-Adresse `/download/macos` leitet auf die aktuelle Datei.
+1. In der Web-App auf **Mac-App** klicken. Die Seite `/mac-app` erklärt die Nutzung. Der Button **Herunterladen** dort öffnet `/download/macos`, und diese Adresse leitet auf die aktuelle Datei. Die DMG liegt auch bei den [GitHub Releases](https://github.com/Lohnlab/lohnlab-zeit/releases) (`LohnLab-Zeit-x.y.z.dmg`).
 2. DMG öffnen, **LohnLab Zeit** nach **Programme** ziehen.
 3. App starten und mit Microsoft oder E-Mail und Passwort anmelden.
 4. Bedienungshilfen freigeben (siehe oben).

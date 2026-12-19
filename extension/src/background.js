@@ -1,5 +1,5 @@
 import { refreshBadge } from "./badge.js";
-import { loadSettings } from "./storage.js";
+import { loadSettings, saveSettings } from "./storage.js";
 import { flushQueue } from "./sync.js";
 import { evaluateState, heartbeat } from "./tracker.js";
 import { withActivity } from "./session.js";
@@ -88,6 +88,22 @@ chrome.runtime.onMessage.addListener((msg, _sender, sendResponse) => {
   }
   if (msg?.type === "getActivity") {
     void evaluateState().then((s) => sendResponse({ ok: true, activity: s }));
+    return true;
+  }
+  if (msg?.type === "saveConnection") {
+    const baseUrl = typeof msg.baseUrl === "string" ? msg.baseUrl.replace(/\/$/, "") : "";
+    const token = typeof msg.token === "string" ? msg.token : "";
+    const accountId = typeof msg.accountId === "string" ? msg.accountId : "";
+    const workspaceSlug = typeof msg.workspaceSlug === "string" ? msg.workspaceSlug : "";
+    if (!baseUrl || !token || !accountId) {
+      sendResponse({ ok: false, error: "incomplete" });
+      return false;
+    }
+    void saveSettings({ baseUrl, token, accountId, workspaceSlug })
+      .then(() => evaluateState())
+      .then(() => refreshBadge())
+      .then(() => sendResponse({ ok: true }))
+      .catch((e) => sendResponse({ ok: false, error: String(e) }));
     return true;
   }
   return false;

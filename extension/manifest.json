@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "LohnLab Zeit",
   "description": "Timer und automatische Browser-Erfassung für LohnLab Zeit: aktiver Tab, Idle, Sync und Review in der App.",
-  "version": "0.2.0",
+  "version": "0.3.2",
   "default_locale": "de",
   "icons": {
     "16": "icons/icon-16.png",

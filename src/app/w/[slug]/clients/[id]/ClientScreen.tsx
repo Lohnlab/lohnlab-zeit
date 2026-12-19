@@ -14,10 +14,29 @@ import { IconAdd, IconBack, IconDelete, IconEdit } from "@/ui/icons";
 import { IconButton } from "@/ui/IconButton";
 import { Logo } from "@/ui/Logo";
 import { TYPE_LABELS, FormError, useRun } from "../../_manage/shared";
-import { estimateStateLabel, invoiceStateLabel, StateTag } from "../../_documents/parts";
+import { estimateStateLabel, invoiceStateLabel, StateTag, type StateTone } from "../../_documents/parts";
 import parts from "../../_documents/parts.module.css";
 import styles from "./client.module.css";
 import type { EstimateBrief, InvoiceBrief } from "./page";
+
+const INVOICE_STATE: Record<string, string> = {
+  Draft: "Entwurf",
+  Paid: "Bezahlt",
+  "Written off": "Abgeschrieben",
+  Overdue: "Überfällig",
+  Sent: "Gesendet",
+};
+
+const ESTIMATE_STATE: Record<string, string> = {
+  Draft: "Entwurf",
+  Accepted: "Angenommen",
+  Declined: "Abgelehnt",
+  Sent: "Gesendet",
+};
+
+function germanTag(tag: { label: string; tone: StateTone }, map: Record<string, string>) {
+  return { ...tag, label: map[tag.label] ?? tag.label };
+}
 
 export function ClientScreen({
   slug,
@@ -29,9 +48,11 @@ export function ClientScreen({
   estimates,
   showInvoices,
   showEstimates,
+  hubspot = null,
 }: {
   slug: string;
   client: { id: string; name: string; website: string | null; logoUrl: string | null; archived: boolean };
+  hubspot?: { name: string; url: string | null } | null;
   projects: { id: string; name: string; type: string; archived: boolean }[];
   contacts: ClientContact[];
   canEdit: boolean;
@@ -44,26 +65,32 @@ export function ClientScreen({
   const { run } = useRun();
   const today = new Date().toISOString().slice(0, 10);
   const active = projects.filter((p) => !p.archived);
+  const contactsEmpty = contacts.length === 0;
   return (
     <div className={parts.page}>
       <div className={parts.head}>
         <div className={parts.titleRow}>
-          <Link href={`/w/${slug}/clients`} className={parts.backLink} aria-label="Clients">
+          <Link href={`/w/${slug}/clients`} className={parts.backLink} aria-label="Kunden">
             <IconBack />
           </Link>
           <Logo name={client.name} src={client.logoUrl} colorKey={client.id} size={24} />
           <h1 className={parts.title}>{client.name}</h1>
-          {client.archived ? <StateTag label="Inactive" tone="neutral" /> : null}
+          {client.archived ? <StateTag label="Inaktiv" tone="neutral" /> : null}
         </div>
         {client.website ? <span className={styles.website}>{client.website}</span> : null}
+        {hubspot?.url ? (
+          <a href={hubspot.url} target="_blank" rel="noreferrer" className={styles.website}>
+            In HubSpot öffnen
+          </a>
+        ) : null}
       </div>
 
       <section className={styles.card}>
         <div className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>Contacts</h2>
-          {canEdit ? (
+          <h2 className={styles.cardTitle}>Kontakte</h2>
+          {canEdit && !contactsEmpty ? (
             <Button size="sm" icon={<IconAdd />} onClick={() => setEditing("new")}>
-              Add contact
+              Kontakt hinzufügen
             </Button>
           ) : null}
         </div>
@@ -77,21 +104,31 @@ export function ClientScreen({
                 <span className={styles.secondary}>{c.phone}</span>
                 {canEdit ? (
                   <span className={styles.rowActions}>
-                    <IconButton size="sm" variant="quiet" label={`Edit ${c.name || c.email}`} icon={<IconEdit />} onClick={() => setEditing(c)} />
-                    <IconButton size="sm" variant="quiet" label={`Delete ${c.name || c.email}`} icon={<IconDelete />} onClick={() => run(() => deleteClientContact(slug, c.id), { success: "Contact deleted." })} />
+                    <IconButton size="sm" variant="quiet" label={`${c.name || c.email} bearbeiten`} icon={<IconEdit />} onClick={() => setEditing(c)} />
+                    <IconButton size="sm" variant="quiet" label={`${c.name || c.email} löschen`} icon={<IconDelete />} onClick={() => run(() => deleteClientContact(slug, c.id), { success: "Kontakt gelöscht." })} />
                   </span>
                 ) : null}
               </li>
             ))}
           </ul>
         ) : (
-          <EmptyState title="No contacts" description="People at this client: name, email address, title and phone." />
+          <EmptyState
+            title="Noch keine Kontakte"
+            description="Lege den ersten Kontakt an."
+            action={
+              canEdit ? (
+                <Button variant="primary" icon={<IconAdd />} onClick={() => setEditing("new")}>
+                  Kontakt hinzufügen
+                </Button>
+              ) : undefined
+            }
+          />
         )}
       </section>
 
       <section className={styles.card}>
         <div className={styles.cardHead}>
-          <h2 className={styles.cardTitle}>Projects</h2>
+          <h2 className={styles.cardTitle}>Projekte</h2>
         </div>
         {active.length ? (
           <ul className={styles.rows}>
@@ -105,17 +142,17 @@ export function ClientScreen({
             ))}
           </ul>
         ) : (
-          <p className={styles.secondary}>No active projects.</p>
+          <p className={styles.secondary}>Keine aktiven Projekte.</p>
         )}
       </section>
 
       {showInvoices ? (
         <section className={styles.card}>
           <div className={styles.cardHead}>
-            <h2 className={styles.cardTitle}>Invoices</h2>
+            <h2 className={styles.cardTitle}>Rechnungen</h2>
             {canEdit ? (
               <Link href={`/w/${slug}/invoices/new?client=${client.id}`} className={styles.link}>
-                New invoice
+                Neue Rechnung
               </Link>
             ) : null}
           </div>
@@ -127,13 +164,13 @@ export function ClientScreen({
                     {i.number}
                   </Link>
                   <span className={styles.secondary}>{longDate(i.issue_date)}</span>
-                  <StateTag {...invoiceStateLabel(i.state, i.due_date, today)} />
+                  <StateTag {...germanTag(invoiceStateLabel(i.state, i.due_date, today), INVOICE_STATE)} />
                   <span className={styles.amount}>{formatCurrency(i.total_cents, i.currency)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={styles.secondary}>No invoices.</p>
+            <p className={styles.secondary}>Keine Rechnungen.</p>
           )}
         </section>
       ) : null}
@@ -141,7 +178,7 @@ export function ClientScreen({
       {showEstimates ? (
         <section className={styles.card}>
           <div className={styles.cardHead}>
-            <h2 className={styles.cardTitle}>Estimates</h2>
+            <h2 className={styles.cardTitle}>Angebote</h2>
           </div>
           {estimates.length ? (
             <ul className={styles.rows}>
@@ -151,13 +188,13 @@ export function ClientScreen({
                     {e.number}
                   </Link>
                   <span className={styles.secondary}>{longDate(e.issue_date)}</span>
-                  <StateTag {...estimateStateLabel(e.state)} />
+                  <StateTag {...germanTag(estimateStateLabel(e.state), ESTIMATE_STATE)} />
                   <span className={styles.amount}>{formatCurrency(e.total_cents, e.currency)}</span>
                 </li>
               ))}
             </ul>
           ) : (
-            <p className={styles.secondary}>No estimates.</p>
+            <p className={styles.secondary}>Keine Angebote.</p>
           )}
         </section>
       ) : null}
@@ -176,17 +213,21 @@ function ContactDialog({ slug, clientId, contact, onClose }: { slug: string; cli
   const { run, pending } = useRun();
   const submit = () => {
     setError(null);
-    run(() => saveClientContact(slug, { id: contact?.id, clientId, name, email, title, phone }), { success: contact ? "Contact saved." : "Contact added.", onOk: onClose, onError: setError });
+    run(() => saveClientContact(slug, { id: contact?.id, clientId, name, email, title, phone }), { success: contact ? "Kontakt gespeichert." : "Kontakt hinzugefügt.", onOk: onClose, onError: setError });
   };
   return (
     <Dialog
       open
       onClose={onClose}
-      title={contact ? "Edit contact" : "Add contact"}
+      title={contact ? "Kontakt bearbeiten" : "Kontakt hinzufügen"}
       footer={
         <>
-          <Button variant="quiet" onClick={onClose}>Cancel</Button>
-          <Button variant="primary" loading={pending} onClick={submit}>{contact ? "Save contact" : "Add contact"}</Button>
+          <Button variant="secondary" onClick={onClose}>
+            Abbrechen
+          </Button>
+          <Button variant="primary" loading={pending} onClick={submit}>
+            {contact ? "Sichern" : "Hinzufügen"}
+          </Button>
         </>
       }
     >
@@ -194,13 +235,13 @@ function ContactDialog({ slug, clientId, contact, onClose }: { slug: string; cli
         <Field label="Name">
           <Input value={name} onChange={(e) => setName(e.target.value)} maxLength={200} autoFocus />
         </Field>
-        <Field label="Email">
+        <Field label="E-Mail">
           <Input type="email" value={email} onChange={(e) => setEmail(e.target.value)} maxLength={254} required />
         </Field>
-        <Field label="Title" hint="Optional, such as Marketing director.">
+        <Field label="Funktion">
           <Input value={title} onChange={(e) => setTitle(e.target.value)} maxLength={200} />
         </Field>
-        <Field label="Phone" hint="Optional.">
+        <Field label="Telefon">
           <Input value={phone} onChange={(e) => setPhone(e.target.value)} maxLength={50} inputMode="tel" />
         </Field>
         <FormError error={error} />

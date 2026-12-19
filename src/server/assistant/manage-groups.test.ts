@@ -170,7 +170,7 @@ describe("group tools by role", () => {
     expect(names("manager")).toEqual(expect.arrayContaining(["propose_project_team", "propose_project_group"]));
     expect(names("manager")).not.toContain("propose_team");
     expect(names("manager")).not.toContain("propose_client_parent");
-    expect(names("member")).toEqual(["list_workspace"]);
+    expect(names("member")).toEqual(["list_workspace", "search_hubspot"]);
     expect(MANAGE_PROPOSAL_TOOLS).toEqual(expect.arrayContaining(["propose_team", "propose_project_team", "propose_project_group", "propose_client_parent"]));
   });
 

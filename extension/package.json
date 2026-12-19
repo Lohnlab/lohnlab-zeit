@@ -1,7 +1,7 @@
 {
   "name": "lohnlab-zeit-extension",
   "private": true,
-  "version": "0.1.0",
+  "version": "0.3.2",
   "description": "Chrome extension for LohnLab Zeit",
   "type": "module"
 }

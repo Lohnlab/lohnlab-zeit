@@ -22,6 +22,7 @@ export const PROJECT_TYPES = ["retainer", "fixed_fee", "hourly", "internal", "ti
 export const proposeClientInput = z.object({
   name: z.string().min(1).max(200).describe("The new client's name, as the person wrote it."),
   website: z.string().max(200).optional().describe("The client's website domain, like example.com, only when the person gave one."),
+  hubspotCompanyId: z.string().regex(/^[0-9]{1,20}$/).optional().describe("HubSpot company id from search_hubspot, when the client comes from HubSpot."),
 });
 
 const terms = z.object({
@@ -42,6 +43,8 @@ export const proposeProjectInput = z.object({
   client: clientRef.optional().describe("An existing client. Leave out when newClient is given."),
   newClient: proposeClientInput.optional().describe("A client to create with the project, when no existing client matches."),
   name: z.string().min(1).max(200).optional().describe('The project name. Leave out to use the type, such as "Retainer".'),
+  hubspotDealId: z.string().regex(/^[0-9]{1,20}$/).optional().describe("HubSpot deal id from search_hubspot, when the project comes from that deal."),
+  hubspotCompanyId: z.string().regex(/^[0-9]{1,20}$/).optional().describe("HubSpot company id when a new client comes from HubSpot."),
   type: z.enum(PROJECT_TYPES),
   terms: terms.optional().describe("Retainer only: all three of hours, fee and start month."),
   fee: money.optional().describe("Fixed fee: the total fee. Hourly: the cap, the most the client pays. Fixed fee and hourly only, and only when the person gave one."),

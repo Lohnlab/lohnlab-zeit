@@ -1,5 +1,6 @@
 import "server-only";
 import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import { refresh } from "next/cache";
 import { requireMember, type Membership, type Role } from "@/lib/session";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -29,6 +30,19 @@ export async function context(slug: string, min: Role = "member"): Promise<{ ok:
 
 export function fail(error: string): { ok: false; error: string } {
   return { ok: false, error };
+}
+
+/**
+ * Refreshes the page after a write. MCP and other callers outside a Server Action still finish
+ * the write: Next throws there, and that throw must not skip the rest of the action.
+ */
+export function refreshSoon(): void {
+  try {
+    refresh();
+  } catch (error) {
+    if (error instanceof Error && /refresh can only be called from within a Server Action/.test(error.message)) return;
+    throw error;
+  }
 }
 
 /** A plain-language message for a database error. */
