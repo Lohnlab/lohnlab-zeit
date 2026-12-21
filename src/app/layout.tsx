@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Host_Grotesk, Inter } from "next/font/google";
 import Script from "next/script";
-import { brand } from "@/brand/config";
+import { brand, DEFAULT_BRAND } from "@/brand/config";
 import { appOrigin } from "@/brand/legal";
 import { I18nProvider } from "@/i18n/client/i18n-provider";
 import { LOCALE_INIT_SCRIPT } from "@/i18n/locale-init-script";
@@ -34,7 +34,16 @@ export const metadata: Metadata = {
   title: { default: brand.name, template: `%s | ${brand.name}` },
   description: DESCRIPTION,
   applicationName: brand.name,
-  icons: { icon: brand.iconUrl, apple: brand.appleIconUrl },
+  icons: {
+    icon:
+      brand.iconUrl === DEFAULT_BRAND.iconUrl
+        ? [
+            { url: "/brand/icon.svg", type: "image/svg+xml" },
+            { url: brand.iconUrl, type: "image/png", sizes: "512x512" },
+          ]
+        : brand.iconUrl,
+    apple: brand.appleIconUrl,
+  },
   // The preview of any page that sets none of its own. The image is src/app/opengraph-image.tsx.
   openGraph: { ...defaults.openGraph, title: brand.name, description: DESCRIPTION, ...(origin ? { url: `${origin}/` } : {}) },
   twitter: { ...defaults.twitter, title: brand.name, description: DESCRIPTION },

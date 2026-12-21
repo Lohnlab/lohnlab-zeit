@@ -17,6 +17,7 @@ const deps: McpDeps = {
   call: (request) => serveHarvest(request),
   runApp: (id, name, args) => runAppTool(id, name, args),
   serverName: brand.name,
+  serverIconUrl: brand.markUrl,
   origin: appOrigin() ?? undefined,
 };
 

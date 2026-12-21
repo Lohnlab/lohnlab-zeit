@@ -76,7 +76,7 @@ describe("PKCE and metadata", () => {
 
   it("describes the server at its own origin", () => {
     const o = "https://t.example.com";
-    expect(authorizationServerMetadata(o)).toMatchObject({ issuer: o, authorization_endpoint: `${o}/oauth/authorize`, token_endpoint: `${o}/api/oauth/token`, registration_endpoint: `${o}/api/oauth/register`, code_challenge_methods_supported: ["S256"] });
+    expect(authorizationServerMetadata(o)).toMatchObject({ issuer: o, authorization_endpoint: `${o}/oauth/authorize`, token_endpoint: `${o}/api/oauth/token`, registration_endpoint: `${o}/api/oauth/register`, code_challenge_methods_supported: ["S256"], logo_uri: `${o}/brand/icon.png` });
     expect(protectedResourceMetadata(o)).toEqual({ resource: `${o}/api/mcp`, authorization_servers: [o], bearer_methods_supported: ["header"] });
   });
 });

@@ -99,6 +99,7 @@ Harvest lists return 100 records per page from this server unless the call names
 - Transport: MCP over HTTP (Streamable HTTP), one JSON-RPC 2.0 message or a batch of up to 20 per `POST`, answered as JSON. The server keeps no session and sends no messages of its own, so `GET` answers 405.
 - Protocol versions: `2025-06-18`, `2025-03-26` and `2024-11-05`.
 - Methods: `initialize`, `ping`, `tools/list`, `tools/call`. Notifications are accepted with 202.
+- `initialize` names the product in `serverInfo` and points `icons` at the square mark (`/brand/icon.png` on this host). The OAuth metadata carries the same mark as `logo_uri`. `/favicon.ico` and `/favicon.png` serve that mark as well.
 - Authentication: `Authorization: Bearer <token>` on each request. A missing, unknown or revoked token is 401 with a `WWW-Authenticate: Bearer` header. The token names its workspace, so no account id is sent.
 - Limits: 100 requests in 15 seconds per token, and the `/api/v2` limits on each tool call. Over a limit is 429 with `Retry-After`. A body is at most 256 KB.
 - A tool call the endpoint or app action refuses (a closed month, a missing note, a role that may not do it) returns a tool result with `isError` true and the message, so the assistant can read why.

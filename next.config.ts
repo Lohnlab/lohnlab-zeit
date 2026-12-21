@@ -29,6 +29,10 @@ const nextConfig: NextConfig = {
       ...(termsUrl ? [{ source: "/terms", destination: termsUrl, permanent: false }] : []),
     ];
   },
+  // Assistants that look for a connector icon often fetch /favicon.png on the MCP host.
+  async rewrites() {
+    return [{ source: "/favicon.png", destination: "/brand/icon.png" }];
+  },
   // The invoice and estimate PDF reads its three font files from disk (src/server/documents/pdf.ts);
   // only the functions that draw a PDF carry them.
   outputFileTracingIncludes: {
