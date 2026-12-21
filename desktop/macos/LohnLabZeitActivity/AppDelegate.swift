@@ -61,6 +61,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func application(_ application: NSApplication, open urls: [URL]) {
         AppLog.info("open urls \(urls.map(\.absoluteString).joined(separator: ","))")
+        for url in urls {
+            DesktopAuth.shared.handleIncomingURL(url)
+        }
     }
 
     func applicationShouldHandleReopen(_ sender: NSApplication, hasVisibleWindows flag: Bool) -> Bool {
