@@ -35,7 +35,7 @@ struct ZwischenstandSheet: View {
             }
         }
         .frame(minWidth: 420, idealWidth: 460, minHeight: 420, idealHeight: 520)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Theme.canvas)
         .task { await refresh() }
     }
 
@@ -68,7 +68,7 @@ struct ZwischenstandSheet: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 12)
-        .background(.bar)
+        .background(Theme.overlay)
     }
 
     private var displayThemes: [ThemeSlice] {
@@ -100,7 +100,7 @@ struct ZwischenstandSheet: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Brand.teal.opacity(0.35), lineWidth: 1)
@@ -148,7 +148,7 @@ struct ZwischenstandSheet: View {
         }
         .padding(12)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.overlay, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     @ViewBuilder
@@ -163,7 +163,7 @@ struct ZwischenstandSheet: View {
                     .clipShape(RoundedRectangle(cornerRadius: 6, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 6, style: .continuous)
-                            .strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1.5)
+                            .strokeBorder(Theme.canvas, lineWidth: 1.5)
                     )
                     .zIndex(Double(4 - index))
             }

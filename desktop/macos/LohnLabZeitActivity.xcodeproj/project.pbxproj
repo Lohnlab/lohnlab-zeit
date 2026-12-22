@@ -34,6 +34,7 @@
 		E578C0B4684639FF88830B78 /* AppDisplay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E173328E15B1B08C83B6F52 /* AppDisplay.swift */; };
 		EEBD81A5B3DBAC7B053800AF /* MenuBarView.swift in Sources */ = {isa = PBXBuildFile; fileRef = A3D4DD952C9CABEBFB9652FD /* MenuBarView.swift */; };
 		F3FA12EA82EBA0A3F06568AF /* Brand.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF8B017AD1E065F819F94C27 /* Brand.swift */; };
+		A7C31E90B4D24F11A8E20C01 /* Theme.swift in Sources */ = {isa = PBXBuildFile; fileRef = B8D42F01C5E35022B9F31D12 /* Theme.swift */; };
 		F406ADA1CFC34ED18C63DEE6 /* AppLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE0EB8FA6F806B7EDBC70A2D /* AppLog.swift */; };
 		F51824D137D8C317DCBE2AE9 /* CalendarContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = 589A99CB1A4071DED1D340A8 /* CalendarContext.swift */; };
 /* End PBXBuildFile section */
@@ -66,6 +67,7 @@
 		A3D4DD952C9CABEBFB9652FD /* MenuBarView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuBarView.swift; sourceTree = "<group>"; };
 		A8DA65E24A42CB69CA20DA98 /* ActivityPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ActivityPresentation.swift; sourceTree = "<group>"; };
 		AF8B017AD1E065F819F94C27 /* Brand.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Brand.swift; sourceTree = "<group>"; };
+		B8D42F01C5E35022B9F31D12 /* Theme.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Theme.swift; sourceTree = "<group>"; };
 		B0B6DDC986F6E908D9964EA6 /* SegmentStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SegmentStore.swift; sourceTree = "<group>"; };
 		B0D943C483BCE5026FA98ECC /* DesktopAuth.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DesktopAuth.swift; sourceTree = "<group>"; };
 		D2CA461EDBF30C601EFB8BE6 /* ThemeBriefing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ThemeBriefing.swift; sourceTree = "<group>"; };
@@ -132,6 +134,7 @@
 				7E173328E15B1B08C83B6F52 /* AppDisplay.swift */,
 				FE0EB8FA6F806B7EDBC70A2D /* AppLog.swift */,
 				AF8B017AD1E065F819F94C27 /* Brand.swift */,
+				B8D42F01C5E35022B9F31D12 /* Theme.swift */,
 				D2CA461EDBF30C601EFB8BE6 /* ThemeBriefing.swift */,
 			);
 			path = Support;
@@ -249,6 +252,7 @@
 				F406ADA1CFC34ED18C63DEE6 /* AppLog.swift in Sources */,
 				BAA15EFA39C739556DA019AA /* AppSettings.swift in Sources */,
 				F3FA12EA82EBA0A3F06568AF /* Brand.swift in Sources */,
+				A7C31E90B4D24F11A8E20C01 /* Theme.swift in Sources */,
 				F51824D137D8C317DCBE2AE9 /* CalendarContext.swift in Sources */,
 				DB62BB7903E4D8EEB1E1F2AE /* ConnectionSheet.swift in Sources */,
 				1053E81B25085AD361F2E15E /* DesktopAuth.swift in Sources */,

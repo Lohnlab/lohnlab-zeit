@@ -84,15 +84,15 @@
 }
 
 @media (prefers-color-scheme: dark) {
-  .badge {
-    background: color-mix(in srgb, var(--accent, #6b8cff) 22%, transparent);
-    color: var(--accent, #9bb0ff);
+  :global(:root:not([data-theme="light"])) .badge {
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
 }
 
-:global(html.dark) .badge {
-  background: color-mix(in srgb, var(--accent, #6b8cff) 22%, transparent);
-  color: var(--accent, #9bb0ff);
+:global(:root[data-theme="dark"]) .badge {
+  background: var(--accent-soft);
+  color: var(--accent-text);
 }
 
 .panel {

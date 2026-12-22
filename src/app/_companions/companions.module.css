@@ -384,7 +384,7 @@
 
 .fakeDanger {
   background: var(--danger);
-  color: #fff;
+  color: var(--white);
 }
 
 .elapsed {
@@ -475,12 +475,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .macStage {
-    background: linear-gradient(180deg, #1b2430, #243140 48%, #1a1f18);
+    background: var(--dk-base);
   }
 }
 
 :root[data-theme="dark"] .macStage {
-  background: linear-gradient(180deg, #1b2430, #243140 48%, #1a1f18);
+  background: var(--dk-base);
 }
 
 .menuBar {
@@ -499,14 +499,14 @@
 
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) .menuBar {
-    background: color-mix(in oklab, #000 45%, transparent);
-    color: rgba(255, 255, 255, 0.92);
+    background: var(--dk-overlay);
+    color: var(--dk-label);
   }
 }
 
 :root[data-theme="dark"] .menuBar {
-  background: color-mix(in oklab, #000 45%, transparent);
-  color: rgba(255, 255, 255, 0.92);
+  background: var(--dk-overlay);
+  color: var(--dk-label);
 }
 
 .menuIcon {

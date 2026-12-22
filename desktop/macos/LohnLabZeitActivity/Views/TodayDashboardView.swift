@@ -43,7 +43,7 @@ struct TodayDashboardView: View {
                 .padding(compact ? 14 : 20)
             }
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Theme.canvas)
         .sheet(isPresented: $showConnection) {
             ConnectionSheet(settings: settings)
         }
@@ -96,7 +96,7 @@ struct TodayDashboardView: View {
         }
         .padding(.horizontal, 16)
         .padding(.vertical, 10)
-        .background(.bar)
+        .background(Theme.overlay)
     }
 
     private var compactHeader: some View {
@@ -167,7 +167,7 @@ struct TodayDashboardView: View {
     private func calendarRow(_ event: UpcomingEvent) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "calendar")
-                .foregroundStyle(Brand.blue)
+                .foregroundStyle(Theme.brandFg)
             VStack(alignment: .leading, spacing: 2) {
                 Text("Als Nächstes")
                     .font(.caption)
@@ -182,7 +182,7 @@ struct TodayDashboardView: View {
             Spacer()
         }
         .padding(12)
-        .background(.quaternary.opacity(0.4), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.overlay, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var metrics: some View {
@@ -215,7 +215,7 @@ struct TodayDashboardView: View {
         }
         .frame(maxWidth: .infinity, alignment: .leading)
         .padding(12)
-        .background(.quaternary.opacity(0.35), in: RoundedRectangle(cornerRadius: 10, style: .continuous))
+        .background(Theme.overlay, in: RoundedRectangle(cornerRadius: 10, style: .continuous))
     }
 
     private var nowCard: some View {
@@ -254,8 +254,8 @@ struct TodayDashboardView: View {
                                     .font(.caption2.weight(.bold))
                                     .padding(.horizontal, 6)
                                     .padding(.vertical, 2)
-                                    .background(Brand.blue.opacity(0.15), in: Capsule())
-                                    .foregroundStyle(Brand.blue)
+                                    .background(Theme.brandFill.opacity(0.18), in: Capsule())
+                                    .foregroundStyle(Theme.brandFg)
                             }
                         }
                         if let subline {
@@ -279,7 +279,7 @@ struct TodayDashboardView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Theme.raised, in: RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
                 .strokeBorder(Brand.teal.opacity(0.35), lineWidth: tracker.state == .tracking ? 1.5 : 0)
@@ -467,7 +467,7 @@ struct TodayDashboardView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 3, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 3, style: .continuous)
-                            .strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1)
+                            .strokeBorder(Theme.canvas, lineWidth: 1)
                     )
                     .offset(x: 2, y: 2)
             } else {
@@ -520,7 +520,7 @@ struct TodayDashboardView: View {
     private var statusColor: Color {
         switch tracker.state {
         case .tracking: return .green
-        case .syncing: return Brand.blue
+        case .syncing: return Theme.brandFg
         case .focus: return Brand.teal
         case .paused, .idle, .ignored, .unfocused, .locked: return .orange
         case .error: return .red

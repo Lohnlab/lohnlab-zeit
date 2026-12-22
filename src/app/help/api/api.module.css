@@ -44,11 +44,11 @@
   --docs-measure: 680px;
   --docs-wide: 1120px;
   --docs-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-  --code-bg: var(--warm-black);
-  --code-head: #2b2c26;
-  --code-line: #3a3b34;
-  --code-text: #ecede6;
-  --code-muted: #b0b1aa;
+  --code-bg: var(--dk-raised);
+  --code-head: var(--dk-overlay);
+  --code-line: var(--dk-float);
+  --code-text: var(--dk-label);
+  --code-muted: var(--dk-label-secondary);
 
   --method-get-bg: color-mix(in oklab, var(--success-text) 14%, var(--surface));
   --method-get-text: var(--success-text);
@@ -847,7 +847,7 @@ h2:hover .anchor,
 }
 
 .codeBlock .copy[data-copied] {
-  color: #9cc6a2;
+  color: var(--success-text);
 }
 
 .pre {
@@ -884,16 +884,16 @@ h2:hover .anchor,
   color: #f8c6bf;
 }
 .tKey {
-  color: #ecede6;
+  color: var(--code-text);
 }
 .tKw {
-  color: #9cc6a2;
+  color: var(--success-text);
 }
 .tLit {
-  color: #9cc6a2;
+  color: var(--success-text);
 }
 .tFlag {
-  color: #b0b1aa;
+  color: var(--code-muted);
 }
 .tVar {
   color: #f8c6bf;
