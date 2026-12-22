@@ -1,6 +1,7 @@
 import { createHash } from "node:crypto";
 import { appToolDef } from "@/domain/mcp/app-tools";
 import { MCP_PER_PAGE, toolDef, toolRequest, toolsFor } from "@/domain/mcp/tools";
+import { brandLogoUri } from "@/domain/oauth/oauth";
 import { readBounded, type Identity, type Reply } from "../harvest-api/admit";
 import { createRateLimiter, type RateLimiter } from "../assistant/rate-limit";
 import type { AppCallResult } from "./app-call";
@@ -28,6 +29,8 @@ export type McpDeps = {
   runApp?(id: Identity, name: string, args: unknown): Promise<AppCallResult>;
   limiter?: RateLimiter;
   serverName?: string;
+  /** Square product mark, a path on this origin or an absolute URL. Default: /brand/icon.png. */
+  serverIconUrl?: string;
   /** The app's public origin, for the OAuth metadata address in a 401. Default: the request's. */
   origin?: string;
 };
@@ -49,6 +52,13 @@ function unauthorized(message: string, origin: string): McpReply {
     body: { error: "invalid_token", error_description: message },
     headers: { "WWW-Authenticate": `Bearer realm="mcp", error="invalid_token", resource_metadata="${origin}/.well-known/oauth-protected-resource"` },
   };
+}
+
+function serverIcon(origin: string, markUrl: string) {
+  const src = brandLogoUri(origin, markUrl);
+  const path = src.split("?")[0].toLowerCase();
+  if (path.endsWith(".svg")) return { src, mimeType: "image/svg+xml", sizes: ["any"] };
+  return { src, mimeType: "image/png", sizes: ["512x512"] };
 }
 
 function instructions(id: Identity): string {
@@ -117,7 +127,7 @@ async function callTool(request: Request, auth: string, id: Identity, params: un
   return { result: { content: [{ type: "text", text }] } };
 }
 
-async function answer(request: Request, auth: string, id: Identity, msg: Rpc, deps: McpDeps): Promise<unknown | null> {
+async function answer(request: Request, auth: string, id: Identity, msg: Rpc, deps: McpDeps, origin: string): Promise<unknown | null> {
   if (!msg || typeof msg !== "object" || Array.isArray(msg) || msg.jsonrpc !== "2.0" || typeof msg.method !== "string") {
     return rpcError((msg as Rpc | null)?.id, -32600, "Invalid request.");
   }
@@ -129,7 +139,13 @@ async function answer(request: Request, auth: string, id: Identity, msg: Rpc, de
       return rpcResult(msg.id, {
         protocolVersion: typeof asked === "string" && PROTOCOL_VERSIONS.includes(asked) ? asked : PROTOCOL_VERSIONS[0],
         capabilities: { tools: { listChanged: false } },
-        serverInfo: { name: "time-tracker", title: deps.serverName ?? "Time tracker", version: "1.0.0" },
+        serverInfo: {
+          name: "time-tracker",
+          title: deps.serverName ?? "Time tracker",
+          version: "1.0.0",
+          websiteUrl: origin,
+          icons: [serverIcon(origin, deps.serverIconUrl ?? "/brand/icon.png")],
+        },
         instructions: instructions(id),
       });
     }
@@ -183,11 +199,11 @@ export async function serveMcp(request: Request, deps: McpDeps): Promise<McpRepl
     const out: unknown[] = [];
     // In order, one at a time: a write earlier in a batch is done before a read later in it.
     for (const msg of parsed) {
-      const a = await answer(request, bearer, id, msg as Rpc, deps);
+      const a = await answer(request, bearer, id, msg as Rpc, deps, origin);
       if (a !== null) out.push(a);
     }
     return out.length === 0 ? { status: 202, body: null, headers } : { status: 200, body: out, headers };
   }
-  const a = await answer(request, bearer, id, parsed as Rpc, deps);
+  const a = await answer(request, bearer, id, parsed as Rpc, deps, origin);
   return a === null ? { status: 202, body: null, headers } : { status: 200, body: a, headers };
 }

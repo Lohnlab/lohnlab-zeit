@@ -30,7 +30,7 @@ Oder in Xcode: `LohnLabZeitActivity.xcodeproj` öffnen, Scheme **LohnLabZeitActi
 ## Erster Start
 
 1. Am besten die signierte App nach `/Applications` kopieren (stabile Freigabe in macOS).
-2. App starten. Anmeldung mit Microsoft oder E-Mail und Passwort, wie in der Web-App. URL, Konto-ID und Token musst du nicht eintragen.
+2. App starten. Anmeldung mit Microsoft oder E-Mail und Passwort, wie in der Web-App. Microsoft öffnet die Web-Anmeldung und übernimmt eine bestehende Sitzung. URL, Konto-ID und Token musst du nicht eintragen.
 3. Für Fenstertitel: Systemeinstellungen → Datenschutz und Sicherheit → Bedienungshilfen → LohnLab Zeit einschalten.
 4. Wenn der Schalter schon an ist, die App aber „Noch nicht erkannt“ zeigt: Eintrag entfernen (`−`), App beenden, App neu starten, wieder einschalten. Optional: `tccutil reset Accessibility de.lohnlab.zeit.activity`
 5. Tracking (App-Name) läuft auch ohne Bedienungshilfen. Review in der Web-App unter Zeit.

@@ -1,6 +1,5 @@
 import AppKit
 import AuthenticationServices
-import CryptoKit
 import Foundation
 
 struct DesktopConfig: Decodable {
@@ -58,6 +57,8 @@ final class DesktopAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
     static let shared = DesktopAuth()
 
     private var authSession: ASWebAuthenticationSession?
+    private var callbackContinuation: CheckedContinuation<URL, Error>?
+    private var callbackSettled = false
     private let session = URLSession.shared
 
     func presentationAnchor(for session: ASWebAuthenticationSession) -> ASPresentationAnchor {
@@ -116,51 +117,55 @@ final class DesktopAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         return try accessToken(from: data)
     }
 
+    /// Opens the web connect page so an existing browser session can finish the Mac login.
     @MainActor
-    func signInWithMicrosoft(config: DesktopConfig) async throws -> String {
-        let verifier = Self.pkceVerifier()
-        let challenge = Self.pkceChallenge(verifier)
-        let redirect = "lohnlabzeit://auth/callback"
-        var components = URLComponents(string: "\(config.supabaseUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")))/auth/v1/authorize")
-        components?.queryItems = [
-            URLQueryItem(name: "provider", value: "azure"),
-            URLQueryItem(name: "redirect_to", value: redirect),
-            URLQueryItem(name: "scopes", value: "email"),
-            URLQueryItem(name: "code_challenge", value: challenge),
-            URLQueryItem(name: "code_challenge_method", value: "s256"),
-        ]
-        guard let url = components?.url else {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung konnte nicht starten.")
+    func signInWithWebConnect(baseURL: String) async throws -> DesktopConnectOK {
+        let base = baseURL.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard let url = URL(string: "\(base)/mac-app/verbinden") else {
+            throw DesktopAuthError.message("Die Anmeldung konnte nicht starten.")
         }
 
+        callbackSettled = false
+        callbackContinuation = nil
         let callback: URL = try await withCheckedThrowingContinuation { continuation in
-            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "lohnlabzeit") { callbackURL, error in
-                if let error {
-                    continuation.resume(throwing: DesktopAuthError.message(error.localizedDescription))
-                    return
+            self.callbackContinuation = continuation
+            let session = ASWebAuthenticationSession(url: url, callbackURLScheme: "lohnlabzeit") { [weak self] callbackURL, error in
+                DispatchQueue.main.async {
+                    if let error {
+                        self?.finishCallback(.failure(Self.authError(from: error)))
+                        return
+                    }
+                    guard let callbackURL else {
+                        self?.finishCallback(.failure(DesktopAuthError.message("Die Anmeldung wurde abgebrochen.")))
+                        return
+                    }
+                    self?.finishCallback(.success(callbackURL))
                 }
-                guard let callbackURL else {
-                    continuation.resume(throwing: DesktopAuthError.message("Die Microsoft-Anmeldung wurde abgebrochen."))
-                    return
-                }
-                continuation.resume(returning: callbackURL)
             }
             session.presentationContextProvider = self
             session.prefersEphemeralWebBrowserSession = false
             self.authSession = session
             if !session.start() {
-                continuation.resume(throwing: DesktopAuthError.message("Die Microsoft-Anmeldung konnte nicht starten."))
+                self.finishCallback(.failure(DesktopAuthError.message("Die Anmeldung konnte nicht starten.")))
             }
         }
 
         let items = URLComponents(url: callback, resolvingAgainstBaseURL: false)?.queryItems ?? []
         if let err = items.first(where: { $0.name == "error_description" || $0.name == "error" })?.value, !err.isEmpty {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung ist fehlgeschlagen.")
+            throw DesktopAuthError.message("Die Anmeldung ist fehlgeschlagen.")
         }
-        guard let code = items.first(where: { $0.name == "code" })?.value, !code.isEmpty else {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung hat keinen Code geliefert.")
+        guard let ticket = items.first(where: { $0.name == "ticket" })?.value, !ticket.isEmpty else {
+            throw DesktopAuthError.message("Die Anmeldung hat keine Verbindung geliefert.")
         }
-        return try await exchangePKCE(config: config, code: code, verifier: verifier)
+        return try await redeem(baseURL: base, ticket: ticket)
+    }
+
+    func handleIncomingURL(_ url: URL) {
+        guard url.scheme == "lohnlabzeit" else { return }
+        DispatchQueue.main.async {
+            self.finishCallback(.success(url))
+            self.authSession?.cancel()
+        }
     }
 
     func connect(baseURL: String, accessToken: String, workspaceSlug: String?) async throws -> Result<DesktopConnectOK, DesktopConnectFail> {
@@ -187,29 +192,37 @@ final class DesktopAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
         return .failure(fail)
     }
 
-    private func exchangePKCE(config: DesktopConfig, code: String, verifier: String) async throws -> String {
-        guard var components = URLComponents(string: "\(config.supabaseUrl.trimmingCharacters(in: CharacterSet(charactersIn: "/")))/auth/v1/token") else {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung konnte nicht abgeschlossen werden.")
-        }
-        components.queryItems = [URLQueryItem(name: "grant_type", value: "pkce")]
-        guard let url = components.url else {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung konnte nicht abgeschlossen werden.")
+    private func redeem(baseURL: String, ticket: String) async throws -> DesktopConnectOK {
+        guard let url = URL(string: "\(baseURL)/api/desktop/redeem") else {
+            throw DesktopAuthError.message("Die App-Adresse ist ungültig.")
         }
         var request = URLRequest(url: url)
         request.httpMethod = "POST"
         request.setValue("application/json", forHTTPHeaderField: "Content-Type")
-        request.setValue(config.supabaseAnonKey, forHTTPHeaderField: "apikey")
-        request.setValue("Bearer \(config.supabaseAnonKey)", forHTTPHeaderField: "Authorization")
-        request.httpBody = try JSONSerialization.data(withJSONObject: [
-            "auth_code": code,
-            "code_verifier": verifier,
-        ])
+        request.httpBody = try JSONSerialization.data(withJSONObject: ["ticket": ticket])
         let (data, response) = try await session.data(for: request)
         let status = (response as? HTTPURLResponse)?.statusCode ?? 0
-        guard (200 ..< 300).contains(status) else {
-            throw DesktopAuthError.message("Die Microsoft-Anmeldung konnte nicht abgeschlossen werden.")
+        if (200 ..< 300).contains(status) {
+            return try JSONDecoder().decode(DesktopConnectOK.self, from: data)
         }
-        return try accessToken(from: data)
+        let fail = try? JSONDecoder().decode(DesktopConnectFail.self, from: data)
+        throw DesktopAuthError.message(fail?.message ?? "Die Anmeldung konnte nicht abgeschlossen werden.")
+    }
+
+    private func finishCallback(_ result: Result<URL, Error>) {
+        guard !callbackSettled, let continuation = callbackContinuation else { return }
+        callbackSettled = true
+        callbackContinuation = nil
+        continuation.resume(with: result)
+    }
+
+    private static func authError(from error: Error) -> DesktopAuthError {
+        let nsError = error as NSError
+        if nsError.domain == ASWebAuthenticationSessionErrorDomain,
+           nsError.code == ASWebAuthenticationSessionError.canceledLogin.rawValue {
+            return DesktopAuthError.message("Die Anmeldung wurde abgebrochen.")
+        }
+        return DesktopAuthError.message(error.localizedDescription)
     }
 
     private func accessToken(from data: Data) throws -> String {
@@ -221,22 +234,5 @@ final class DesktopAuth: NSObject, ASWebAuthenticationPresentationContextProvidi
             throw DesktopAuthError.message("Die Anmeldung hat keine Sitzung geliefert.")
         }
         return access
-    }
-
-    private static func pkceVerifier() -> String {
-        var bytes = [UInt8](repeating: 0, count: 32)
-        _ = SecRandomCopyBytes(kSecRandomDefault, bytes.count, &bytes)
-        return Data(bytes).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
-    }
-
-    private static func pkceChallenge(_ verifier: String) -> String {
-        let hash = SHA256.hash(data: Data(verifier.utf8))
-        return Data(hash).base64EncodedString()
-            .replacingOccurrences(of: "+", with: "-")
-            .replacingOccurrences(of: "/", with: "_")
-            .replacingOccurrences(of: "=", with: "")
     }
 }

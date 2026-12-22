@@ -46,7 +46,7 @@ Stand: 19. Dezember 2026. Produktion läuft auf Render unter `https://zeit.lohnl
 
 Erledigt in diesem Stand: Wortmarke unter `public/brand/`, Momentic-Dateien entfernt, README und `TRADEMARKS.md` nennen nur noch die Herkunft, Quellcode-Link zeigt auf dieses Repo. Tests dürfen den alten Produktnamen als Fixture behalten.
 
-Tab-Icon: `public/brand/icon.png` und `src/app/favicon.ico`, die LohnLab-Bildmarke aus dem Cockpit. Die breite Wortmarke nicht als Favicon quetschen.
+Tab-Icon: `public/brand/icon.png`, `public/brand/icon.svg` und `src/app/favicon.ico`, die LohnLab-Zeit-Bildmarke mit Sanduhr und Ring. Die breite Wortmarke nicht als Favicon quetschen.
 
 ## 2. Lokal prüfen
 

@@ -124,7 +124,13 @@ describe("client inactive cascade", () => {
   });
 
   describe("entries on an archived project", () => {
-    const today = async () => (await db.sql("select (now() at time zone 'America/Chicago')::date::text as d"))[0].d as string;
+    const today = async () =>
+      (
+        await db.sql(
+          "select (now() at time zone timezone)::date::text as d from public.workspaces where id = $1",
+          [f.a.workspaceId],
+        )
+      )[0].d as string;
 
     const insertAsMember = (date: string, source = "manual") =>
       db.asUser(f.a.users.member, (sql) =>

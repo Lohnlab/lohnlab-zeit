@@ -33,3 +33,24 @@ struct BrandMark: View {
             .accessibilityHidden(true)
     }
 }
+
+/// Official Microsoft four-square mark, same as the web sign-in. Not a Lucide substitute.
+struct MicrosoftMark: View {
+    var size: CGFloat = 16
+
+    var body: some View {
+        let gap = size * 0.12
+        HStack(spacing: gap) {
+            VStack(spacing: gap) {
+                Rectangle().fill(Color(red: 0.949, green: 0.314, blue: 0.133))
+                Rectangle().fill(Color(red: 0.0, green: 0.643, blue: 0.937))
+            }
+            VStack(spacing: gap) {
+                Rectangle().fill(Color(red: 0.498, green: 0.729, blue: 0.0))
+                Rectangle().fill(Color(red: 1.0, green: 0.725, blue: 0.0))
+            }
+        }
+        .frame(width: size, height: size)
+        .accessibilityHidden(true)
+    }
+}

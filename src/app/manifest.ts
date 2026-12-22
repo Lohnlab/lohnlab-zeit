@@ -23,9 +23,9 @@ export default function manifest(): MetadataRoute.Manifest {
     background_color: "#f8fafc",
     theme_color: "#f8fafc",
     icons: [
-      // The default mark is public/brand/icon.png, 256 x 256. A configured one has no known size.
-      { src: brand.iconUrl, ...(brand.iconUrl === DEFAULT_BRAND.iconUrl ? { sizes: "256x256" } : {}), type: iconType(brand.iconUrl), purpose: "any" },
-      { src: brand.appleIconUrl, ...(brand.appleIconUrl === DEFAULT_BRAND.appleIconUrl ? { sizes: "256x256" } : {}), type: iconType(brand.appleIconUrl), purpose: "any" },
+      // The default mark is public/brand/icon.png, 512 x 512. The Apple icon is 180 x 180. A configured one has no known size.
+      { src: brand.iconUrl, ...(brand.iconUrl === DEFAULT_BRAND.iconUrl ? { sizes: "512x512" } : {}), type: iconType(brand.iconUrl), purpose: "any" },
+      { src: brand.appleIconUrl, ...(brand.appleIconUrl === DEFAULT_BRAND.appleIconUrl ? { sizes: "180x180" } : {}), type: iconType(brand.appleIconUrl), purpose: "any" },
     ],
   };
 }

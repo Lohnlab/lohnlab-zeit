@@ -58,6 +58,7 @@ describe("serveMcp", () => {
     const known = (await serveMcp(post(rpc("initialize", { protocolVersion: "2025-03-26" })), d)).body as Body;
     expect(known.result?.protocolVersion).toBe("2025-03-26");
     expect((known.result?.serverInfo as { title: string }).title).toBe("Example tracker");
+    expect((known.result?.serverInfo as { icons: { src: string }[] }).icons[0].src).toBe("https://tracker.example.com/brand/icon.png");
     expect(String(known.result?.instructions)).toContain("example");
     const other = (await serveMcp(post(rpc("initialize", { protocolVersion: "1999-01-01" })), d)).body as Body;
     expect(other.result?.protocolVersion).toBe("2025-06-18");

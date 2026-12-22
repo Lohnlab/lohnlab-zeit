@@ -10,7 +10,12 @@ export const MCP_PATH = "/api/mcp";
 export const RESOURCE_METADATA_PATH = "/.well-known/oauth-protected-resource";
 export const CODE_TTL_SECONDS = 300;
 
-export function authorizationServerMetadata(origin: string) {
+/** Absolute URL of the product mark, for clients that read a logo from OAuth or MCP metadata. */
+export function brandLogoUri(origin: string, markUrl = "/brand/icon.png"): string {
+  return new URL(markUrl, origin.endsWith("/") ? origin : `${origin}/`).href;
+}
+
+export function authorizationServerMetadata(origin: string, markUrl = "/brand/icon.png") {
   return {
     issuer: origin,
     authorization_endpoint: `${origin}${AUTHORIZE_PATH}`,
@@ -20,6 +25,7 @@ export function authorizationServerMetadata(origin: string) {
     grant_types_supported: ["authorization_code"],
     code_challenge_methods_supported: ["S256"],
     token_endpoint_auth_methods_supported: ["none"],
+    logo_uri: brandLogoUri(origin, markUrl),
   };
 }
 
