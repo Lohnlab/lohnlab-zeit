@@ -49,6 +49,7 @@ struct ConnectionSheet: View {
             .padding(16)
         }
         .frame(minWidth: 440, idealWidth: 480, minHeight: 360)
+        .background(Theme.canvas)
         .onAppear {
             baseURL = settings.baseURL
             accountId = settings.accountId

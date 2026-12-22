@@ -95,7 +95,7 @@
 
 .danger {
   background: var(--danger);
-  color: #ffffff;
+  color: var(--white);
 }
 .danger:hover:not(:disabled) {
   background: var(--danger-hover);

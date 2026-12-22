@@ -54,7 +54,7 @@ struct OnboardingView: View {
             .frame(maxWidth: 400)
             .frame(maxWidth: .infinity)
         }
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Theme.canvas)
         .frame(minWidth: 460, idealWidth: 500, maxWidth: .infinity, minHeight: 520, maxHeight: .infinity)
         .onAppear {
             if settings.baseURL.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -88,11 +88,11 @@ struct OnboardingView: View {
 
             if passwordAllowed {
                 HStack {
-                    Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
+                    Rectangle().fill(Theme.separator).frame(height: 1)
                     Text("oder")
                         .font(.caption)
                         .foregroundStyle(.secondary)
-                    Rectangle().fill(Color(nsColor: .separatorColor)).frame(height: 1)
+                    Rectangle().fill(Theme.separator).frame(height: 1)
                 }
                 TextField("E-Mail", text: $email)
                     .textFieldStyle(.roundedBorder)
@@ -113,11 +113,11 @@ struct OnboardingView: View {
             }
         }
         .padding(18)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .overlay(
             RoundedRectangle(cornerRadius: 12, style: .continuous)
-                .stroke(Color(nsColor: .separatorColor), lineWidth: 1)
+                .stroke(Theme.separator, lineWidth: 1)
         )
     }
 
@@ -134,7 +134,7 @@ struct OnboardingView: View {
         }
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(nsColor: .controlBackgroundColor))
+        .background(Theme.raised)
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
     }
 

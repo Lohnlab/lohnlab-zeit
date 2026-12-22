@@ -8,6 +8,7 @@
   --line: #e2e8f0;
   --line-field: #cbd5e1;
   --control-fill: #f1f5f9;
+  --control-fill-hover: #e2e8f0;
   --accent: #2037b9;
   --accent-hover: #1b2f9d;
   --accent-soft: #e8eefb;
@@ -24,21 +25,22 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --bg: #121212;
-    --surface: #1c1c1e;
+    --bg: #000000;
+    --surface: #121212;
     --text: rgba(255, 255, 255, 0.92);
     --muted: rgba(255, 255, 255, 0.62);
     --faint: rgba(255, 255, 255, 0.38);
     --line: rgba(255, 255, 255, 0.12);
     --line-field: rgba(255, 255, 255, 0.18);
-    --control-fill: #2c2c2e;
+    --control-fill: #1c1c1e;
+    --control-fill-hover: #3a3a3c;
     --accent: #8fa8f0;
     --accent-hover: #7a96e8;
     --accent-soft: rgba(143, 168, 240, 0.18);
     --on-accent: #0a0a0a;
-    --danger: #ff736c;
-    --danger-soft: rgba(255, 115, 108, 0.16);
-    --focus: #8fa8f0;
+    --danger: #e0544c;
+    --danger-soft: #3a2120;
+    --focus: #c5d4fa;
   }
 }
 
@@ -237,6 +239,7 @@ textarea.control {
 }
 
 .btn-secondary:hover {
+  background: var(--control-fill-hover, var(--control-fill));
   border-color: var(--muted);
 }
 
@@ -278,7 +281,7 @@ textarea.control {
 
 .btn-danger {
   background: var(--danger);
-  color: #fff;
+  color: #ffffff;
 }
 
 .btn-danger:hover {

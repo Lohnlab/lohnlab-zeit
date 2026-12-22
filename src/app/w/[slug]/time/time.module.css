@@ -414,7 +414,7 @@
   display: block;
   height: 100%;
   border-radius: var(--radius-pill);
-  background: var(--warm-gray-300);
+  background: var(--line-strong);
 }
 
 

@@ -111,6 +111,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let window = NSWindow(contentViewController: hosting)
         window.title = "LohnLab Zeit"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.backgroundColor = Theme.canvasNSColor
         window.setContentSize(NSSize(width: 520, height: 600))
         window.minSize = NSSize(width: 480, height: 520)
         window.center()
@@ -149,6 +150,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         let window = NSWindow(contentViewController: hosting)
         window.title = "LohnLab Zeit"
         window.styleMask = [.titled, .closable, .miniaturizable, .resizable]
+        window.backgroundColor = Theme.canvasNSColor
         window.isReleasedWhenClosed = false
         statusWindow = window
         applyStatusWindowSize(animated: false)

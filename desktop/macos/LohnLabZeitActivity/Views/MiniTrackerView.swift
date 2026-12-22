@@ -98,7 +98,7 @@ struct MiniTrackerView: View {
         }
         .padding(14)
         .frame(minWidth: 260, idealWidth: 280, maxWidth: 320)
-        .background(Color(nsColor: .windowBackgroundColor))
+        .background(Theme.canvas)
         .onReceive(tick) { now = $0 }
         .sheet(isPresented: $showZwischenstand) {
             ZwischenstandSheet(tracker: tracker, settings: settings) {
@@ -130,7 +130,7 @@ struct MiniTrackerView: View {
                     .clipShape(RoundedRectangle(cornerRadius: 2, style: .continuous))
                     .overlay(
                         RoundedRectangle(cornerRadius: 2, style: .continuous)
-                            .strokeBorder(Color(nsColor: .windowBackgroundColor), lineWidth: 1)
+                            .strokeBorder(Theme.canvas, lineWidth: 1)
                     )
                     .offset(x: 1, y: 1)
             }
@@ -201,7 +201,7 @@ struct MiniTrackerView: View {
     private var statusColor: Color {
         switch tracker.state {
         case .tracking: return .green
-        case .syncing: return Brand.blue
+        case .syncing: return Theme.brandFg
         case .focus: return Brand.teal
         case .paused, .idle, .locked, .ignored, .unfocused: return .orange
         case .error: return .red

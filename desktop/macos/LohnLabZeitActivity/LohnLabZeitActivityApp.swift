@@ -17,6 +17,7 @@ struct LohnLabZeitActivityApp: App {
 
         Settings {
             SettingsView(settings: settings, tracker: tracker)
+                .background(Theme.canvas)
         }
     }
 

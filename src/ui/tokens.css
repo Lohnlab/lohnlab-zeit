@@ -1,6 +1,9 @@
 /*
   Time tracker design tokens, product density.
 
+  Dark surfaces follow the LohnLab elevation used in Cockpit and Verwaltung:
+  canvas #000000, raised #121212, overlay #1c1c1e, float #2c2c2e, active #3a3a3c.
+
   Type uses two open fonts loaded through next/font/google: Inter for text and
   Host Grotesk for titles. Sizes follow working SaaS tools rather than a
   marketing website.
@@ -93,6 +96,7 @@
   --dk-label: rgba(255, 255, 255, 0.92);
   --dk-label-secondary: rgba(255, 255, 255, 0.62);
   --dk-label-tertiary: rgba(255, 255, 255, 0.38);
+  --dk-icon: rgba(255, 255, 255, 0.55);
   /* Kept for charts / legacy project markers that still name them. */
   --lavender-50: #f7f2fe;
   --lavender-100: #ece2fb;
@@ -230,6 +234,8 @@
   --bg-hover: var(--gray-100);
   --bg-active: var(--gray-200);
   --bg-raised: var(--white);
+  --bg-popover: var(--white);
+  --segment-selected: var(--white);
   --bg-inverse: var(--ll-blue);
   --bg-feature: var(--ll-navy);
   /* macOS control fill (Apple fill-2): fields and secondary push buttons. */
@@ -356,10 +362,12 @@
     --bg-hover: var(--dk-overlay);
     --bg-active: var(--dk-active);
     --bg-raised: var(--dk-raised);
+    --bg-popover: var(--dk-float);
+    --segment-selected: var(--dk-float);
     --bg-inverse: var(--ll-blue-pastel);
     --bg-feature: var(--dk-raised);
-    --control-fill: rgba(120, 120, 128, 0.24);
-    --control-fill-hover: rgba(120, 120, 128, 0.32);
+    --control-fill: var(--dk-overlay);
+    --control-fill-hover: var(--dk-active);
 
     --line: var(--dk-separator);
     --line-strong: rgba(255, 255, 255, 0.18);
@@ -398,11 +406,11 @@
     --shadow-raised: inset 0 0 0 1px var(--dk-separator);
     --shadow-float: inset 0 0 0 1px var(--dk-separator);
 
-    --glass-fill: rgba(30, 30, 32, 0.72);
-    --glass-fill-menu: rgba(44, 44, 46, 0.88);
-    --glass-filter: blur(24px) saturate(160%) brightness(1.06);
-    --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-    --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.4);
+    --glass-fill: var(--dk-raised);
+    --glass-fill-menu: var(--dk-float);
+    --glass-filter: none;
+    --glass-edge: inset 0 0 0 1px var(--dk-separator);
+    --glass-ring: 0 0 0 1px var(--dk-separator);
     --glass-shadow: none;
     --glass-solid: var(--dk-float);
 
@@ -453,10 +461,12 @@
   --bg-hover: var(--dk-overlay);
   --bg-active: var(--dk-active);
   --bg-raised: var(--dk-raised);
+  --bg-popover: var(--dk-float);
+  --segment-selected: var(--dk-float);
   --bg-inverse: var(--ll-blue-pastel);
   --bg-feature: var(--dk-raised);
-  --control-fill: rgba(120, 120, 128, 0.24);
-  --control-fill-hover: rgba(120, 120, 128, 0.32);
+  --control-fill: var(--dk-overlay);
+  --control-fill-hover: var(--dk-active);
 
   --line: var(--dk-separator);
   --line-strong: rgba(255, 255, 255, 0.18);
@@ -495,11 +505,11 @@
   --shadow-raised: inset 0 0 0 1px var(--dk-separator);
   --shadow-float: inset 0 0 0 1px var(--dk-separator);
 
-  --glass-fill: rgba(30, 30, 32, 0.72);
-  --glass-fill-menu: rgba(44, 44, 46, 0.88);
-  --glass-filter: blur(24px) saturate(160%) brightness(1.06);
-  --glass-edge: inset 0 0 0 1px rgba(255, 255, 255, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.1);
-  --glass-ring: 0 0 0 1px rgba(0, 0, 0, 0.4);
+  --glass-fill: var(--dk-raised);
+  --glass-fill-menu: var(--dk-float);
+  --glass-filter: none;
+  --glass-edge: inset 0 0 0 1px var(--dk-separator);
+  --glass-ring: 0 0 0 1px var(--dk-separator);
   --glass-shadow: none;
   --glass-solid: var(--dk-float);
 
@@ -560,7 +570,7 @@
 
 /* A popover inside a dialog is solid: no glass inside glass. */
 dialog .glass-menu {
-  background-color: var(--surface);
+  background-color: var(--bg-popover);
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
@@ -600,4 +610,21 @@ dialog .glass-menu {
     backdrop-filter: none;
     box-shadow: none;
   }
+}
+
+/* Dark dialogs sit on the raised elevation, same as Cockpit and Verwaltung. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) dialog.glass-menu {
+    background-color: var(--dk-raised);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+    box-shadow: inset 0 0 0 1px var(--dk-separator);
+  }
+}
+
+:root[data-theme="dark"] dialog.glass-menu {
+  background-color: var(--dk-raised);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+  box-shadow: inset 0 0 0 1px var(--dk-separator);
 }

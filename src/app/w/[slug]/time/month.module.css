@@ -111,7 +111,7 @@
 .day[data-today] .date {
   padding: 0 6px;
   background: var(--accent);
-  color: var(--white);
+  color: var(--text-inverse);
 }
 
 .day[data-outside] .date,
